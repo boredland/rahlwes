@@ -18,6 +18,7 @@ export default defineThemeConfig({
   navigation: {
     darkmode: true,
   },
+  logoMark: 'accent',
   socials: [
     { label: 'E-Mail', href: 'mailto:letstalk@rahlwes.eu', icon: 'lucide:mail' },
     { label: 'LinkedIn', href: 'https://www.linkedin.com/in/ann-kathrin-rahlwes-a7359126b/', icon: 'lucide:linkedin' },

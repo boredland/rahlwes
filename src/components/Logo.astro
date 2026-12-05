@@ -1,22 +1,21 @@
 ---
 import { Link } from 'accessible-astro-components'
 import { currentLocale, localizePath } from '@i18n/config'
-import mark from '@assets/logo-mark.svg?raw'
+import { ICON, MARK_VIEWBOX, markShards } from '@utils/logo'
 
 /**
- * The monogram is the traced original (its 21px source vectorises cleanly), but the
- * three text lines are set in live type. In the source bitmap "HISTORIKERIN" and the
- * tagline are only 8px tall with 1px stems — there is no glyph shape left to trace,
- * so tracing them produced visibly melted letterforms. Real text is also selectable,
- * searchable and restyleable.
+ * The mark is drawn in `src/utils/logo.ts` (four pieces, one definition for the header,
+ * the favicon and its animation); the three text lines are set in live type. In the
+ * original bitmap "HISTORIKERIN" and the tagline are only 8px tall with 1px stems, so
+ * there was no glyph shape left to trace. Real text is also selectable, searchable and
+ * restyleable.
  *
  * Geometry matches the original: all three lines span the same width, right-aligned
  * to a common edge, with the mark and a hairline rule to their left.
  *
- * The mark is one path of four separate pieces that together form the "R". They are
- * rendered as four paths so each piece can move: on a visitor's first page of a
- * session they fly in and settle into the letter (and, in the tab, into the favicon),
- * and on hover they scatter a little and spring back.
+ * The four pieces together form the "R". They are separate paths so each can move: on
+ * a visitor's first page of a session they fly in and settle into the letter (and, in
+ * the tab, into the favicon), and on hover they scatter a little and spring back.
  */
 interface Props {
   /** Plays the assembly on the first page of a session. Only the header sets it. */
@@ -26,8 +25,11 @@ interface Props {
 const { intro = false } = Astro.props
 const locale = currentLocale(Astro.currentLocale)
 
-const viewBox = mark.match(/viewBox="([^"]+)"/)?.[1]
-const shards = (mark.match(/ d="([^"]+)"/)?.[1] ?? '').split(/(?=M )/).filter(Boolean)
+const viewBox = MARK_VIEWBOX
+const shards = markShards()
+
+// The favicon animation redraws the tile in the browser, so it needs the tile's numbers.
+const iconTile = JSON.stringify({ size: ICON.size, radius: ICON.radius, inset: [ICON.inset.x, ICON.inset.y], colour: ICON.tile })
 
 // Where each piece comes from, in the mark's own units (about one pixel each at the
 // header size): [x, y, rotation in degrees]. The order is the order of the pieces in
@@ -50,12 +52,20 @@ const origins = [
     <script is:inline set:html="try{if(location.search.indexOf('intro')>-1||!sessionStorage.getItem('logo-intro')){document.documentElement.classList.add('logo-intro');sessionStorage.setItem('logo-intro','1')}}catch(e){}" />
   )
 }
-<Link href={localizePath('/', locale)} class="logo" data-intro={intro ? '' : undefined}>
+<Link href={localizePath('/', locale)} class="logo" data-intro={intro ? '' : undefined} data-icon={intro ? iconTile : undefined}>
   <svg class="logo-mark" viewBox={viewBox} fill="currentColor" fill-rule="evenodd" aria-hidden="true">
     {
-      shards.map((d, i) => {
+      shards.map((shard, i) => {
         const [x, y, r] = origins[i % origins.length]
-        return <path class="shard" d={d} style={`--i:${i};--dx:${x}px;--dy:${y}px;--dr:${r}deg`} />
+        return (
+          <path
+            class="shard"
+            d={shard.d}
+            data-tone={shard.tone}
+            data-icon-fill={shard.iconFill}
+            style={`--i:${i};--dx:${x}px;--dy:${y}px;--dr:${r}deg`}
+          />
+        )
       })
     }
   </svg>
@@ -79,10 +89,10 @@ const origins = [
 
   if (logo && icon && root.classList.contains('logo-intro') && !reduced) {
     const SIZE = 64
-    // public/favicon.svg: a 57x57 tile, the mark offset by (8.5, 6) inside it.
-    const TILE = 57
-    const TILE_RADIUS = 10
-    const TILE_COLOUR = '#6673b6'
+    const tile = JSON.parse(logo.dataset.icon ?? '{}') as { size: number; radius: number; inset: [number, number]; colour: string }
+    const TILE = tile.size
+    const TILE_RADIUS = tile.radius
+    const TILE_COLOUR = tile.colour
 
     // The browser hands custom properties back as written or normalised (`520ms` or `.52s`).
     const ms = (value: string): number => {
@@ -117,6 +127,7 @@ const origins = [
       const read = (name: string) => parseFloat(el.style.getPropertyValue(name))
       return {
         path: new Path2D(el.getAttribute('d') ?? ''),
+        fill: el.dataset.iconFill ?? '#fff',
         cx: box.x + box.width / 2,
         cy: box.y + box.height / 2,
         dx: read('--dx'),
@@ -143,8 +154,7 @@ const origins = [
         ctx.beginPath()
         ctx.roundRect(0, 0, TILE, TILE, TILE_RADIUS)
         ctx.fill()
-        ctx.translate(8.5, 6)
-        ctx.fillStyle = '#fff'
+        ctx.translate(tile.inset[0], tile.inset[1])
 
         for (const p of pieces) {
           const progress = ease((elapsed - p.i * stagger) / duration)
@@ -155,6 +165,7 @@ const origins = [
           ctx.translate(p.cx, p.cy)
           ctx.rotate(((p.dr * (1 - progress)) * Math.PI) / 180)
           ctx.translate(-p.cx, -p.cy)
+          ctx.fillStyle = p.fill
           ctx.fill(p.path, 'evenodd')
           ctx.restore()
         }
@@ -208,6 +219,12 @@ const origins = [
     transition: color var(--animation-speed-fast) var(--cubic-bezier);
     // Pieces rotate around their own centre, not the mark's corner.
     overflow: visible;
+  }
+
+  // The accent piece keeps its own colour on hover, where the rest follow the link colour.
+  // In dark mode the lighter accent step stays readable on the dark page.
+  .shard[data-tone='accent'] {
+    fill: light-dark(var(--color-accent-500), var(--color-accent-400));
   }
 
   .shard {

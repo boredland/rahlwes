@@ -23,6 +23,11 @@ export type ThemeConfig = {
   navigation: {
     darkmode: boolean
   }
+  /**
+   * `accent` draws the bar of the "R" in the accent colour; `plain` is the one-colour
+   * mark, kept as the fallback. Header logo, favicon and its animation all follow this.
+   */
+  logoMark: 'accent' | 'plain'
   socials: SocialItem[]
   /** Profiles that identify her to search engines via `sameAs` but get no footer icon. */
   profiles: {
