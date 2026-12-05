@@ -34,7 +34,7 @@ const grouped = categories
     ]),
   ]}
 >
-  <PageHeader title={t('projects.title')} subtitle={t('projects.description')} />
+  <PageHeader title={t('projects.title')} />
   <section class="my-16">
     <div class="container">
       {projects.length === 0 && <p>{t('projects.empty')}</p>}
@@ -83,18 +83,7 @@ const grouped = categories
     object-fit: cover;
   }
 
-  // Category eyebrow: -600 is the accent step that clears 4.5:1 on white, since
-  // this is small text rather than a graphic element.
   .category + .category {
     margin-block-start: var(--space-2xl);
-  }
-
-  .meta {
-    margin-block-start: var(--space-2xs);
-    color: var(--color-accent-600);
-    font-size: var(--font-size--1);
-    font-weight: 700;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
   }
 </style>

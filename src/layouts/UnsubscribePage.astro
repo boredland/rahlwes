@@ -24,13 +24,14 @@ const done = Astro.url.searchParams.get('status') === 'done'
 
 <DefaultLayout title={t('newsletter.unsubscribe')} description={t('newsletter.unsubscribeIntro')}>
   <PageHeader title={t('newsletter.unsubscribe')} />
-  <section class="my-16">
+  {/* No top margin: see NewsletterPage; the page header already ends in 4rem of padding. */}
+  <section class="mb-16">
     <div class="container space-content">
       {
         done ? (
           <p class="notice is-success">{t('newsletter.unsubscribeDone')}</p>
         ) : isToken(token) ? (
-          <form class="unsubscribe-form" method="post" action="/api/newsletter/unsubscribe">
+          <form class="unsubscribe-form form-stack" method="post" action="/api/newsletter/unsubscribe">
             <input type="hidden" name="token" value={token} />
             <input type="hidden" name="locale" value={locale} />
             <p class="lead">{t('newsletter.unsubscribeConfirm')}</p>
@@ -41,7 +42,7 @@ const done = Astro.url.searchParams.get('status') === 'done'
         ) : (
           <>
             <p class="lead">{t('newsletter.unsubscribeIntro')}</p>
-            <form class="unsubscribe-form" method="post" action="/api/newsletter/unsubscribe">
+            <form class="unsubscribe-form form-stack" method="post" action="/api/newsletter/unsubscribe">
               <input type="hidden" name="locale" value={locale} />
               <p class="field">
                 <label for="unsubscribe-email">{t('newsletter.email')}</label>
@@ -71,63 +72,7 @@ const done = Astro.url.searchParams.get('status') === 'done'
     font-weight: 700;
 
     &.is-success {
-      color: var(--color-accent-600);
-    }
-  }
-
-  .unsubscribe-form {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-s);
-    max-inline-size: 34rem;
-  }
-
-  .field {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-3xs);
-    margin: 0;
-  }
-
-  label {
-    font-size: var(--font-size--1);
-    font-weight: 700;
-  }
-
-  input[type='email'] {
-    border: 2px solid var(--border-color-subtle);
-    border-radius: var(--radius-s);
-    background-color: var(--background-color);
-    padding: var(--space-2xs) var(--space-xs);
-    color: var(--foreground-color);
-    font-family: inherit;
-    font-size: var(--font-size-0);
-
-    &:focus-visible {
-      outline: 3px dotted var(--outline-color);
-      outline-offset: 2px;
-      border-color: var(--link-color);
-    }
-  }
-
-  .actions {
-    margin: 0;
-  }
-
-  button[type='submit'] {
-    border: 2px solid var(--color-accent-600);
-    border-radius: var(--radius-s);
-    background-color: var(--color-accent-600);
-    padding: var(--space-2xs) var(--space-m);
-    color: #fff;
-    font-family: inherit;
-    font-size: var(--font-size-0);
-    font-weight: 700;
-    cursor: pointer;
-
-    &:where(:hover, :focus-visible) {
-      background-color: transparent;
-      color: var(--color-accent-600);
+      color: light-dark(var(--color-accent-600), var(--color-accent-300));
     }
   }
 </style>

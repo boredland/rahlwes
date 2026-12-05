@@ -1,0 +1,140 @@
+// One definition for every form on the site (contact, newsletter, confirm, unsubscribe).
+// They used to carry four copies of this CSS, and the copies drifted apart: the confirm
+// form had no gap at all. Everything is scoped under `.form-stack` so it cannot leak
+// into prose or admin screens.
+
+.form-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-s);
+  max-inline-size: 34rem;
+
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3xs);
+    margin: 0;
+  }
+
+  label {
+    font-size: var(--font-size--1);
+    font-weight: 700;
+  }
+
+  input[type='text'],
+  input[type='email'],
+  textarea {
+    border: 2px solid var(--border-color-subtle);
+    border-radius: var(--radius-s);
+    background-color: var(--background-color);
+    padding: var(--space-2xs) var(--space-xs);
+    color: var(--foreground-color);
+    font-family: inherit;
+    font-size: var(--font-size-0);
+
+    &:focus-visible {
+      outline: 3px dotted var(--outline-color);
+      outline-offset: 2px;
+      border-color: var(--link-color);
+    }
+  }
+
+  textarea {
+    // `rows` is overridden by the shared form reset, so set the height here.
+    min-block-size: 9rem;
+    resize: vertical;
+  }
+
+  .consent {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: start;
+    gap: var(--space-2xs);
+
+    label {
+      font-weight: 400;
+      font-size: var(--font-size--1);
+      line-height: 1.5;
+    }
+
+    input {
+      margin-block-start: 0.2em;
+      inline-size: 1.15rem;
+      block-size: 1.15rem;
+      accent-color: var(--color-accent-500);
+    }
+  }
+
+  // Kept in the layout for bots to find, but out of sight and out of the tab order.
+  .honeypot {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+  }
+
+  .actions {
+    margin: 0;
+  }
+
+  button[type='submit'] {
+    border: 2px solid var(--color-accent-600);
+    border-radius: var(--radius-s);
+    background-color: var(--color-accent-600);
+    padding: var(--space-2xs) var(--space-m);
+    color: #fff;
+    font-family: inherit;
+    font-size: var(--font-size-0);
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color var(--animation-speed-fast) var(--cubic-bezier);
+
+    &:where(:hover, :focus-visible) {
+      background-color: transparent;
+      color: var(--color-accent-600);
+    }
+
+    &[disabled] {
+      opacity: 0.6;
+      cursor: progress;
+    }
+  }
+
+  .form-status {
+    margin: 0;
+    font-weight: 700;
+
+    &.is-success {
+      color: light-dark(var(--color-accent-600), var(--color-accent-300));
+    }
+
+    &.is-error {
+      color: light-dark(#b3261e, #ff8f86);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    button[type='submit'] {
+      transition: none;
+    }
+  }
+}
+
+// The status line is filled in by script after the request, so without this the result
+// appears with no hint that anything changed. The scripts remove the state class on
+// every submit, which is what makes the animation replay.
+@media (prefers-reduced-motion: no-preference) {
+  .form-stack .form-status:is(.is-success, .is-error) {
+    animation: status-in var(--duration-slow) var(--ease-smooth-out);
+  }
+}
+
+@keyframes status-in {
+  from {
+    opacity: 0;
+    translate: 0 var(--distance-medium);
+    filter: blur(var(--blur-small));
+  }
+}

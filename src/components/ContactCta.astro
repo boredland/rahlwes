@@ -27,7 +27,7 @@ interface Props {
 const { locale, heading, text, image, imageAlt = '' } = Astro.props
 const t = useTranslations(locale)
 
-const DIRECT_EMAIL = 'info@rahlwes.eu'
+const DIRECT_EMAIL = 'letstalk@rahlwes.eu'
 ---
 
 <section class="contact-cta" id="kontakt">
@@ -68,10 +68,12 @@ const DIRECT_EMAIL = 'info@rahlwes.eu'
     // sits, which no CSS-only trick can do reliably.
     inline-size: 100%;
     margin-block-start: var(--space-2xl);
-    // The artwork carries a wide orange strip along its bottom edge. The form needs to
-    // clear it, so the bottom padding is a share of the band's own height rather than a
-    // fixed step: the strip scales with the image.
-    padding-block: var(--space-xl) clamp(5rem, 12vw, 11rem);
+    // The artwork carries an orange strip along its bottom edge, measured at 12.5% of the
+    // band's height because the image is cropped to the band. The band grows with its
+    // content, so the strip grows too: the padding has to be at least 14% of the content
+    // height. 12rem leaves 20px or more in the tallest realistic state (French, 390px,
+    // error line, 1,318px band); a message three times longer would still touch it.
+    padding-block: var(--space-xl) 12rem;
     overflow: hidden;
     background-color: var(--cta-tint, #c3d0ec);
   }
@@ -119,6 +121,23 @@ const DIRECT_EMAIL = 'info@rahlwes.eu'
     margin-block-start: var(--space-m);
     font-size: var(--font-size--1);
     text-align: center;
+  }
+
+  // The tint behind the band is too light for the theme's link colour (3.6:1); the
+  // dark text colour passes, and the underline keeps the link recognisable.
+  .cta-direct a {
+    color: var(--color-neutral-900);
+    text-decoration: underline;
+  }
+
+  // The shared status colours are tuned for white. On the blue tint the error red
+  // reaches 4.2:1 and the orange 3.4:1, both under AA for text this size.
+  .inner :global(.form-status.is-error) {
+    color: #8a1a14;
+  }
+
+  .inner :global(.form-status.is-success) {
+    color: var(--color-neutral-900);
   }
 
   // The form is left-aligned by default; centring it keeps it under the heading.

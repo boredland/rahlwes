@@ -23,10 +23,11 @@ const sitekey = import.meta.env.PUBLIC_TURNSTILE_SITEKEY ?? ''
 ---
 
 <form
-  class="contact-form"
+  class="contact-form form-stack"
   novalidate
   data-locale={locale}
   data-sending={t('form.sending')}
+  data-checking={t('form.checking')}
   data-network-error={t('form.networkError')}
 >
   <div class="field-row">
@@ -77,12 +78,41 @@ const sitekey = import.meta.env.PUBLIC_TURNSTILE_SITEKEY ?? ''
   <p class="form-status" role="status" aria-live="polite"></p>
 </form>
 
-{sitekey && <script is:inline async defer src="https://challenges.cloudflare.com/turnstile/v0/api.js"></script>}
-
 <script>
+  // Turnstile's challenge payload is ~1.7 MB and the form sits at the bottom of every
+  // page, so the widget script is fetched only once a form is near the viewport or
+  // touched. The widget renders itself from the `.cf-turnstile` element when it loads.
+  let turnstileRequested = false
+  function loadTurnstile() {
+    if (turnstileRequested) return
+    turnstileRequested = true
+    const script = document.createElement('script')
+    script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js'
+    script.async = true
+    script.defer = true
+    document.head.appendChild(script)
+  }
+
   // A page may carry more than one form — the contact page and any section that
   // embeds this component — so every instance is wired, not just the first.
-  for (const form of document.querySelectorAll<HTMLFormElement>('.contact-form')) {
+  const forms = document.querySelectorAll<HTMLFormElement>('.contact-form')
+  if (document.querySelector('.cf-turnstile')) {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          loadTurnstile()
+          observer.disconnect()
+        }
+      },
+      { rootMargin: '400px' },
+    )
+    for (const form of forms) {
+      observer.observe(form)
+      form.addEventListener('focusin', loadTurnstile, { once: true })
+    }
+  }
+
+  for (const form of forms) {
     const status = form.querySelector<HTMLParagraphElement>('.form-status')!
     const button = form.querySelector<HTMLButtonElement>('button[type="submit"]')!
     const idle = button.textContent ?? ''
@@ -93,10 +123,24 @@ const sitekey = import.meta.env.PUBLIC_TURNSTILE_SITEKEY ?? ''
       // Native validation first, so the browser handles focus and messaging.
       if (!form.reportValidity()) return
 
-      const data = new FormData(form)
       status.textContent = ''
       status.classList.remove('is-error', 'is-success')
       button.disabled = true
+
+      // The widget loads lazily, so a fast submit can arrive before it has produced a
+      // token; the endpoint rejects a missing one, so wait for it instead of failing.
+      const tokenField = () => form.querySelector<HTMLInputElement>('[name="cf-turnstile-response"]')
+      if (form.querySelector('.cf-turnstile') && !tokenField()?.value) {
+        loadTurnstile()
+        status.textContent = form.dataset.checking ?? ''
+        const deadline = Date.now() + 10_000
+        while (Date.now() < deadline && !tokenField()?.value) {
+          await new Promise((resolve) => setTimeout(resolve, 250))
+        }
+        status.textContent = ''
+      }
+
+      const data = new FormData(form)
       button.textContent = form.dataset.sending ?? idle
 
       try {
@@ -138,10 +182,8 @@ const sitekey = import.meta.env.PUBLIC_TURNSTILE_SITEKEY ?? ''
 </script>
 
 <style lang="scss">
+  // The only form wider than the shared 34rem: it also carries a name row and a message.
   .contact-form {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-s);
     max-inline-size: 46rem;
   }
 
@@ -152,118 +194,6 @@ const sitekey = import.meta.env.PUBLIC_TURNSTILE_SITEKEY ?? ''
 
     @media (min-width: 40rem) {
       grid-template-columns: 1fr 1fr;
-    }
-  }
-
-  .field {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-3xs);
-    margin: 0;
-  }
-
-  label {
-    font-size: var(--font-size--1);
-    font-weight: 700;
-  }
-
-  input[type='text'],
-  input[type='email'],
-  textarea {
-    border: 2px solid var(--border-color-subtle);
-    border-radius: var(--radius-s);
-    background-color: var(--background-color);
-    padding: var(--space-2xs) var(--space-xs);
-    color: var(--foreground-color);
-    font-family: inherit;
-    font-size: var(--font-size-0);
-
-    &:focus-visible {
-      outline: 3px dotted var(--outline-color);
-      outline-offset: 2px;
-      border-color: var(--link-color);
-    }
-  }
-
-  textarea {
-    // `rows` is overridden by the shared form reset, so set the height here.
-    min-block-size: 9rem;
-    resize: vertical;
-  }
-
-  .consent {
-    display: grid;
-    grid-template-columns: auto 1fr;
-    align-items: start;
-    gap: var(--space-2xs);
-
-    label {
-      font-weight: 400;
-      font-size: var(--font-size--1);
-      line-height: 1.5;
-    }
-
-    input {
-      margin-block-start: 0.2em;
-      inline-size: 1.15rem;
-      block-size: 1.15rem;
-      accent-color: var(--color-accent-500);
-    }
-  }
-
-  // Kept in the layout for bots to find, but out of sight and out of the tab order.
-  .honeypot {
-    position: absolute;
-    opacity: 0;
-    pointer-events: none;
-    inline-size: 1px;
-    block-size: 1px;
-    overflow: hidden;
-  }
-
-  .actions {
-    margin: 0;
-  }
-
-  button[type='submit'] {
-    border: 2px solid var(--color-accent-600);
-    border-radius: var(--radius-s);
-    background-color: var(--color-accent-600);
-    padding: var(--space-2xs) var(--space-m);
-    color: #fff;
-    font-family: inherit;
-    font-size: var(--font-size-0);
-    font-weight: 700;
-    cursor: pointer;
-    transition: background-color var(--animation-speed-fast) var(--cubic-bezier);
-
-    &:where(:hover, :focus-visible) {
-      background-color: transparent;
-      color: var(--color-accent-600);
-    }
-
-    &[disabled] {
-      opacity: 0.6;
-      cursor: progress;
-    }
-  }
-
-  .form-status {
-    margin: 0;
-    font-weight: 700;
-
-    &.is-success {
-      color: var(--color-accent-600);
-    }
-
-    &.is-error {
-      color: #b3261e;
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    button[type='submit'] {
-      transition: none;
     }
   }
 </style>

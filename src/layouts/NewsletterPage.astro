@@ -21,17 +21,19 @@ const confirmToken = Astro.url.searchParams.get('confirm')
 
 <DefaultLayout title={t('newsletter.title')} description={t('newsletter.intro')}>
   <PageHeader title={t('newsletter.title')} />
-  <section class="my-16">
+  {/* No top margin: the page header already ends in 4rem of padding, and a margin on top
+      of it left 128px of white above a few lines of text. */}
+  <section class="mb-16">
     <div class="container space-content">
       {status === 'verified' && <p class="notice is-success">{t('newsletter.verified')}</p>}
       {status === 'invalid' && <p class="notice is-error">{t('newsletter.invalidToken')}</p>}
 
       {
         isToken(confirmToken) ? (
-          <form class="confirm-form" method="post" action="/api/newsletter/verify">
+          <form class="confirm-form form-stack" method="post" action="/api/newsletter/verify">
             <input type="hidden" name="token" value={confirmToken} />
             <p class="lead">{t('newsletter.confirmIntro')}</p>
-            <p>
+            <p class="actions">
               <button type="submit">{t('newsletter.confirmSubmit')}</button>
             </p>
           </form>
@@ -59,28 +61,11 @@ const confirmToken = Astro.url.searchParams.get('confirm')
     font-weight: 700;
 
     &.is-success {
-      color: var(--color-accent-600);
+      color: light-dark(var(--color-accent-600), var(--color-accent-300));
     }
 
     &.is-error {
-      color: #b3261e;
-    }
-  }
-
-  .confirm-form button {
-    border: 2px solid var(--color-accent-600);
-    border-radius: var(--radius-s);
-    background-color: var(--color-accent-600);
-    padding: var(--space-2xs) var(--space-m);
-    color: #fff;
-    font-family: inherit;
-    font-size: var(--font-size-0);
-    font-weight: 700;
-    cursor: pointer;
-
-    &:where(:hover, :focus-visible) {
-      background-color: transparent;
-      color: var(--color-accent-600);
+      color: light-dark(#b3261e, #ff8f86);
     }
   }
 </style>

@@ -15,7 +15,7 @@ const currentYear = new Date().getFullYear()
 
 <footer>
   <section class="py-16">
-    <Heading level="h2" class="sr-only">Footer</Heading>
+    <Heading level="h2" class="sr-only">{t('footer.title')}</Heading>
     <div class="container grid grid-cols-1 gap-8 md:grid-cols-3">
       <div class="flex flex-col gap-4">
         <Logo />
@@ -40,6 +40,12 @@ const currentYear = new Date().getFullYear()
               </li>
             ))
           }
+          <li>
+            <Link href={`tel:${themeConfig.business.telephone.replace(/\s/g, '')}`}>
+              <Icon aria-hidden="true" name="lucide:phone" size="1.25rem" />
+              {themeConfig.business.telephone}
+            </Link>
+          </li>
           <li><Link href={localizePath('/newsletter/', locale)}>{t('footer.newsletter')}</Link></li>
           {/* German-only: an automatic translation must not stand in for the
               binding imprint and privacy policy, so every locale links the original. */}

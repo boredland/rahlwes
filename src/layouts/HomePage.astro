@@ -65,7 +65,7 @@ const posts = (await getJournal(locale)).slice(0, 3)
           {data.aboutText && <p class="about-lead mb-12">{data.aboutText}</p>}
           <div class="grid grid-cols-1 gap-8 md:grid-cols-2">
             {data.aboutBlocks.map((block) => (
-              <article class="about-block">
+              <article>
                 <Heading level="h3" size="h5" class="mb-2">
                   {block.title}
                 </Heading>
@@ -173,11 +173,6 @@ const posts = (await getJournal(locale)).slice(0, 3)
   .about-lead {
     max-inline-size: var(--font-measure);
     font-size: var(--font-size-1);
-  }
-
-  .about-block {
-    border-inline-start: 3px solid var(--color-accent-400);
-    padding-inline-start: var(--space-s);
   }
 
   .teaser :global(.teaser-image) {
