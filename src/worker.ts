@@ -219,8 +219,10 @@ async function serveMedia(request: Request, env: Env): Promise<Response | null> 
  * `/de` back to `/` loops for exactly those visitors. The prefix is served in place
  * instead: the same page, whose canonical stays the unprefixed URL.
  *
- * Once that dashboard rule is deleted, answer `/de` and `/de/*` with a 301 to the
- * unprefixed path instead, so `/de` stops being a second URL for every page.
+ * Once that dashboard rule is deleted, answer `/de` and `/de/*` with a redirect to the
+ * unprefixed path instead, so `/de` stops being a second URL for every page. Ship it as
+ * a 302 first: browsers keep a 301 without cache headers indefinitely, so a wrong one
+ * cannot be undone by a deploy.
  */
 function withoutGermanPrefix(request: Request): Request {
   if (request.method !== 'GET' && request.method !== 'HEAD') return request

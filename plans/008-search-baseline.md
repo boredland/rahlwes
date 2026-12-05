@@ -231,13 +231,15 @@ counts as a rough signal.
 - **R2. Titles lost the place and the service word.** Old home: "Ann-Kathrin Rahlwes | Historikerin | Auftragsforschung Frankfurt / Hessen" (73 chars).
   New home: "Let’s talk about history! | Ann-Kathrin Rahlwes, Historikerin" (61). Old `/museen`: "… | Frankfurt / Hessen"; new `/fuer-museen/`: no place. The queries b2 (brand + place) and a6 (Auftragsforschung) lean on those words.
 - **R3. A Cloudflare dashboard rule sends German browsers from `/` to `/de`** (302, not in the repo). `rahlwes.eu` is proxied by the same Cloudflare zone and answers 200
-  with `Accept-Language: de`, so the rule does not apply to it today. The worker now serves `/de` in place (commit `32483e7`); after the rule is deleted it should answer `/de` and `/de/*` with a 301.
+  with `Accept-Language: de`, so the rule does not apply to it today. The worker now serves `/de` in place (commit `32483e7`); after the rule is deleted it should redirect `/de` and `/de/*` to the unprefixed path.
   Re-check after the cutover: `curl -sI -H 'accept-language: de' https://rahlwes.eu/` must return 200.
+  Deployed version `7f4188cd` (commit `dedb446`) answered `/de` with a 301 to `/` until `8a52703d` replaced it. A browser that visited `/de` in that window can hold that 301 indefinitely and loops
+  while the dashboard rule exists. [INFERENCE] No browser was checked; the fix for such a browser is a private window, cleared site data for `next.rahlwes.eu`, or deleting the dashboard rule.
 - **R4. The old ranking URLs resolve on staging.** `/museen`, `/unterrichtsmaterial`, `/uebermich`, `/ausstellung-forschung`, `/journal` (301 or 307, final 200) and `/journal/familienerforschen` (307, 200).
 
 ## Proposed actions
 
-1. *Operator*: delete the dashboard redirect rule from R3 (dashboard, rahlwes.eu, Rules; also check Page Rules and Bulk Redirects), then switch the worker to the 301.
+1. *Operator*: delete the dashboard redirect rule from R3 (dashboard, rahlwes.eu, Rules; also check Page Rules and Bulk Redirects). Then ship the `/de` redirect as a **302** first and move to 301 only once it has run clean; a 301 is cached by browsers and cannot be taken back.
 2. *Operator*: add `rahlwes.eu` to Google Search Console and Bing Webmaster Tools **before** the cutover and save the last 16 months of the old site's Performance report; that is the true baseline.
 3. Make slashless URLs answer 301 (R1) before the cutover.
 4. Decide on titles (R2). Proposal: home "Historikerin in Frankfurt | Ann-Kathrin Rahlwes", museums "Geschichtsvermittlung für Museen in Frankfurt & Hessen".
