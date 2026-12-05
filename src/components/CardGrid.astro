@@ -6,13 +6,19 @@
 interface Props {
   /** Columns at the widest breakpoint; below that the grid collapses on its own. */
   columns?: 2 | 3 | 4 | 5
+  /**
+   * Drops the pictures on phones and keeps the captions. For a summary grid whose
+   * drawings already appeared further up the page: five more pictures there cost about
+   * 700px of scrolling and say nothing the captions do not.
+   */
+  textOnPhone?: boolean
   class?: string
 }
 
-const { columns = 3, class: className } = Astro.props
+const { columns = 3, textOnPhone = false, class: className } = Astro.props
 ---
 
-<div class:list={['card-grid', `cols-${columns}`, className]}>
+<div class:list={['card-grid', `cols-${columns}`, { 'text-on-phone': textOnPhone }, className]}>
   <slot />
 </div>
 
@@ -97,6 +103,32 @@ const { columns = 3, class: className } = Astro.props
     @media (min-width: 64rem) {
       &.cols-5 {
         grid-template-columns: repeat(5, minmax(0, 1fr));
+      }
+    }
+
+    // Captions only, as a wrapped row of labels: a grid of empty cells would leave
+    // gaps where the pictures were. The pictures stay in the markup, so they come back
+    // from 34rem up and the page is unchanged on larger screens.
+    @media (max-width: 33.99rem) {
+      &.text-on-phone {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: var(--space-xs);
+
+        :global(.image-card img) {
+          display: none;
+        }
+
+        > :global(.image-card),
+        > :global(.image-card:last-child:nth-child(odd)) {
+          inline-size: auto;
+          justify-self: auto;
+          grid-column: auto;
+          border: 2px solid var(--border-color-subtle);
+          border-radius: 999px;
+          padding: var(--space-2xs) var(--space-s);
+        }
       }
     }
   }
