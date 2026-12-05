@@ -97,9 +97,10 @@ const analyticsToken = import.meta.env.PUBLIC_CF_BEACON_TOKEN
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
+    {/* The .ico comes first and the SVG after it, the order that makes browsers which read
+        SVG choose it while crawlers and older browsers still find the .ico. */}
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    {/* Crawlers and older browsers ask for /favicon.ico by name; the .ico lists three sizes. */}
-    <link rel="icon" href="/favicon.ico" sizes="48x48" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/site.webmanifest" />
     <meta name="theme-color" content={themeConfig.colors.primary} />

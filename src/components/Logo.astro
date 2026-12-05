@@ -84,10 +84,12 @@ const origins = [
   // drift apart.
   const root = document.documentElement
   const logo = document.querySelector<HTMLElement>('.logo[data-intro]')
-  const icon = document.querySelector<HTMLLinkElement>('link[rel~="icon"]')
+  // Every link that declares an icon: Chrome chooses between the SVG and the .ico by size,
+  // so painting frames into only one of them would show the animation in some tabs only.
+  const icons = [...document.querySelectorAll<HTMLLinkElement>('link[rel~="icon"]')]
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
 
-  if (logo && icon && root.classList.contains('logo-intro') && !reduced) {
+  if (logo && icons.length && root.classList.contains('logo-intro') && !reduced) {
     const SIZE = 64
     const tile = JSON.parse(logo.dataset.icon ?? '{}') as { size: number; radius: number; inset: [number, number]; colour: string }
     const TILE = tile.size
@@ -142,7 +144,7 @@ const origins = [
     const ctx = canvas.getContext('2d')
 
     if (ctx && pieces.length && duration > 0) {
-      const original = { href: icon.href, type: icon.type }
+      const originals = icons.map((link) => ({ link, href: link.href, type: link.type, sizes: link.getAttribute('sizes') }))
       const total = duration + (pieces.length - 1) * stagger
       let started = 0
 
@@ -170,8 +172,13 @@ const origins = [
           ctx.restore()
         }
 
-        icon.type = 'image/png'
-        icon.href = canvas.toDataURL('image/png')
+        const dataUrl = canvas.toDataURL('image/png')
+        for (const link of icons) {
+          link.type = 'image/png'
+          // A fixed size would make the browser prefer one link; drop it while frames play.
+          link.removeAttribute('sizes')
+          link.href = dataUrl
+        }
       }
 
       // Timers, not requestAnimationFrame: the icon is on screen in a background tab,
@@ -182,8 +189,11 @@ const origins = [
           const elapsed = performance.now() - started
           if (elapsed >= total) {
             clearInterval(timer)
-            icon.type = original.type
-            icon.href = original.href
+            for (const { link, href, type, sizes } of originals) {
+              link.type = type
+              if (sizes) link.setAttribute('sizes', sizes)
+              link.href = href
+            }
             return
           }
           frame(elapsed)
