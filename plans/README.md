@@ -15,6 +15,7 @@ honor its STOP conditions, and update your row when done.
 | [005](./005-redact-upstream-error-urls.md) | Stop upstream error messages from carrying the URL's query string | P2 | S | — (001 recommended) | DONE |
 | [006](./006-seo-descriptions-and-trailer-captions.md) | Replace cut-off meta descriptions; add captions to the trailer | P3 | S | 004 | DONE (11 descriptions live; German and English caption files in R2 with `text/vtt`, 31 cues each, byte-identical to the cleaned files; 2 `<track>` elements per language page; `verify:origin` 10/10; **pending: a real browser check that the captions render**) |
 | [007](./007-production-cutover-checklist.md) | Prepare the switch to `rahlwes.eu` and prove it with a script | P3 | M | 001, 002 (006 recommended) | DONE (`verify:origin` is 10/10 on the deployed staging) |
+| [008](./008-search-baseline.md) | Record the search baseline: 35 keywords, who holds the results, direct competitors, cutover risks | P2 | S | — | DONE (captured 2026-12-05 through a non-Google search tool; **pending the operator: delete the dashboard rule that sends German browsers from `/` to `/de`, set up Search Console before the cutover**) |
 
 Status values: TODO | IN PROGRESS | DONE | BLOCKED (with one-line reason) | REJECTED (with one-line rationale — finding fixed independently or approach abandoned)
 
