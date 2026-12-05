@@ -15,7 +15,7 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
 import { join } from 'node:path'
 import sharp from 'sharp'
-import { ICON_GEOMETRY, MARK_VIEWBOX, PIECES, iconSvg, shardsFor } from '../src/utils/logo-shapes.ts'
+import { ICON_BOX, MARK_VIEWBOX, PIECES, iconSvg, shardsFor } from '../src/utils/logo-shapes.ts'
 
 const root = fileURLToPath(new URL('..', import.meta.url))
 const out = (...parts) => join(root, ...parts)
@@ -32,46 +32,37 @@ const variant = pick(/logoMark:\s*'(accent|plain)'/, 'logoMark')
 const primary = pick(/primary:\s*'(#[0-9a-fA-F]{6})'/, 'colors.primary')
 const accent = pick(/accent:\s*'(#[0-9a-fA-F]{6})'/, 'colors.accent')
 
-const shards = shardsFor(variant, accent)
-const svg = (size) => Buffer.from(iconSvg(shards, primary, size))
+const shards = shardsFor(variant)
+const colours = { main: primary, accent }
 
-/** Rasterises the tile at `size` px; density is raised so curves stay sharp at small sizes. */
-const tile = (size) => sharp(svg(size), { density: Math.max(72, (size / ICON_GEOMETRY.size) * 72 * 2) }).resize(size, size).png()
+/** The mark as a PNG at `size` px; density is raised so curves stay sharp at small sizes. */
+const render = (size, options = {}) =>
+  sharp(Buffer.from(iconSvg(shards, colours, { size, ...options })), { density: Math.max(72, (size / ICON_BOX.size) * 72 * 2) })
+    .resize(size, size)
+    .png()
 
-/**
- * A square tile with no rounded corners, for platforms that mask the icon themselves.
- * `markScale` shrinks the mark around the tile's centre. A maskable icon is cropped to a
- * circle of 80% of its width, and the mark at full size reaches 261px from the centre of
- * a 512px icon where only 205px survive (measured), so that icon passes a smaller scale.
- */
-const fullBleed = (size, markScale = 1) => {
-  const { inset, size: box } = ICON_GEOMETRY
-  const place =
-    markScale === 1
-      ? `translate(${inset.x} ${inset.y})`
-      : `translate(${box / 2 - 20 * markScale} ${box / 2 - 22.5 * markScale}) scale(${markScale})`
-  const pieces = shards.map((s) => `<path fill="${s.iconFill}" d="${s.d}"/>`).join('')
-  const markup =
-    `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 ${box} ${box}">` +
-    `<rect width="${box}" height="${box}" fill="${primary}"/>` +
-    `<g transform="${place}" fill-rule="evenodd">${pieces}</g></svg>`
-  return sharp(Buffer.from(markup), { density: Math.max(72, (size / box) * 72 * 2) }).resize(size, size).png()
-}
+// The tab icon and favicon.ico stay transparent. Platforms that fill transparency with black
+// (iOS, Android) get the page's own off-white as a ground instead.
+const GROUND = '#f9f8f6'
+// A maskable icon is cropped to a circle of 80% of its width, and the mark at full size
+// reaches 261px from the centre of a 512px icon where only 205px survive (measured), so
+// that icon passes a smaller scale.
+const MASKABLE_SCALE = 0.75
 
 await mkdir(out('public'), { recursive: true })
 
-// Android and the install prompt: the tile as drawn, and a "maskable" one that survives
-// the launcher cropping it to a circle or squircle (the mark sits inside the safe zone).
-await writeFile(out('public/icon-192.png'), await tile(192).toBuffer())
-await writeFile(out('public/icon-512.png'), await tile(512).toBuffer())
-await writeFile(out('public/icon-maskable-512.png'), await fullBleed(512, 0.75).toBuffer())
-// iOS draws its own rounded mask, so it wants a full square without our corners.
-await writeFile(out('public/apple-touch-icon.png'), await fullBleed(180).toBuffer())
+// Android and the install prompt: the mark on the page ground, and a "maskable" one that
+// survives the launcher cropping it to a circle or squircle.
+await writeFile(out('public/icon-192.png'), await render(192, { background: GROUND }).toBuffer())
+await writeFile(out('public/icon-512.png'), await render(512, { background: GROUND }).toBuffer())
+await writeFile(out('public/icon-maskable-512.png'), await render(512, { background: GROUND, scale: MASKABLE_SCALE }).toBuffer())
+// iOS draws its own rounded mask, so it wants a full square.
+await writeFile(out('public/apple-touch-icon.png'), await render(180, { background: GROUND }).toBuffer())
 
 // favicon.ico for crawlers and old browsers that ask for it by name: 16, 32 and 48 px
 // frames in one PNG-in-ICO container.
 const sizes = [16, 32, 48]
-const frames = await Promise.all(sizes.map((s) => tile(s).toBuffer()))
+const frames = await Promise.all(sizes.map((s) => render(s).toBuffer()))
 const header = Buffer.alloc(6)
 header.writeUInt16LE(0, 0)
 header.writeUInt16LE(1, 2)
@@ -126,7 +117,7 @@ const manifest = {
   short_name: 'Rahlwes',
   start_url: '/',
   display: 'browser',
-  background_color: '#f9f8f6',
+  background_color: GROUND,
   theme_color: primary,
   icons: [
     { src: '/icon-192.png', sizes: '192x192', type: 'image/png' },

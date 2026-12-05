@@ -1,21 +1,20 @@
 ---
 import { Link } from 'accessible-astro-components'
 import { currentLocale, localizePath } from '@i18n/config'
-import { ICON, MARK_VIEWBOX, markShards } from '@utils/logo'
+import { MARK_VIEWBOX, markShards } from '@utils/logo'
 
 /**
- * The mark is drawn in `src/utils/logo.ts` (four pieces, one definition for the header,
- * the favicon and its animation); the three text lines are set in live type. In the
- * original bitmap "HISTORIKERIN" and the tagline are only 8px tall with 1px stems, so
- * there was no glyph shape left to trace. Real text is also selectable, searchable and
- * restyleable.
+ * The mark is drawn in `src/utils/logo.ts` (four pieces, one definition for the header
+ * and the favicon); the three text lines are set in live type. In the original bitmap
+ * "HISTORIKERIN" and the tagline are only 8px tall with 1px stems, so there was no glyph
+ * shape left to trace. Real text is also selectable, searchable and restyleable.
  *
  * Geometry matches the original: all three lines span the same width, right-aligned
  * to a common edge, with the mark and a hairline rule to their left.
  *
  * The four pieces together form the "R". They are separate paths so each can move: on
- * a visitor's first page of a session they fly in and settle into the letter (and, in
- * the tab, into the favicon), and on hover they scatter a little and spring back.
+ * a visitor's first page of a session they fly in and settle into the letter, and on
+ * hover they scatter a little and spring back. The tab icon stays still.
  */
 interface Props {
   /** Plays the assembly on the first page of a session. Only the header sets it. */
@@ -27,9 +26,6 @@ const locale = currentLocale(Astro.currentLocale)
 
 const viewBox = MARK_VIEWBOX
 const shards = markShards()
-
-// The favicon animation redraws the tile in the browser, so it needs the tile's numbers.
-const iconTile = JSON.stringify({ size: ICON.size, radius: ICON.radius, inset: [ICON.inset.x, ICON.inset.y], colour: ICON.tile })
 
 // Where each piece comes from, in the mark's own units (about one pixel each at the
 // header size): [x, y, rotation in degrees]. The order is the order of the pieces in
@@ -52,7 +48,7 @@ const origins = [
     <script is:inline set:html="try{if(location.search.indexOf('intro')>-1||!sessionStorage.getItem('logo-intro')){document.documentElement.classList.add('logo-intro');sessionStorage.setItem('logo-intro','1')}}catch(e){}" />
   )
 }
-<Link href={localizePath('/', locale)} class="logo" data-intro={intro ? '' : undefined} data-icon={intro ? iconTile : undefined}>
+<Link href={localizePath('/', locale)} class="logo" data-intro={intro ? '' : undefined}>
   <svg class="logo-mark" viewBox={viewBox} fill="currentColor" fill-rule="evenodd" aria-hidden="true">
     {
       shards.map((shard, i) => {
@@ -62,7 +58,6 @@ const origins = [
             class="shard"
             d={shard.d}
             data-tone={shard.tone}
-            data-icon-fill={shard.iconFill}
             style={`--i:${i};--dx:${x}px;--dy:${y}px;--dr:${r}deg`}
           />
         )
@@ -76,142 +71,9 @@ const origins = [
   </span>
 </Link>
 
-<script>
-  // The tab icon plays the same assembly as the logo. An animated SVG favicon only runs
-  // in Firefox (Chrome, Edge and Safari draw it as a still), so the frames are painted
-  // on a canvas and swapped in as images, then the real icon comes back. Timing, easing
-  // and the pieces' start positions are read from the logo's own CSS, so the two cannot
-  // drift apart.
-  const root = document.documentElement
-  const logo = document.querySelector<HTMLElement>('.logo[data-intro]')
-  // Every link that declares an icon: Chrome chooses between the SVG and the .ico by size,
-  // so painting frames into only one of them would show the animation in some tabs only.
-  const icons = [...document.querySelectorAll<HTMLLinkElement>('link[rel~="icon"]')]
-  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
-
-  if (logo && icons.length && root.classList.contains('logo-intro') && !reduced) {
-    const SIZE = 64
-    const tile = JSON.parse(logo.dataset.icon ?? '{}') as { size: number; radius: number; inset: [number, number]; colour: string }
-    const TILE = tile.size
-    const TILE_RADIUS = tile.radius
-    const TILE_COLOUR = tile.colour
-
-    // The browser hands custom properties back as written or normalised (`520ms` or `.52s`).
-    const ms = (value: string): number => {
-      const n = parseFloat(value)
-      return value.trim().endsWith('ms') ? n : n * 1000
-    }
-    const css = getComputedStyle(logo)
-    const duration = ms(css.getPropertyValue('--logo-dur'))
-    const stagger = ms(css.getPropertyValue('--logo-stagger'))
-    const [x1, y1, x2, y2] = (getComputedStyle(root).getPropertyValue('--ease-bounce').match(/-?\d*\.?\d+/g) ?? []).map(Number)
-
-    // Solves the cubic-bezier for the progress value at time t, the way CSS does.
-    const ease = (t: number): number => {
-      if (t <= 0) return 0
-      if (t >= 1) return 1
-      const at = (s: number, a: number, b: number) => 3 * (1 - s) ** 2 * s * a + 3 * (1 - s) * s * s * b + s ** 3
-      let lo = 0
-      let hi = 1
-      let s = t
-      for (let i = 0; i < 24; i++) {
-        const x = at(s, x1, x2)
-        if (Math.abs(x - t) < 1e-4) break
-        if (x < t) lo = s
-        else hi = s
-        s = (lo + hi) / 2
-      }
-      return at(s, y1, y2)
-    }
-
-    const pieces = [...logo.querySelectorAll<SVGPathElement>('.shard')].map((el) => {
-      const box = el.getBBox()
-      const read = (name: string) => parseFloat(el.style.getPropertyValue(name))
-      return {
-        path: new Path2D(el.getAttribute('d') ?? ''),
-        fill: el.dataset.iconFill ?? '#fff',
-        cx: box.x + box.width / 2,
-        cy: box.y + box.height / 2,
-        dx: read('--dx'),
-        dy: read('--dy'),
-        dr: read('--dr'),
-        i: read('--i'),
-      }
-    })
-
-    const canvas = document.createElement('canvas')
-    canvas.width = canvas.height = SIZE
-    const ctx = canvas.getContext('2d')
-
-    if (ctx && pieces.length && duration > 0) {
-      const originals = icons.map((link) => ({ link, href: link.href, type: link.type, sizes: link.getAttribute('sizes') }))
-      const total = duration + (pieces.length - 1) * stagger
-      let started = 0
-
-      const frame = (elapsed: number) => {
-        ctx.setTransform(1, 0, 0, 1, 0, 0)
-        ctx.clearRect(0, 0, SIZE, SIZE)
-        ctx.scale(SIZE / TILE, SIZE / TILE)
-        ctx.fillStyle = TILE_COLOUR
-        ctx.beginPath()
-        ctx.roundRect(0, 0, TILE, TILE, TILE_RADIUS)
-        ctx.fill()
-        ctx.translate(tile.inset[0], tile.inset[1])
-
-        for (const p of pieces) {
-          const progress = ease((elapsed - p.i * stagger) / duration)
-          if (progress <= 0) continue
-          ctx.save()
-          ctx.globalAlpha = Math.min(1, progress)
-          ctx.translate(p.dx * (1 - progress), p.dy * (1 - progress))
-          ctx.translate(p.cx, p.cy)
-          ctx.rotate(((p.dr * (1 - progress)) * Math.PI) / 180)
-          ctx.translate(-p.cx, -p.cy)
-          ctx.fillStyle = p.fill
-          ctx.fill(p.path, 'evenodd')
-          ctx.restore()
-        }
-
-        const dataUrl = canvas.toDataURL('image/png')
-        for (const link of icons) {
-          link.type = 'image/png'
-          // A fixed size would make the browser prefer one link; drop it while frames play.
-          link.removeAttribute('sizes')
-          link.href = dataUrl
-        }
-      }
-
-      // Timers, not requestAnimationFrame: the icon is on screen in a background tab,
-      // where frames are paused. A throttled timer just ends the animation sooner.
-      const run = () => {
-        started = performance.now()
-        const timer = setInterval(() => {
-          const elapsed = performance.now() - started
-          if (elapsed >= total) {
-            clearInterval(timer)
-            for (const { link, href, type, sizes } of originals) {
-              link.type = type
-              if (sizes) link.setAttribute('sizes', sizes)
-              link.href = href
-            }
-            return
-          }
-          frame(elapsed)
-        }, 1000 / 24)
-      }
-
-      // Chrome and Firefox draw a loading spinner in place of the icon until `load`
-      // fires, so frames painted before it would never be seen. The short pause lets the
-      // spinner give way to the icon first.
-      if (document.readyState === 'complete') setTimeout(run, 120)
-      else addEventListener('load', () => setTimeout(run, 120), { once: true })
-    }
-  }
-</script>
-
 <style lang="scss">
   .logo {
-    // One set of timings for the page and the tab icon: the favicon script reads these.
+    // The assembly's timings, read by the animations further down.
     --logo-dur: 520ms;
     --logo-stagger: 55ms;
 

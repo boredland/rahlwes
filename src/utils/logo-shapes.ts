@@ -24,29 +24,35 @@ export type Shard = {
   d: string
   /** `accent` pieces take the brand's accent colour; `main` ones follow the link colour. */
   tone: Tone
-  /** Fill on the favicon's coloured tile, where every `main` piece is white. */
-  iconFill: string
 }
 
-/** Which pieces are accent-coloured and which fill each takes on the icon tile. */
-export function shardsFor(variant: 'accent' | 'plain', accentColour: string): Shard[] {
-  return PIECES.map((d, i) => {
-    const tone: Tone = variant === 'accent' && i === BAR ? 'accent' : 'main'
-    return { d, tone, iconFill: tone === 'accent' ? accentColour : '#fff' }
-  })
+/** Which pieces are accent-coloured: only the crossbar, and only in the two-colour variant. */
+export function shardsFor(variant: 'accent' | 'plain'): Shard[] {
+  return PIECES.map((d, i) => ({ d, tone: variant === 'accent' && i === BAR ? 'accent' : 'main' }))
 }
 
-/** The icon tile: a rounded square in the brand colour with the mark inset in it. */
-export const ICON_GEOMETRY = { size: 57, radius: 10, inset: { x: 8.5, y: 6 } } as const
+/** A square just big enough for the mark (40x45) with a little air, so icons are not cropped. */
+export const ICON_BOX = { size: 47 } as const
 
-/** The tile as an SVG document; every icon, the favicon and the share image start from it. */
-export function iconSvg(shards: Shard[], tileColour: string, size: number = ICON_GEOMETRY.size): string {
-  const { size: box, radius, inset } = ICON_GEOMETRY
-  const pieces = shards.map((shard) => `<path fill="${shard.iconFill}" d="${shard.d}"/>`).join('')
+export type IconColours = Record<Tone, string>
+
+/**
+ * The mark on its own as an SVG document, in the logo's colours. Without `background` it is
+ * transparent, as a tab icon should be; apple-touch and Android icons pass one because those
+ * platforms fill transparency with black. `scale` shrinks the mark around the centre.
+ */
+export function iconSvg(
+  shards: Shard[],
+  colours: IconColours,
+  { size = ICON_BOX.size, background = null, scale = 1 }: { size?: number; background?: string | null; scale?: number } = {},
+): string {
+  const box = ICON_BOX.size
+  const ground = background ? `<rect width="${box}" height="${box}" fill="${background}"/>` : ''
+  const pieces = shards.map((shard) => `<path fill="${colours[shard.tone]}" d="${shard.d}"/>`).join('')
   return (
     `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 ${box} ${box}">` +
-    `<rect width="${box}" height="${box}" rx="${radius}" fill="${tileColour}"/>` +
-    `<g transform="translate(${inset.x} ${inset.y})" fill-rule="evenodd">${pieces}</g>` +
+    ground +
+    `<g transform="translate(${box / 2 - 20 * scale} ${box / 2 - 22.5 * scale}) scale(${scale})" fill-rule="evenodd">${pieces}</g>` +
     `</svg>\n`
   )
 }
