@@ -12,12 +12,52 @@ import mark from '@assets/logo-mark.svg?raw'
  *
  * Geometry matches the original: all three lines span the same width, right-aligned
  * to a common edge, with the mark and a hairline rule to their left.
+ *
+ * The mark is one path of four separate pieces that together form the "R". They are
+ * rendered as four paths so each piece can move: on a visitor's first page of a
+ * session they fly in and settle into the letter, and on hover they drift apart a
+ * little and spring back.
  */
+interface Props {
+  /** Plays the assembly on the first page of a session. Only the header sets it. */
+  intro?: boolean
+}
+
+const { intro = false } = Astro.props
 const locale = currentLocale(Astro.currentLocale)
+
+const viewBox = mark.match(/viewBox="([^"]+)"/)?.[1]
+const shards = (mark.match(/ d="([^"]+)"/)?.[1] ?? '').split(/(?=M )/).filter(Boolean)
+
+// Where each piece comes from, in the mark's own units (about one pixel each at the
+// header size): [x, y, rotation in degrees]. The order is the order of the pieces in
+// the path: bowl cap, bar, right leg, left leg.
+const origins = [
+  [16, -14, 9],
+  [-26, 2, -4],
+  [14, 16, -7],
+  [-16, 18, 7],
+]
 ---
 
-<Link href={localizePath('/', locale)} class="logo">
-  <span class="logo-mark" set:html={mark} aria-hidden="true" />
+{/* Runs before the logo is parsed, so the class is on <html> at first paint. The flag is
+    per tab session: the header repeats on every page, and replaying the assembly on each
+    click would turn a flourish into a delay. Storage can throw in some private modes;
+    the logo then simply does not animate. */}
+{
+  intro && (
+    <script is:inline set:html="try{if(!sessionStorage.getItem('logo-intro')){document.documentElement.classList.add('logo-intro');sessionStorage.setItem('logo-intro','1')}}catch(e){}" />
+  )
+}
+<Link href={localizePath('/', locale)} class="logo" data-intro={intro ? '' : undefined}>
+  <svg class="logo-mark" viewBox={viewBox} fill="currentColor" fill-rule="evenodd" aria-hidden="true">
+    {
+      shards.map((d, i) => {
+        const [x, y, r] = origins[i % origins.length]
+        return <path class="shard" d={d} style={`--i:${i};--dx:${x}px;--dy:${y}px;--dr:${r}deg`} />
+      })
+    }
+  </svg>
   <span class="logo-text">
     <span class="logo-name">Rahlwes</span>
     <span class="logo-role">Historikerin</span>
@@ -33,12 +73,22 @@ const locale = currentLocale(Astro.currentLocale)
     text-decoration: none;
   }
 
-  .logo-mark :global(svg) {
+  .logo-mark {
     display: block;
     inline-size: auto;
     block-size: 2.75rem;
     color: var(--link-color);
     transition: color var(--animation-speed-fast) var(--cubic-bezier);
+    // Pieces rotate around their own centre, not the mark's corner.
+    overflow: visible;
+  }
+
+  .shard {
+    transform-box: fill-box;
+    transform-origin: center;
+    // The rest state carries the return: slower and springy, so the pieces settle
+    // instead of snapping back. The hover state below carries the quick drift.
+    transition: translate 500ms var(--ease-bounce-strong);
   }
 
   // Replaces the divider rule that was baked into the original bitmap.
@@ -76,12 +126,73 @@ const locale = currentLocale(Astro.currentLocale)
     line-height: 1.2;
   }
 
-  .logo:where(:hover, :focus-visible) .logo-mark :global(svg) {
+  .logo:where(:hover, :focus-visible) .logo-mark {
     color: var(--link-hover-color);
   }
 
+  @media (prefers-reduced-motion: no-preference) {
+    // A small step in the direction each piece came from, so hover reads as the letter
+    // loosening rather than as random jitter.
+    .logo:where(:hover, :focus-visible) .shard {
+      translate: calc(var(--dx) * 0.12) calc(var(--dy) * 0.12);
+      transition-duration: 200ms;
+      transition-timing-function: var(--ease-smooth-out);
+    }
+
+    // `backwards` holds the first frame during each delay and then hands the properties
+    // back to the rules above, so the hover transition works once the assembly is over.
+    :global(html.logo-intro) .logo[data-intro] {
+      .shard {
+        animation: shard-in 800ms var(--ease-bounce) backwards;
+        animation-delay: calc(var(--i) * 90ms);
+      }
+
+      .logo-text {
+        animation: rule-in 500ms var(--ease-smooth-out) 350ms backwards;
+      }
+
+      .logo-text > * {
+        animation: line-in 500ms var(--ease-smooth-out) backwards;
+      }
+
+      .logo-name {
+        animation-delay: 450ms;
+      }
+
+      .logo-role {
+        animation-delay: 540ms;
+      }
+
+      .logo-claim {
+        animation-delay: 630ms;
+      }
+    }
+  }
+
+  @keyframes shard-in {
+    from {
+      opacity: 0;
+      translate: var(--dx) var(--dy);
+      rotate: var(--dr);
+    }
+  }
+
+  @keyframes rule-in {
+    from {
+      border-color: transparent;
+    }
+  }
+
+  @keyframes line-in {
+    from {
+      opacity: 0;
+      translate: 0 var(--distance-base);
+      filter: blur(var(--blur-small));
+    }
+  }
+
   @media (prefers-reduced-motion: reduce) {
-    .logo-mark :global(svg) {
+    .logo-mark {
       transition: none;
     }
   }
