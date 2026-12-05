@@ -42,11 +42,12 @@ const origins = [
 
 {/* Runs before the logo is parsed, so the class is on <html> at first paint. The flag is
     per tab session: the header repeats on every page, and replaying the assembly on each
-    click would turn a flourish into a delay. Storage can throw in some private modes;
-    the logo then simply does not animate. */}
+    click would turn a flourish into a delay. `?intro` on any address plays it again, so
+    it can be looked at without opening a new window. Storage can throw in some private
+    modes; the logo then simply does not animate. */}
 {
   intro && (
-    <script is:inline set:html="try{if(!sessionStorage.getItem('logo-intro')){document.documentElement.classList.add('logo-intro');sessionStorage.setItem('logo-intro','1')}}catch(e){}" />
+    <script is:inline set:html="try{if(location.search.indexOf('intro')>-1||!sessionStorage.getItem('logo-intro')){document.documentElement.classList.add('logo-intro');sessionStorage.setItem('logo-intro','1')}}catch(e){}" />
   )
 }
 <Link href={localizePath('/', locale)} class="logo" data-intro={intro ? '' : undefined}>
@@ -132,7 +133,7 @@ const origins = [
     if (ctx && pieces.length && duration > 0) {
       const original = { href: icon.href, type: icon.type }
       const total = duration + (pieces.length - 1) * stagger
-      const started = performance.now()
+      let started = 0
 
       const frame = (elapsed: number) => {
         ctx.setTransform(1, 0, 0, 1, 0, 0)
@@ -164,16 +165,25 @@ const origins = [
 
       // Timers, not requestAnimationFrame: the icon is on screen in a background tab,
       // where frames are paused. A throttled timer just ends the animation sooner.
-      const timer = setInterval(() => {
-        const elapsed = performance.now() - started
-        if (elapsed >= total) {
-          clearInterval(timer)
-          icon.type = original.type
-          icon.href = original.href
-          return
-        }
-        frame(elapsed)
-      }, 1000 / 24)
+      const run = () => {
+        started = performance.now()
+        const timer = setInterval(() => {
+          const elapsed = performance.now() - started
+          if (elapsed >= total) {
+            clearInterval(timer)
+            icon.type = original.type
+            icon.href = original.href
+            return
+          }
+          frame(elapsed)
+        }, 1000 / 24)
+      }
+
+      // Chrome and Firefox draw a loading spinner in place of the icon until `load`
+      // fires, so frames painted before it would never be seen. The short pause lets the
+      // spinner give way to the icon first.
+      if (document.readyState === 'complete') setTimeout(run, 120)
+      else addEventListener('load', () => setTimeout(run, 120), { once: true })
     }
   }
 </script>
