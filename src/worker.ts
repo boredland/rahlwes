@@ -214,26 +214,28 @@ async function serveMedia(request: Request, env: Env): Promise<Response | null> 
 }
 
 /**
- * German is the unprefixed default locale, so `/de/...` has no page. People type it and
- * old links may carry it; a prefix rule covers every depth, where an exact entry in
- * `legacyRedirects` would only catch `/de`.
+ * Cloudflare answers `/` with a 302 to `/de` for browsers that prefer German; that rule
+ * lives in the zone's dashboard, outside this repo. German has no prefix, so redirecting
+ * `/de` back to `/` loops for exactly those visitors. The prefix is served in place
+ * instead: the same page, whose canonical stays the unprefixed URL.
+ *
+ * Once that dashboard rule is deleted, answer `/de` and `/de/*` with a 301 to the
+ * unprefixed path instead, so `/de` stops being a second URL for every page.
  */
-function redirectGermanPrefix(request: Request): Response | null {
-  if (request.method !== 'GET' && request.method !== 'HEAD') return null
+function withoutGermanPrefix(request: Request): Request {
+  if (request.method !== 'GET' && request.method !== 'HEAD') return request
 
   const url = new URL(request.url)
-  if (url.pathname !== '/de' && !url.pathname.startsWith('/de/')) return null
+  if (url.pathname !== '/de' && !url.pathname.startsWith('/de/')) return request
 
   url.pathname = url.pathname.slice('/de'.length) || '/'
-  return Response.redirect(url.toString(), 301)
+  return new Request(url, request)
 }
 
 export default {
-  async fetch(request: Request, env: Env, context: ExecutionContext): Promise<Response> {
-    const handled =
-      redirectGermanPrefix(request) ??
-      (await handleOneClickUnsubscribe(request, env)) ??
-      (await serveMedia(request, env))
+  async fetch(original: Request, env: Env, context: ExecutionContext): Promise<Response> {
+    const request = withoutGermanPrefix(original)
+    const handled = (await handleOneClickUnsubscribe(request, env)) ?? (await serveMedia(request, env))
     return handled ?? astro.fetch(request, env, context)
   },
 
