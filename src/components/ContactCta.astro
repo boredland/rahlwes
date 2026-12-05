@@ -70,10 +70,18 @@ const DIRECT_EMAIL = 'letstalk@rahlwes.eu'
     margin-block-start: var(--space-2xl);
     // The artwork carries an orange strip along its bottom edge, measured at 12.5% of the
     // band's height because the image is cropped to the band. The band grows with its
-    // content, so the strip grows too: the padding has to be at least 14% of the content
-    // height. 12rem leaves 20px or more in the tallest realistic state (French, 390px,
-    // error line, 1,318px band); a message three times longer would still touch it.
+    // content, so the strip grows too: the padding has to exceed 12.5% of the band height
+    // plus the clearance. 12rem leaves 20px or more in the tallest realistic state
+    // (French, 390px, error line, 1,318px band); a message three times longer would
+    // still touch it.
     padding-block: var(--space-xl) 12rem;
+
+    // The compact form is about 200px shorter, and so is the strip. Measured at 390px
+    // with an error line showing: 9rem left 6px of clearance, 10rem leaves 20px. A
+    // message three times longer than the real ones would still touch the strip.
+    @media (max-width: 39.99rem) {
+      padding-block-end: 10rem;
+    }
     overflow: hidden;
     background-color: var(--cta-tint, #c3d0ec);
   }
@@ -111,6 +119,10 @@ const DIRECT_EMAIL = 'letstalk@rahlwes.eu'
     margin-block: var(--space-xs) var(--space-l);
     margin-inline: auto;
     max-inline-size: var(--font-measure);
+
+    @media (max-width: 39.99rem) {
+      margin-block-end: var(--space-s);
+    }
   }
 
   .cta-direct {

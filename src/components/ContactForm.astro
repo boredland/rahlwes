@@ -187,13 +187,24 @@ const sitekey = import.meta.env.PUBLIC_TURNSTILE_SITEKEY ?? ''
     max-inline-size: 46rem;
   }
 
+  // First and last name are short; side by side they save a full field on a phone, and
+  // each still has about 130px at 360px wide, enough for a typical name.
   .field-row {
     display: grid;
     gap: var(--space-s);
-    grid-template-columns: 1fr;
+    grid-template-columns: 1fr 1fr;
+  }
 
-    @media (min-width: 40rem) {
-      grid-template-columns: 1fr 1fr;
+  // The form sits at the bottom of every page, where it used to add up to 1,300px on a
+  // phone. Tighter rows and a shorter message box keep it to one screen and a bit; the
+  // box still grows by dragging and by typing.
+  @media (max-width: 39.99rem) {
+    .contact-form {
+      gap: var(--space-xs);
+    }
+
+    .contact-form textarea {
+      min-block-size: 6.5rem;
     }
   }
 </style>
