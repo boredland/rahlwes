@@ -92,6 +92,7 @@ const home = defineCollection({
     heroImage: z.string().nullable().optional(),
     heroImageAlt: z.string().default(''),
     servicesHeading: z.string(),
+    servicesText: z.string().default(''),
     services: z
       .array(
         z.object({

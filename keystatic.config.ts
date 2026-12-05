@@ -135,6 +135,7 @@ function homeFor(locale: Locale) {
       }),
       heroImageAlt: fields.text({ label: 'Bildbeschreibung (Alt-Text)' }),
       servicesHeading: fields.text({ label: 'Überschrift Leistungen' }),
+      servicesText: fields.text({ label: 'Einleitung Leistungen', multiline: true }),
       services: fields.array(
         fields.object({
           title: fields.text({ label: 'Titel' }),

@@ -40,9 +40,10 @@ const posts = (await getJournal(locale)).slice(0, 3)
     data.services.length > 0 && (
       <section class="my-16 md:my-24">
         <div class="container">
-          <Heading level="h2" class="mb-12">
+          <Heading level="h2" class="mb-6">
             {data.servicesHeading}
           </Heading>
+          {data.servicesText && <p class="about-lead mb-12">{data.servicesText}</p>}
           <div class="grid grid-cols-1 gap-12 md:grid-cols-2 lg:grid-cols-3">
             {data.services.map((service) => (
               <Feature icon={service.icon} title={service.title} image={service.image} imageAlt={service.imageAlt}>
