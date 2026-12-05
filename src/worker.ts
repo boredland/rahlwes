@@ -213,9 +213,27 @@ async function serveMedia(request: Request, env: Env): Promise<Response | null> 
   return new Response(request.method === 'HEAD' ? null : object.body, { status: 200, headers })
 }
 
+/**
+ * German is the unprefixed default locale, so `/de/...` has no page. People type it and
+ * old links may carry it; a prefix rule covers every depth, where an exact entry in
+ * `legacyRedirects` would only catch `/de`.
+ */
+function redirectGermanPrefix(request: Request): Response | null {
+  if (request.method !== 'GET' && request.method !== 'HEAD') return null
+
+  const url = new URL(request.url)
+  if (url.pathname !== '/de' && !url.pathname.startsWith('/de/')) return null
+
+  url.pathname = url.pathname.slice('/de'.length) || '/'
+  return Response.redirect(url.toString(), 301)
+}
+
 export default {
   async fetch(request: Request, env: Env, context: ExecutionContext): Promise<Response> {
-    const handled = (await handleOneClickUnsubscribe(request, env)) ?? (await serveMedia(request, env))
+    const handled =
+      redirectGermanPrefix(request) ??
+      (await handleOneClickUnsubscribe(request, env)) ??
+      (await serveMedia(request, env))
     return handled ?? astro.fetch(request, env, context)
   },
 
