@@ -5,9 +5,11 @@ import ContentImage from '@components/ContentImage.astro'
 import ProseImage from '@components/ProseImage.astro'
 import ContactCta from '@components/ContactCta.astro'
 import { htmlLang, locales, localizePath, type Locale } from '@i18n/config'
-import { articleSchema, breadcrumbSchema } from '@i18n/schema'
+import { articleSchema, breadcrumbSchema, faqSchema } from '@i18n/schema'
 import { useTranslations } from '@i18n/ui'
 import { resolveUpload } from '@utils/uploads'
+import { extractFaq } from '@utils/faq'
+import themeConfig from '@theme-config'
 import type { CollectionEntry } from 'astro:content'
 import { getCollection, render } from 'astro:content'
 import { getImage } from 'astro:assets'
@@ -22,6 +24,8 @@ const t = useTranslations(locale)
 const { Content } = await render(entry)
 
 const publishedAt = 'publishedAt' in entry.data ? entry.data.publishedAt : null
+const updatedAt = entry.data.updatedAt ?? null
+const faq = extractFaq(entry.body)
 const coverImage = 'coverImage' in entry.data && entry.data.coverImage ? resolveUpload(entry.data.coverImage) : null
 const coverAlt = 'coverAlt' in entry.data ? entry.data.coverAlt : ''
 const excerpt = 'excerpt' in entry.data ? entry.data.excerpt : 'intro' in entry.data ? entry.data.intro : ''
@@ -43,6 +47,12 @@ const ctaText = ('contactCtaText' in entry.data && entry.data.contactCtaText) ||
 
 const isProject = entry.collection === 'projects'
 
+// The brand suffix helps short titles ("Über mich") and hurts long ones: past ~65
+// characters the snippet is cut mid-keyword, so a long title stands on its own.
+const pageTitle = entry.data.seo.title || entry.data.title
+const withBrand = `${pageTitle} \u2014 ${themeConfig.name} \u2014 ${t('site.tagline')}`
+const useBrandSuffix = withBrand.length <= 65
+
 const section =
   entry.collection === 'journal'
     ? { name: t('journal.title'), path: '/journal' }
@@ -55,7 +65,7 @@ const section =
   title={entry.data.seo.title || entry.data.title}
   description={entry.data.seo.description || excerpt}
   type="article"
-  useTitleTemplate={!entry.data.seo.title}
+  useTitleTemplate={useBrandSuffix}
   image={coverImage}
   imageAlt={coverAlt}
   alternates={alternates}
@@ -67,13 +77,15 @@ const section =
       url: Astro.url.href,
       image: coverUrl,
       published: publishedAt ?? undefined,
+      modified: updatedAt ?? undefined,
       locale,
     }),
     breadcrumbSchema([
       { name: t('nav.home'), url: new URL(localizePath('/', locale), Astro.site).href },
-      ...(section ? [{ name: section.name, url: new URL(localizePath(section.path, locale), Astro.site).href }] : []),
+      ...(section ? [{ name: section.name, url: new URL(localizePath(`${section.path}/`, locale), Astro.site).href }] : []),
       { name: entry.data.title, url: Astro.url.href },
     ]),
+    ...(faq.length >= 2 ? [faqSchema(faq)] : []),
   ]}
 >
   <PageHeader
@@ -88,6 +100,13 @@ const section =
           <p class="meta">
             {t('journal.published')}{' '}
             <time datetime={publishedAt.toISOString()}>{dateFormat.format(publishedAt)}</time>
+            {updatedAt && (
+              <>
+                {' \u00b7 '}
+                {t('journal.updated')}{' '}
+                <time datetime={updatedAt.toISOString()}>{dateFormat.format(updatedAt)}</time>
+              </>
+            )}
           </p>
         )
       }

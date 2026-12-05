@@ -21,7 +21,7 @@ type ContactPayload = {
   'cf-turnstile-response'?: string
 }
 
-const RECIPIENT = 'info@rahlwes.eu'
+const RECIPIENT = 'letstalk@rahlwes.eu'
 const SENDER = 'kontakt@send.rahlwes.eu'
 
 const LIMITS = { name: 100, email: 254, message: 5000 } as const
@@ -32,7 +32,7 @@ const replies = {
     invalid: 'Bitte füllen Sie alle Pflichtfelder aus.',
     consent: 'Bitte stimmen Sie der Verarbeitung Ihrer Daten zu.',
     captcha: 'Die Spam-Prüfung ist fehlgeschlagen. Bitte laden Sie die Seite neu.',
-    error: 'Die Nachricht konnte nicht gesendet werden. Bitte schreiben Sie mir direkt an info@rahlwes.eu.',
+    error: 'Die Nachricht konnte nicht gesendet werden. Bitte schreiben Sie mir direkt an letstalk@rahlwes.eu.',
     rateLimited: 'Zu viele Anfragen in kurzer Zeit. Bitte versuchen Sie es in einer Minute erneut.',
   },
   en: {
@@ -40,7 +40,7 @@ const replies = {
     invalid: 'Please fill in all required fields.',
     consent: 'Please consent to the processing of your data.',
     captcha: 'The spam check failed. Please reload the page.',
-    error: 'The message could not be sent. Please email me directly at info@rahlwes.eu.',
+    error: 'The message could not be sent. Please email me directly at letstalk@rahlwes.eu.',
     rateLimited: 'Too many requests in a short time. Please try again in a minute.',
   },
   fr: {
@@ -48,7 +48,7 @@ const replies = {
     invalid: 'Veuillez remplir tous les champs obligatoires.',
     consent: 'Veuillez consentir au traitement de vos données.',
     captcha: 'La vérification anti-spam a échoué. Veuillez recharger la page.',
-    error: 'Le message n’a pas pu être envoyé. Écrivez-moi directement à info@rahlwes.eu.',
+    error: 'Le message n’a pas pu être envoyé. Écrivez-moi directement à letstalk@rahlwes.eu.',
     rateLimited: 'Trop de requêtes en peu de temps. Veuillez réessayer dans une minute.',
   },
 } satisfies Record<Locale, Record<string, string>>

@@ -25,12 +25,16 @@ const contactCtaFields = {
   contactCtaText: z.string().default(''),
 }
 
+/** Optional. An empty Keystatic date arrives as null, which `coerce` would turn into 1970. */
+const updatedAt = z.preprocess((value) => value ?? undefined, z.coerce.date().optional())
+
 /** Locale lives in the first path segment (`de/my-post.mdx`), written by Keystatic. */
 const journal = defineCollection({
   loader: glob({ pattern: '*/*.mdx', base: './src/content/journal' }),
   schema: z.object({
     title: z.string(),
     publishedAt: z.coerce.date(),
+    updatedAt,
     draft: z.boolean().default(false),
     /** False when the text is hers rather than machine-translated; see scripts/translate.mjs. */
     translated: z.boolean().default(true),
@@ -47,6 +51,7 @@ const projects = defineCollection({
   schema: z.object({
     title: z.string(),
     order: z.number().default(0),
+    updatedAt,
     category: z.enum(['ausstellung', 'digital', 'material']).default('ausstellung'),
     excerpt: z.string().default(''),
     coverImage: z.string().nullable().optional(),
@@ -62,6 +67,7 @@ const pages = defineCollection({
     title: z.string(),
     /** False for legal texts and anything she wrote herself; see scripts/translate.mjs. */
     translated: z.boolean().default(true),
+    updatedAt,
     intro: z.string().default(''),
     ...contactCtaFields,
     seo: seoSchema,

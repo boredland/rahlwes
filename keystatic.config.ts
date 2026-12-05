@@ -44,6 +44,7 @@ function journalFor(locale: Locale) {
     schema: {
       title: fields.slug({ name: { label: 'Titel' } }),
       publishedAt: fields.date({ label: 'Veröffentlicht am', defaultValue: { kind: 'today' } }),
+      updatedAt: fields.date({ label: 'Zuletzt aktualisiert', description: 'Nur ausfüllen, wenn der Text inhaltlich überarbeitet wurde.' }),
       draft: fields.checkbox({ label: 'Entwurf (nicht veröffentlichen)', defaultValue: false }),
       translated: fields.checkbox({
         label: 'Automatisch übersetzt',
@@ -75,6 +76,7 @@ function projectsFor(locale: Locale) {
     schema: {
       title: fields.slug({ name: { label: 'Titel' } }),
       order: fields.integer({ label: 'Reihenfolge', defaultValue: 0 }),
+      updatedAt: fields.date({ label: 'Zuletzt aktualisiert', description: 'Nur ausfüllen, wenn der Text inhaltlich überarbeitet wurde.' }),
       category: fields.select({
         label: 'Kategorie',
         options: [
@@ -109,6 +111,7 @@ function pagesFor(locale: Locale) {
     schema: {
       title: fields.slug({ name: { label: 'Titel' } }),
       intro: fields.text({ label: 'Einleitung', multiline: true }),
+      updatedAt: fields.date({ label: 'Zuletzt aktualisiert', description: 'Nur ausfüllen, wenn der Text inhaltlich überarbeitet wurde.' }),
       contactCta,
       body,
       seo,

@@ -7,6 +7,8 @@ type NavRoute = { key: UIKey; path: string }
 const routes: NavRoute[] = [
   { key: 'nav.about', path: '/ueber-mich' },
   { key: 'nav.museums', path: '/fuer-museen' },
+  { key: 'nav.archive', path: '/archivrecherche' },
+  { key: 'nav.family', path: '/familienforschung' },
   { key: 'nav.projects', path: '/projekte' },
   { key: 'nav.journal', path: '/journal' },
 ]

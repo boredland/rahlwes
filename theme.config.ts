@@ -19,7 +19,20 @@ export default defineThemeConfig({
     darkmode: true,
   },
   socials: [
-    { label: 'E-Mail', href: 'mailto:info@rahlwes.eu', icon: 'lucide:mail' },
-    { label: 'LinkedIn', href: 'https://www.linkedin.com/in/ann-kathrin-rahlwes/', icon: 'lucide:linkedin' },
+    { label: 'E-Mail', href: 'mailto:letstalk@rahlwes.eu', icon: 'lucide:mail' },
+    { label: 'LinkedIn', href: 'https://www.linkedin.com/in/ann-kathrin-rahlwes-a7359126b/', icon: 'lucide:linkedin' },
   ],
+  profiles: {
+    person: [
+      'https://www.instagram.com/historahlwes/',
+      'https://dasauge.de/-ann-kathrin-rahlwes',
+      'https://www.juedischesmuseum.de/blog/autorinnen/author/ann-kathrin-rahlwes',
+    ],
+    business: ['https://www.linkedin.com/company/rahlwes', 'https://www.b-f-k.de/mg/rahlwes.php'],
+  },
+  business: {
+    telephone: '+49 693 487 6377',
+    streetAddress: 'Martin-Luther-Straße 34',
+    postalCode: '60389',
+  },
 })

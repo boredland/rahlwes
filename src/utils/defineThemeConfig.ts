@@ -24,6 +24,18 @@ export type ThemeConfig = {
     darkmode: boolean
   }
   socials: SocialItem[]
+  /** Profiles that identify her to search engines via `sameAs` but get no footer icon. */
+  profiles: {
+    person: string[]
+    /** Pages that describe the business, not the individual; kept off the Person node. */
+    business: string[]
+  }
+  /** Published in the Impressum; repeated in structured data so third-party listings match the site. */
+  business: {
+    telephone: string
+    streetAddress: string
+    postalCode: string
+  }
 }
 
 export function defineThemeConfig(config: ThemeConfig): ThemeConfig {

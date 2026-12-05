@@ -57,6 +57,51 @@ const TRANSLATABLE_KEYS = new Set([
   'role',
 ])
 
+/**
+ * Proper names that DeepL renders into something wrong or inconsistent: "Institut für
+ * Stadtgeschichte" became "Frankfurt Institute for Urban History" and "Institut
+ * d'histoire urbaine", and the archive's own pages use the German name. Each match is
+ * swapped for a placeholder before the request and the nominative name restored
+ * afterwards. The German prose declines these names ("im Hessischen Hauptstaatsarchiv",
+ * "des Instituts für Stadtgeschichte"), so the patterns accept the inflected forms.
+ */
+const PROTECTED_NAMES = [
+  { pattern: /Instituts?\s+für\s+Stadtgeschichte(?:\s+Frankfurt)?(?:\s+am\s+Main)?/g, name: 'Institut für Stadtgeschichte Frankfurt' },
+  { pattern: /Hessische[ns]?\s+Hauptstaatsarchivs?(?:\s+(?:in\s+)?Wiesbaden)?/g, name: 'Hessisches Hauptstaatsarchiv Wiesbaden' },
+  { pattern: /Historische[ns]?\s+Museums?\s+Frankfurt(?:\s+am\s+Main)?/g, name: 'Historisches Museum Frankfurt' },
+  { pattern: /Frankfurt History App/g, name: 'Frankfurt History App' },
+  { pattern: /Nullkartei/g, name: 'Nullkartei' },
+  { pattern: /Arcinsys/g, name: 'Arcinsys' },
+  { pattern: /LAGIS/g, name: 'LAGIS' },
+  // An exhibition title is a proper name; DeepL rendered it "Achetée, achetée. Pris en otage ?".
+  { pattern: /Geerbt\.\s+Gekauft\.\s+Geraubt\?/g, name: 'Geerbt. Gekauft. Geraubt?' },
+  // The museum's own format and project names, which have no official English or French title.
+  { pattern: /Stadtlabors?/g, name: 'Stadtlabor' },
+  { pattern: /Schwierige Dinge/g, name: 'Schwierige Dinge' },
+]
+
+/**
+ * Link targets are masked first: DeepL translates path words ("/familienforschung/" came
+ * back as "/en/genealogy/"), which turns an internal link into a 404.
+ */
+function maskNames(text) {
+  const found = []
+  const withLinks = text.replace(/\]\(([^)\s]+)\)/g, (_match, url) => {
+    found.push(url)
+    return `](⟦${found.length - 1}⟧)`
+  })
+  const masked = PROTECTED_NAMES.reduce((current, { pattern, name }) => {
+    if (current.search(pattern) === -1) return current
+    found.push(name)
+    return current.replace(pattern, `⟦${found.length - 1}⟧`)
+  }, withLinks)
+  return { masked, found }
+}
+
+function unmaskNames(text, found) {
+  return found.reduce((current, name, index) => current.replaceAll(`⟦${index}⟧`, name), text)
+}
+
 const cache = new Map()
 
 async function translateText(text, targetLang) {
@@ -67,16 +112,24 @@ async function translateText(text, targetLang) {
   const cached = cache.get(cacheKey)
   if (cached) return applyPadding(text, await cached)
 
+  const { masked, found } = maskNames(trimmed)
+
   const pending = (async () => {
     // 503 means the worker is shedding load, so back off long enough to matter.
     for (let attempt = 1; attempt <= 6; attempt++) {
       const response = await fetch(`${ENDPOINT}/translate`, {
         method: 'POST',
         headers: { authorization: `Bearer ${TOKEN}`, 'content-type': 'application/json' },
-        body: JSON.stringify({ text: trimmed, source_lang: 'DE', target_lang: targetLang }),
+        body: JSON.stringify({ text: masked, source_lang: 'DE', target_lang: targetLang }),
       })
       const payload = await response.json().catch(() => ({}))
-      if (payload.code === 200 && payload.data) return payload.data
+      if (payload.code === 200 && payload.data) {
+        // A placeholder DeepL dropped would silently lose the name.
+        if (found.some((_, index) => !payload.data.includes(`⟦${index}⟧`))) {
+          throw new Error(`DeepL dropped a protected name in: ${trimmed.slice(0, 80)}`)
+        }
+        return unmaskNames(payload.data, found)
+      }
 
       if (attempt === 6) {
         throw new Error(`DeepL failed (${payload.code ?? response.status}) for: ${trimmed.slice(0, 80)}`)
@@ -109,6 +162,16 @@ async function mapPool(items, worker) {
 }
 
 /**
+ * Root-relative links in the German source point at German pages; copying them
+ * verbatim would send every en/fr reader back to the German site. Uploads and API
+ * routes are not localized, so they stay as written.
+ */
+function localizeLinks(text, targetLang) {
+  const locale = targetLang.toLowerCase()
+  return text.replace(/\]\(\/(?!(?:en|fr)\/|uploads\/|media\/|api\/|_astro\/|\/)/g, `](/${locale}/`)
+}
+
+/**
  * Splits markdown into translatable prose and untouchable structure. Code fences,
  * images and reference links must survive byte-identical or the page breaks.
  */
@@ -120,7 +183,8 @@ async function translateMarkdown(markdown, targetLang) {
   const shape = segments.map((segment) => {
     if (!segment || segment.startsWith('```') || /^!\[/.test(segment)) return { literal: segment }
     const blocks = segment.split(/\n{2,}/).map((block) => {
-      if (!block.trim()) return { literal: block }
+      // ESM lines are code, not prose: DeepL turns `from` into `depuis` and breaks the build.
+      if (!block.trim() || /^\s*(?:import|export)\s/.test(block)) return { literal: block }
       const marker = block.match(/^(\s*(?:[-*+]|\d+\.|>|#{1,6})\s+)/)
       const prefix = marker?.[1] ?? ''
       const jobIndex = jobs.length
@@ -136,7 +200,9 @@ async function translateMarkdown(markdown, targetLang) {
     .map((part) => {
       if ('literal' in part) return part.literal
       return part.blocks
-        .map((block) => ('literal' in block ? block.literal : block.prefix + translations[block.jobIndex].trim()))
+        .map((block) =>
+          'literal' in block ? block.literal : block.prefix + localizeLinks(translations[block.jobIndex].trim(), targetLang),
+        )
         .join('\n\n')
     })
     .join('')
