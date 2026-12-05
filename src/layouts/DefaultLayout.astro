@@ -8,7 +8,7 @@ import Header from '@components/Header.astro'
 import Footer from '@components/Footer.astro'
 import { currentLocale, htmlLang, locales, localizePath, stripLocale, type Locale } from '@i18n/config'
 import { useTranslations } from '@i18n/ui'
-import { personSchema, websiteSchema } from '@i18n/schema'
+import { personSchema, serviceSchema, websiteSchema } from '@i18n/schema'
 import type { ImageMetadata } from 'astro'
 
 interface Props {
@@ -59,7 +59,7 @@ const isProduction = Astro.site?.hostname === 'rahlwes.eu'
 // schema can reference them instead of repeating the author on every entry.
 const jsonLd = {
   '@context': 'https://schema.org',
-  '@graph': [personSchema(locale, Astro.site), websiteSchema(locale, Astro.site), ...(schema ?? [])],
+  '@graph': [personSchema(locale, Astro.site), serviceSchema(locale, Astro.site), websiteSchema(locale, Astro.site), ...(schema ?? [])],
 }
 
 // A page-supplied image (an article's cover) is re-encoded to JPEG no wider than the
@@ -157,6 +157,35 @@ const analyticsToken = import.meta.env.PUBLIC_CF_BEACON_TOKEN
       <slot />
     </main>
     <Footer />
+    {/* Safari before 26 and Firefox have no scroll-driven animation; this gives them the
+        same rise through IntersectionObserver. Elements are only hidden here, by script,
+        so a failed script leaves the page fully visible. */}
+    <script>
+      const supportsTimeline = CSS.supports('animation-timeline: view()')
+      const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
+
+      if (!supportsTimeline && !reduced) {
+        const targets = [...document.querySelectorAll<HTMLElement>('.teaser, .image-card, .illustration, .media-text')]
+        const pending = targets.filter((el) => el.getBoundingClientRect().top > innerHeight)
+        const observer = new IntersectionObserver(
+          (entries) => {
+            const entering = entries.filter((e) => e.isIntersecting)
+            // 40ms steps within one batch, capped so the last card is never late.
+            entering.forEach((entry, i) => {
+              const el = entry.target as HTMLElement
+              el.style.transitionDelay = `${Math.min(i, 5) * 40}ms`
+              el.dataset.reveal = 'in'
+              observer.unobserve(el)
+            })
+          },
+          { rootMargin: '0px 0px -8% 0px' },
+        )
+        for (const el of pending) {
+          el.dataset.reveal = 'out'
+          observer.observe(el)
+        }
+      }
+    </script>
     {
       analyticsToken && (
         <script
