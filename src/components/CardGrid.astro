@@ -7,9 +7,10 @@ interface Props {
   /** Columns at the widest breakpoint; below that the grid collapses on its own. */
   columns?: 2 | 3 | 4 | 5
   /**
-   * Drops the pictures on phones and keeps the captions. For a summary grid whose
-   * drawings already appeared further up the page: five more pictures there cost about
-   * 700px of scrolling and say nothing the captions do not.
+   * Drops the pictures on phones and keeps the captions as a row of labels. For a
+   * closing summary grid: its pictures cost about 550px of scrolling on a phone
+   * (measured on /fuer-museen/), and the captions carry the content. Most of its
+   * drawings are not repeats of earlier ones; the choice is about length, not duplication.
    */
   textOnPhone?: boolean
   class?: string
