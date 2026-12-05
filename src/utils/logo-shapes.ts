@@ -40,17 +40,26 @@ export type IconColours = Record<Tone, string>
  * The mark on its own as an SVG document, in the logo's colours. Without `background` it is
  * transparent, as a tab icon should be; apple-touch and Android icons pass one because those
  * platforms fill transparency with black. `scale` shrinks the mark around the centre.
+ * `darkMain` recolours the main pieces for dark browser chrome, where the brand blue is too
+ * faint; only the SVG can do this, a raster icon has one fixed look.
  */
 export function iconSvg(
   shards: Shard[],
   colours: IconColours,
-  { size = ICON_BOX.size, background = null, scale = 1 }: { size?: number; background?: string | null; scale?: number } = {},
+  {
+    size = ICON_BOX.size,
+    background = null,
+    scale = 1,
+    darkMain = null,
+  }: { size?: number; background?: string | null; scale?: number; darkMain?: string | null } = {},
 ): string {
   const box = ICON_BOX.size
   const ground = background ? `<rect width="${box}" height="${box}" fill="${background}"/>` : ''
-  const pieces = shards.map((shard) => `<path fill="${colours[shard.tone]}" d="${shard.d}"/>`).join('')
+  const dark = darkMain ? `<style>@media (prefers-color-scheme:dark){.main{fill:${darkMain}}}</style>` : ''
+  const pieces = shards.map((shard) => `<path class="${shard.tone}" fill="${colours[shard.tone]}" d="${shard.d}"/>`).join('')
   return (
     `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 ${box} ${box}">` +
+    dark +
     ground +
     `<g transform="translate(${box / 2 - 20 * scale} ${box / 2 - 22.5 * scale}) scale(${scale})" fill-rule="evenodd">${pieces}</g>` +
     `</svg>\n`

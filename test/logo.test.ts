@@ -30,6 +30,14 @@ describe('iconSvg', () => {
     expect(iconSvg(shardsFor('accent'), colours, { background: '#f9f8f6' })).toContain('<rect width="47" height="47" fill="#f9f8f6"/>')
   })
 
+  it('recolours only the main pieces for dark browser chrome and adds no style block otherwise', () => {
+    const dark = iconSvg(shardsFor('accent'), colours, { darkMain: '#f7d5d0' })
+    expect(dark).toContain('@media (prefers-color-scheme:dark){.main{fill:#f7d5d0}}')
+    expect(dark.match(/class="accent"/g)).toHaveLength(1)
+    expect(dark.match(/class="main"/g)).toHaveLength(3)
+    expect(iconSvg(shardsFor('accent'), colours)).not.toContain('<style>')
+  })
+
   it('renders at the requested pixel size without changing the drawing', () => {
     const small = iconSvg(shardsFor('accent'), colours, { size: 16 })
     const large = iconSvg(shardsFor('accent'), colours, { size: 512 })

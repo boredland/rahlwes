@@ -12,7 +12,13 @@ export function markShards(variant: 'accent' | 'plain' = themeConfig.logoMark): 
   return shardsFor(variant)
 }
 
+/**
+ * What the header mark turns into on a dark page: `--color-secondary-100` in `_root.scss`,
+ * resolved to sRGB because an SVG favicon cannot use the page's custom properties.
+ */
+const DARK_MAIN = '#f7d5d0'
+
 /** The favicon as an SVG document: the mark in the brand colours, as in the header. */
 export function faviconSvg(): string {
-  return iconSvg(markShards(), { main: themeConfig.colors.primary, accent: themeConfig.colors.accent })
+  return iconSvg(markShards(), { main: themeConfig.colors.primary, accent: themeConfig.colors.accent }, { darkMain: DARK_MAIN })
 }

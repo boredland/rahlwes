@@ -44,10 +44,10 @@ const render = (size, options = {}) =>
 // The tab icon and favicon.ico stay transparent. Platforms that fill transparency with black
 // (iOS, Android) get the page's own off-white as a ground instead.
 const GROUND = '#f9f8f6'
-// A maskable icon is cropped to a circle of 80% of its width, and the mark at full size
-// reaches 261px from the centre of a 512px icon where only 205px survive (measured), so
-// that icon passes a smaller scale.
-const MASKABLE_SCALE = 0.75
+// A maskable icon is cropped to a circle of 80% of its width: the mark may reach 205px from
+// the centre of a 512px icon. In the 47-unit box it reaches 238px at scale 0.75 and 197px at
+// 0.62 (measured), so this is the largest round value that survives the crop.
+const MASKABLE_SCALE = 0.62
 
 await mkdir(out('public'), { recursive: true })
 
