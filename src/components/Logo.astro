@@ -15,8 +15,8 @@ import mark from '@assets/logo-mark.svg?raw'
  *
  * The mark is one path of four separate pieces that together form the "R". They are
  * rendered as four paths so each piece can move: on a visitor's first page of a
- * session they fly in and settle into the letter, and on hover they drift apart a
- * little and spring back.
+ * session they fly in and settle into the letter (and, in the tab, into the favicon),
+ * and on hover they scatter a little and spring back.
  */
 interface Props {
   /** Plays the assembly on the first page of a session. Only the header sets it. */
@@ -65,8 +65,125 @@ const origins = [
   </span>
 </Link>
 
+<script>
+  // The tab icon plays the same assembly as the logo. An animated SVG favicon only runs
+  // in Firefox (Chrome, Edge and Safari draw it as a still), so the frames are painted
+  // on a canvas and swapped in as images, then the real icon comes back. Timing, easing
+  // and the pieces' start positions are read from the logo's own CSS, so the two cannot
+  // drift apart.
+  const root = document.documentElement
+  const logo = document.querySelector<HTMLElement>('.logo[data-intro]')
+  const icon = document.querySelector<HTMLLinkElement>('link[rel~="icon"]')
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
+
+  if (logo && icon && root.classList.contains('logo-intro') && !reduced) {
+    const SIZE = 64
+    // public/favicon.svg: a 57x57 tile, the mark offset by (8.5, 6) inside it.
+    const TILE = 57
+    const TILE_RADIUS = 10
+    const TILE_COLOUR = '#6673b6'
+
+    // The browser hands custom properties back as written or normalised (`520ms` or `.52s`).
+    const ms = (value: string): number => {
+      const n = parseFloat(value)
+      return value.trim().endsWith('ms') ? n : n * 1000
+    }
+    const css = getComputedStyle(logo)
+    const duration = ms(css.getPropertyValue('--logo-dur'))
+    const stagger = ms(css.getPropertyValue('--logo-stagger'))
+    const [x1, y1, x2, y2] = (getComputedStyle(root).getPropertyValue('--ease-bounce').match(/-?\d*\.?\d+/g) ?? []).map(Number)
+
+    // Solves the cubic-bezier for the progress value at time t, the way CSS does.
+    const ease = (t: number): number => {
+      if (t <= 0) return 0
+      if (t >= 1) return 1
+      const at = (s: number, a: number, b: number) => 3 * (1 - s) ** 2 * s * a + 3 * (1 - s) * s * s * b + s ** 3
+      let lo = 0
+      let hi = 1
+      let s = t
+      for (let i = 0; i < 24; i++) {
+        const x = at(s, x1, x2)
+        if (Math.abs(x - t) < 1e-4) break
+        if (x < t) lo = s
+        else hi = s
+        s = (lo + hi) / 2
+      }
+      return at(s, y1, y2)
+    }
+
+    const pieces = [...logo.querySelectorAll<SVGPathElement>('.shard')].map((el) => {
+      const box = el.getBBox()
+      const read = (name: string) => parseFloat(el.style.getPropertyValue(name))
+      return {
+        path: new Path2D(el.getAttribute('d') ?? ''),
+        cx: box.x + box.width / 2,
+        cy: box.y + box.height / 2,
+        dx: read('--dx'),
+        dy: read('--dy'),
+        dr: read('--dr'),
+        i: read('--i'),
+      }
+    })
+
+    const canvas = document.createElement('canvas')
+    canvas.width = canvas.height = SIZE
+    const ctx = canvas.getContext('2d')
+
+    if (ctx && pieces.length && duration > 0) {
+      const original = { href: icon.href, type: icon.type }
+      const total = duration + (pieces.length - 1) * stagger
+      const started = performance.now()
+
+      const frame = (elapsed: number) => {
+        ctx.setTransform(1, 0, 0, 1, 0, 0)
+        ctx.clearRect(0, 0, SIZE, SIZE)
+        ctx.scale(SIZE / TILE, SIZE / TILE)
+        ctx.fillStyle = TILE_COLOUR
+        ctx.beginPath()
+        ctx.roundRect(0, 0, TILE, TILE, TILE_RADIUS)
+        ctx.fill()
+        ctx.translate(8.5, 6)
+        ctx.fillStyle = '#fff'
+
+        for (const p of pieces) {
+          const progress = ease((elapsed - p.i * stagger) / duration)
+          if (progress <= 0) continue
+          ctx.save()
+          ctx.globalAlpha = Math.min(1, progress)
+          ctx.translate(p.dx * (1 - progress), p.dy * (1 - progress))
+          ctx.translate(p.cx, p.cy)
+          ctx.rotate(((p.dr * (1 - progress)) * Math.PI) / 180)
+          ctx.translate(-p.cx, -p.cy)
+          ctx.fill(p.path, 'evenodd')
+          ctx.restore()
+        }
+
+        icon.type = 'image/png'
+        icon.href = canvas.toDataURL('image/png')
+      }
+
+      // Timers, not requestAnimationFrame: the icon is on screen in a background tab,
+      // where frames are paused. A throttled timer just ends the animation sooner.
+      const timer = setInterval(() => {
+        const elapsed = performance.now() - started
+        if (elapsed >= total) {
+          clearInterval(timer)
+          icon.type = original.type
+          icon.href = original.href
+          return
+        }
+        frame(elapsed)
+      }, 1000 / 24)
+    }
+  }
+</script>
+
 <style lang="scss">
   .logo {
+    // One set of timings for the page and the tab icon: the favicon script reads these.
+    --logo-dur: 520ms;
+    --logo-stagger: 55ms;
+
     display: inline-flex;
     align-items: stretch;
     gap: 0.5rem;
@@ -87,8 +204,11 @@ const origins = [
     transform-box: fill-box;
     transform-origin: center;
     // The rest state carries the return: slower and springy, so the pieces settle
-    // instead of snapping back. The hover state below carries the quick drift.
-    transition: translate 500ms var(--ease-bounce-strong);
+    // instead of snapping back. The hover state below carries the quick scatter.
+    transition:
+      translate 650ms var(--ease-bounce-strong),
+      rotate 650ms var(--ease-bounce-strong),
+      scale 650ms var(--ease-bounce-strong);
   }
 
   // Replaces the divider rule that was baked into the original bitmap.
@@ -131,40 +251,44 @@ const origins = [
   }
 
   @media (prefers-reduced-motion: no-preference) {
-    // A small step in the direction each piece came from, so hover reads as the letter
-    // loosening rather than as random jitter.
+    // Each piece leaves the way it came in, turns a little and swells, one after the
+    // other so the letter ripples apart instead of jumping. The overshoot curve makes
+    // it bounce at the far end; the return above is the springier one.
     .logo:where(:hover, :focus-visible) .shard {
-      translate: calc(var(--dx) * 0.12) calc(var(--dy) * 0.12);
-      transition-duration: 200ms;
-      transition-timing-function: var(--ease-smooth-out);
+      translate: calc(var(--dx) * 0.38) calc(var(--dy) * 0.38);
+      rotate: calc(var(--dr) * 0.9);
+      scale: 1.09;
+      transition-duration: 320ms;
+      transition-timing-function: var(--ease-bounce);
+      transition-delay: calc(var(--i) * 40ms);
     }
 
     // `backwards` holds the first frame during each delay and then hands the properties
     // back to the rules above, so the hover transition works once the assembly is over.
     :global(html.logo-intro) .logo[data-intro] {
       .shard {
-        animation: shard-in 800ms var(--ease-bounce) backwards;
-        animation-delay: calc(var(--i) * 90ms);
+        animation: shard-in var(--logo-dur) var(--ease-bounce) backwards;
+        animation-delay: calc(var(--i) * var(--logo-stagger));
       }
 
       .logo-text {
-        animation: rule-in 500ms var(--ease-smooth-out) 350ms backwards;
+        animation: rule-in 350ms var(--ease-smooth-out) 220ms backwards;
       }
 
       .logo-text > * {
-        animation: line-in 500ms var(--ease-smooth-out) backwards;
+        animation: line-in 400ms var(--ease-smooth-out) backwards;
       }
 
       .logo-name {
-        animation-delay: 450ms;
+        animation-delay: 280ms;
       }
 
       .logo-role {
-        animation-delay: 540ms;
+        animation-delay: 340ms;
       }
 
       .logo-claim {
-        animation-delay: 630ms;
+        animation-delay: 400ms;
       }
     }
   }
