@@ -30,34 +30,36 @@ real mailbox you control. There are already 41 `deliveryFailed` events on
 Two sending domains, deliberately separate — see *Sending domains* in the README.
 Bulk mail must stay on `marketing.rahlwes.eu`.
 
-## The content is imported from Squarespace and is damaged
+## The content was imported from Squarespace
 
-A previous importer dropped every inline image and kept the captions, so pages end
-with orphaned sentences that used to sit under a photo. Do not "tidy up" prose that
-reads as a stray fragment — it is usually a caption whose image is gone.
+A previous importer dropped the inline images and kept the captions. Most pages have
+since been restored, but a caption can still stand alone where its photo is gone, so do
+not "tidy up" prose that reads as a stray fragment without checking the original.
 
-Known outstanding, measured against the live Squarespace originals:
+Checked image by image against the live originals (Dec 2026): every photo on
+`/ueber-mich/`, `/journal/familienerforschen/` and the `/projekte/*` pages is in
+`src/assets/uploads/` and placed on the German page. Do not repeat this audit from the
+old "missing images" counts; they were stale.
 
-| Page | Missing images |
-| --- | ---: |
-| `/journal/familienerforschen/` | 18 (imported as "Im Vollbildmodus anzeigen" links) |
-| `/projekte/notaufnahmelager-giessen/` | 9 |
-| `/projekte/unterrichtsmaterial/` | 6 |
-| `/projekte/ausstellung-und-forschung/` | 3 |
-| `/ueber-mich/` | 2 |
-| `/projekte/wir-sind-jetzt/` | 2 |
-| `/projekte/geerbt-gekauft-geraubt/` | 2 |
-| `/projekte/digitales-storytelling/` | 2 |
-| `/projekte/nachgefragt/` | 1 |
+What is still loose, and deliberately untouched:
 
-The Squarespace CDN hotlinks are gone: every journal image is now hosted in
-`src/assets/uploads/`. `/fuer-museen/` is the worked example of a fully restored page.
+- The `en` and `fr` project pages for Gießen and Wir sind Jetzt are messier than `de`:
+  images bundled at the top, captions detached from their photo, one photo twice. Fixing
+  them means restructuring the page by hand, or re-running `npm run translate` on the
+  German page, which overwrites the target: back up any hand-corrected text first.
+- On the Gießen page the caption "Blick auf die Weltkarte …" sits beside the photo of
+  the coloured hands, as on the original.
 
-When restoring a page, fetch the original from `https://rahlwes.eu/<old-path>` (see
-`src/redirects.ts` for the mapping), download the images into `src/assets/uploads/`,
-and reference them through `ContentImage` / `ImageCard` / `Illustration` so they go
-through Astro's asset pipeline. Check for byte-identical duplicates first — she reuses
-illustrations, and Astro deduplicates them anyway.
+The Squarespace CDN hotlinks are gone: every image is hosted in `src/assets/uploads/`.
+`/fuer-museen/` is the worked example of a restored page. Project pages are under
+`src/content/projects/`, not `src/content/pages/`, and use `TwoColumn` (exactly one image
+per block).
+
+To compare with the originals, fetch `https://rahlwes.eu/<old-path>`. The old paths are
+flat and listed in `src/redirects.ts` (`/nal`, `/uebermich`, `/familie-frank`, …); a
+`/projekte/…` path 404s there. Compare by image content, not file name: the importer
+renamed everything, and a name match once hid a duplicated photo. Check for
+byte-identical files first — she reuses illustrations, and Astro deduplicates them anyway.
 
 ## Layout: `.prose` is capped at the reading measure
 
