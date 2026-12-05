@@ -79,6 +79,11 @@ const { heading, src, alt = '', imageSide = 'left' } = Astro.props
   }
 
   .image-side {
+    // The image slot can stack a second photo under the first; without a gap their
+    // rounded corners touch.
+    display: grid;
+    gap: var(--space-s);
+
     :global(.two-column-image) {
       border-radius: var(--radius-m);
       inline-size: 100%;

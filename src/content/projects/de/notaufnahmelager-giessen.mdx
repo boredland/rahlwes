@@ -11,6 +11,7 @@ seo:
 ---
 
 import TwoColumn from '@components/TwoColumn.astro'
+import ContentImage from '@components/ContentImage.astro'
 
 In diesem Ausstellungsprojekt im [Lern- und Erinnerungsort Notaufnahmelager Gießen](https://www.notaufnahmelager-giessen.de/seite/%C3%BCber-den-ort#top) stand die multiperspektivische Aufarbeitung von Migrationsgeschichten im Fokus. Der Lern- und Erinnerungsort befindet sich in eben jenem Gebäudekomplex, in dem sich von 1946 bis 2018 eine zentrale Aufnahmestelle für Heimatvertriebene, Geflüchtete und Übersiedler aus der DDR sowie Asylsuchenden aus der ganzen Welt befand.
 
@@ -54,9 +55,14 @@ Blick in den Ausstellungskatalog: Herkunftsländern und Fluchtrouten von Geflüc
 
 *Blick auf die Weltkarte zu den Herkunftsländern der Geflüchteten*
 
-</TwoColumn>
-
-<TwoColumn src="/uploads/notaufnahmelager-giessen-ausstellungskatalog-nachtrag-2-2.jpg" alt="Ausstellungsraum mit Weltkarte zu den Herkunftsländern der Geflüchteten, im Hintergrund eine Medienstation mit Videoeinspielung">
+<ContentImage
+  slot="image"
+  class="two-column-image"
+  src="/uploads/notaufnahmelager-giessen-ausstellungskatalog-nachtrag-2-2.jpg"
+  alt="Ausstellungsraum mit Weltkarte zu den Herkunftsländern der Geflüchteten, im Hintergrund eine Medienstation mit Videoeinspielung"
+  widths={[400, 700, 1000]}
+  sizes="(min-width: 768px) 45vw, 90vw"
+/>
 
 </TwoColumn>
 
