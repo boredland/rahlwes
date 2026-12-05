@@ -8,6 +8,11 @@
  * sub-pixel edges to fit against, then traced into optimised Bézier curves.
  * Without the upsample step the trace keeps the source's pixel staircase.
  *
+ * Status: the site no longer reads this script's output. The header logo and the favicon
+ * draw the mark from src/utils/logo.ts, redrawn with clean curves because this trace keeps
+ * the bitmap's jagged edges. The script stays as the record of how the original was
+ * vectorised; nothing imports src/assets/logo.svg, and its `-mark.svg` output was removed.
+ *
  *   node scripts/trace-logo.mjs [input.png] [output.svg]
  */
 import { readFile, writeFile } from 'node:fs/promises'
