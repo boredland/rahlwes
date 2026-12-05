@@ -98,6 +98,11 @@ const analyticsToken = import.meta.env.PUBLIC_CF_BEACON_TOKEN
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    {/* Crawlers and older browsers ask for /favicon.ico by name; the .ico lists three sizes. */}
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <meta name="theme-color" content={themeConfig.colors.primary} />
     {/* Only the latin 400/700 cuts are preloaded: they set the first screen's text and
         logo. latin-ext loads on demand through unicode-range when a page needs it. */}
     <Font cssVariable="--font-pt-sans" preload={[{ subset: 'latin' }]} />

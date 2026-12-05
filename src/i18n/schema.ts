@@ -79,7 +79,9 @@ export function serviceSchema(locale: Locale, site: URL | undefined) {
       'Digitale Kulturvermittlung',
     ],
     image: new URL('/og-image.jpg', site).href,
-    logo: new URL('/favicon.svg', site).href,
+    // A raster file: Google's logo guidelines ask for a format it can crop to a square, and
+    // an SVG that is generated per request is the one they are least likely to accept.
+    logo: new URL('/icon-512.png', site).href,
     // The fee is published on both service pages; stating it here lets answer engines quote it.
     hasOfferCatalog: {
       '@type': 'OfferCatalog',
