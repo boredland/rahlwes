@@ -17,10 +17,25 @@ const { columns = 3, class: className } = Astro.props
 </div>
 
 <style lang="scss">
+  @mixin centre-orphan {
+    // An odd last card would sit alone at the left of its row. Centred, at one column's
+    // width, it lines up with the cards above and reads as a deliberate last item.
+    > :global(:last-child:nth-child(odd)) {
+      grid-column: 1 / -1;
+      justify-self: center;
+      inline-size: calc((100% - var(--grid-gap)) / 2);
+    }
+  }
+
   .card-grid {
+    --grid-gap: var(--space-m);
+
     display: grid;
-    gap: var(--space-l);
-    grid-template-columns: 1fr;
+    gap: var(--grid-gap);
+    // Two columns from the narrowest screens: one column of square drawings put three to
+    // five full-width pictures between the reader and the text. The cards are a drawing
+    // and a short caption, so they stay legible at half width.
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     margin-block: var(--space-xl);
     // Sits directly under the heading it belongs to; the extra space above would
     // otherwise read as a gap between the heading and its own content.
@@ -39,14 +54,24 @@ const { columns = 3, class: className } = Astro.props
     margin-inline-end: calc(100% - min(68rem, 100vw - 2 * var(--grid-gutter)));
 
     @media (min-width: 34rem) {
-      &.cols-2,
-      &.cols-4,
-      &.cols-5 {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-      }
+      --grid-gap: var(--space-l);
+    }
 
-      &.cols-3 {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
+    // The orphan rule only applies while the grid is two columns wide.
+    &.cols-2 {
+      @include centre-orphan;
+    }
+
+    @media (max-width: 51.99rem) {
+      &.cols-3,
+      &.cols-4 {
+        @include centre-orphan;
+      }
+    }
+
+    @media (max-width: 43.99rem) {
+      &.cols-5 {
+        @include centre-orphan;
       }
     }
 

@@ -20,7 +20,7 @@ const { src, alt, aspect } = Astro.props
     alt={alt}
     aspect={aspect}
     widths={[480, 768, 1024, 1280]}
-    sizes="(min-width: 60rem) 52rem, 92vw"
+    sizes="(min-width: 60rem) 52rem, (min-width: 34rem) 92vw, 17rem"
   />
 </figure>
 
@@ -33,6 +33,14 @@ const { src, alt, aspect } = Astro.props
     inline-size: min(52rem, 100vw - 2 * var(--grid-gutter));
     max-inline-size: none;
     margin-inline-end: calc(100% - min(52rem, 100vw - 2 * var(--grid-gutter)));
+
+    // On a phone a full-width drawing is a screen of its own, and these pages carry up to
+    // eight. Smaller and centred keeps the rhythm between sections without turning the
+    // page into a scroll of pictures.
+    @media (max-width: 33.99rem) {
+      inline-size: min(17rem, 100%);
+      margin-inline: auto;
+    }
   }
 
   .illustration :global(img) {

@@ -41,7 +41,7 @@ const { icon = 'mdi:rocket', image, imageAlt = '', title = 'Title', level = 'h3'
         src={image}
         alt={imageAlt}
         widths={[240, 360, 480]}
-        sizes="(min-width: 64rem) 20rem, (min-width: 40rem) 40vw, 80vw"
+        sizes="(min-width: 64rem) 20rem, (min-width: 48rem) 40vw, 12rem"
       />
     ) : (
       <Icon aria-hidden="true" name={icon} />
@@ -106,6 +106,14 @@ const { icon = 'mdi:rocket', image, imageAlt = '', title = 'Title', level = 'h3'
     inline-size: 100%;
     block-size: auto;
     border-radius: var(--radius-m);
+
+    // The home grid is a single column below 48rem, where the drawing filled most of the
+    // card and three cards ran to about 1,600px on a phone. A smaller, centred one keeps
+    // the card readable at a glance.
+    @media (max-width: 47.99rem) {
+      max-inline-size: 12rem;
+      margin-inline: auto;
+    }
   }
 
   :global(.feature [data-icon]) {

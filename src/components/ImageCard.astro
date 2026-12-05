@@ -25,7 +25,7 @@ const { src, alt, title, aspect = '1/1', level = 'h3' } = Astro.props
     alt={alt}
     aspect={aspect}
     widths={[320, 480, 640]}
-    sizes="(min-width: 52rem) 20rem, (min-width: 34rem) 45vw, 90vw"
+    sizes="(min-width: 52rem) 20rem, 45vw"
   />
   {
     title && (
@@ -64,6 +64,18 @@ const { src, alt, title, aspect = '1/1', level = 'h3' } = Astro.props
   figcaption :global(h5),
   figcaption :global(h6) {
     margin: 0;
+  }
+
+  // Half-width cards leave about 160px for a caption. At the full heading size, words
+  // like "Provenienzforschung" would be hyphenated even though most of them fit a step down.
+  @media (max-width: 33.99rem) {
+    figcaption :global(h2),
+    figcaption :global(h3),
+    figcaption :global(h4),
+    figcaption :global(h5),
+    figcaption :global(h6) {
+      font-size: var(--font-size--1);
+    }
   }
 
   .image-card :global(p) {
