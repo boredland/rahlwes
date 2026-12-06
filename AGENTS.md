@@ -150,6 +150,22 @@ measure what visitors actually see:
   load whatever the window. That suits only a figure near the top of its page. For every other
   part, check at load (`scrollY` 0) that progress is 0 or 1; the teapot, note, cable, spark and
   the lines of `museen-verstehen` are, on windows up to 3840x2160.
+- `schwieriges-erbe` has three moving parts, the two earrings and the bow, cut from the original with
+  its alpha (38% of it transparent): the earrings swing about the lobe, the bow about its knot, a few
+  times and settling, up to 4 and 2.6 degrees. Alpha under the parts is 254 to 255 everywhere, so
+  nothing is transparent behind them; recomposited, 4 pixels of 3,400 differ by more than 40.
+- The picture on `/familienforschung/` is a plate (`schwieriges-erbe-platte.webp`) swapped in by the
+  `plate` field of the table entry, not by renaming: the same file is the cover image of the three
+  journal articles, which do not go through `Illustration` and must keep earrings and bow. Replacing
+  the file would have deleted them there. Check every place a picture is used before replacing it.
+- Earrings and bow stand still below 544 px. The earring is 10 px wide there and 4 degrees move its
+  lower end 0.8 px. The plate has none of them, so hiding is not possible, only stopping.
+- Their figure starts 1566 to 1721 px down the page, so they are at rest at load on windows up to
+  2160 px high. At 4320 px high (8K portrait) they stand mid-swing at load, as the bubble did; not
+  fixed, because no common screen is that tall.
+- A check that reads a part's visibility right after `networkidle` fails on phones: the lazy plate is
+  not loaded yet, so the script keeps the parts at opacity 0 by design. Scroll to the figure and
+  wait before judging.
 
 ## Translations go through the translate skill
 

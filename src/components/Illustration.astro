@@ -56,7 +56,9 @@ const LAYERS: Record<
   string,
   {
     viewBox: string
-    parts: { src: string; kind: 'teapot' | 'note' | 'spark' | 'bubble'; x: number; y: number; w: number; h: number }[]
+    /** Shown instead of the picture when parts are cut out of it. */
+    plate?: string
+    parts: { src: string; kind: 'teapot' | 'note' | 'spark' | 'bubble' | 'earring-left' | 'earring-right' | 'bow'; x: number; y: number; w: number; h: number }[]
   }
 > = {
   'museen-vermitteln.webp': {
@@ -83,6 +85,18 @@ const LAYERS: Record<
     viewBox: '0 0 1080 1350',
     parts: [{ src: '/uploads/digitales-storytelling-blase.webp', kind: 'bubble', x: 504, y: 31, w: 366, h: 357 }],
   },
+  // The portrait pair. The picture on this page is a plate without earrings and bow, because those
+  // two move; the original file stays as it is for the journal covers, which use it as a plain
+  // image. The plate keeps the original's alpha everywhere, so it is right on the dark page too.
+  'schwieriges-erbe.png': {
+    viewBox: '0 0 750 750',
+    plate: '/uploads/schwieriges-erbe-platte.webp',
+    parts: [
+      { src: '/uploads/schwieriges-erbe-ohrring-links.webp', kind: 'earring-left', x: 194, y: 461, w: 28, h: 42 },
+      { src: '/uploads/schwieriges-erbe-ohrring-rechts.webp', kind: 'earring-right', x: 298, y: 465, w: 26, h: 38 },
+      { src: '/uploads/schwieriges-erbe-fliege.webp', kind: 'bow', x: 458, y: 517, w: 62, h: 54 },
+    ],
+  },
 }
 
 const { src, alt, aspect } = Astro.props
@@ -95,7 +109,7 @@ const pct = (n: number, of: number) => `${((n / of) * 100).toFixed(3)}%`
 
 <figure class="illustration" data-has-layers={layers ? '' : undefined}>
   <ContentImage
-    src={src}
+    src={layers?.plate ?? src}
     alt={alt}
     aspect={aspect}
     widths={[480, 768, 1024, 1280]}
@@ -240,6 +254,19 @@ const pct = (n: number, of: number) => `${((n / of) * 100).toFixed(3)}%`
     transform-origin: 50% 0;
   }
 
+  // Earrings hang from the lobe, at the top of their box; the bow turns about its knot.
+  .part-earring-left {
+    transform-origin: 47.32% 2.38%;
+  }
+
+  .part-earring-right {
+    transform-origin: 61.54% 2.63%;
+  }
+
+  .part-bow {
+    transform-origin: 50.56% 47%;
+  }
+
   .part-spark {
     // The star's own centre, so it grows from the middle rather than from its box corner.
     transform-origin: 48.39% 49.78%;
@@ -271,11 +298,12 @@ const pct = (n: number, of: number) => `${((n / of) * 100).toFixed(3)}%`
     opacity: 0;
   }
 
-  // Each movement is a single breath tied to the scroll, in a window where the picture is whole on
-  // screen. Teapot and note move only from 544 px up: at 390 px the lift is 1.6 px (6 px of the
-  // picture at 0.272) and the tilt moves the note's lower corner by 0.5 px, so on a phone they
-  // stand still where the plate expects them. They cannot be hidden like the spark, because the
-  // plate has no teapot or note.
+  // Each movement is tied to the scroll, in a window where the picture is whole on screen: teapot,
+  // note, spark and bubble make one breath, earrings and bow swing a few times and settle. Teapot,
+  // note, earrings and bow move only from 544 px up: at 390 px the teapot lifts 1.6 px, the note's
+  // corner moves 0.5 px and an earring's lower end about 0.8 px, so on a phone they stand still
+  // where the plate expects them. They cannot be hidden like the spark, because the plates have
+  // none of them.
   @supports (animation-timeline: view()) {
     @media (prefers-reduced-motion: no-preference) {
       @media (min-width: 34rem) {
@@ -289,6 +317,19 @@ const pct = (n: number, of: number) => `${((n / of) * 100).toFixed(3)}%`
           animation: note-sway linear both;
           animation-timeline: view();
           animation-range: cover 38% cover 62%;
+        }
+
+        .part-earring-left,
+        .part-earring-right {
+          animation: earring-swing linear both;
+          animation-timeline: view();
+          animation-range: cover 30% cover 62%;
+        }
+
+        .part-bow {
+          animation: bow-swing linear both;
+          animation-timeline: view();
+          animation-range: cover 34% cover 64%;
         }
       }
 
@@ -329,6 +370,43 @@ const pct = (n: number, of: number) => `${((n / of) * 100).toFixed(3)}%`
     }
     50% {
       transform: rotate(-1deg);
+    }
+  }
+
+  // Earrings and bow swing about their hang points and settle, three swings that fade out, so the
+  // end of the range is the picture's own pose. Each is cut from the picture with its own alpha.
+  @keyframes earring-swing {
+    0%,
+    100% {
+      transform: rotate(0);
+    }
+    18% {
+      transform: rotate(4deg);
+    }
+    38% {
+      transform: rotate(-3.2deg);
+    }
+    58% {
+      transform: rotate(2deg);
+    }
+    78% {
+      transform: rotate(-1deg);
+    }
+  }
+
+  @keyframes bow-swing {
+    0%,
+    100% {
+      transform: rotate(0);
+    }
+    22% {
+      transform: rotate(3deg);
+    }
+    46% {
+      transform: rotate(-2.2deg);
+    }
+    70% {
+      transform: rotate(1.2deg);
     }
   }
 
