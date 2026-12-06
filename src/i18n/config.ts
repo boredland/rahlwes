@@ -15,6 +15,15 @@ export function isPublished(value: string | null | undefined): value is (typeof 
   return !!value && (publishedLocales as readonly string[]).includes(value)
 }
 
+/**
+ * For anything a reader is sent to or mailed in: a stored `fr` (a subscriber who signed
+ * up before French was held back) must land on a page that exists, never on a 404, since
+ * the unsubscribe link has to keep working.
+ */
+export function publishedLocale(value: string | null | undefined): (typeof publishedLocales)[number] {
+  return isPublished(value) ? value : defaultLocale
+}
+
 /** BCP-47 tags for `<html lang>`, hreflang and Open Graph. */
 export const htmlLang: Record<Locale, string> = {
   de: 'de-DE',

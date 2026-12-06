@@ -6,7 +6,7 @@ import {
   NEWSLETTER_SENDER,
   NEWSLETTER_SENDER_NAME,
 } from './newsletter/email'
-import { currentLocale } from './i18n/config'
+import { publishedLocale } from './i18n/config'
 import { isToken } from './newsletter/tokens'
 import { reconcileBounces } from './newsletter/suppressions'
 
@@ -76,7 +76,7 @@ async function deliver(message: SendMessage, env: Env, cachedCampaign?: Campaign
     return
   }
 
-  const locale = currentLocale(subscriber.locale)
+  const locale = publishedLocale(subscriber.locale)
   const body = withUnsubscribeFooter(
     { html: campaign.html, text: campaign.text },
     locale,

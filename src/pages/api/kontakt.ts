@@ -1,6 +1,6 @@
 import type { APIRoute } from 'astro'
 import { env } from 'cloudflare:workers'
-import { currentLocale, type Locale } from '@i18n/config'
+import { publishedLocale, type Locale } from '@i18n/config'
 import { browserLocaleTag, matchLocale } from '@i18n/accept-language'
 import { enrollSubscriber } from '@newsletter/enroll'
 
@@ -126,7 +126,7 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
     return Response.json({ ok: false, message: replies.de.invalid }, { status: 400 })
   }
 
-  const locale = currentLocale(payload.locale)
+  const locale = publishedLocale(payload.locale)
   const t = replies[locale]
 
   // The on-page reply follows the page; the confirmation mail follows the browser,

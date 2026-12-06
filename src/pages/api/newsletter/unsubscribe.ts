@@ -1,6 +1,6 @@
 import type { APIRoute } from 'astro'
 import { env } from 'cloudflare:workers'
-import { currentLocale, localizePath } from '@i18n/config'
+import { publishedLocale, localizePath } from '@i18n/config'
 import { findByUnsubscribeToken, isEmail, normalizeEmail } from '@newsletter/db'
 import { isToken } from '@newsletter/tokens'
 
@@ -47,7 +47,7 @@ export const POST: APIRoute = async ({ request }) => {
     await db.prepare('DELETE FROM subscribers WHERE email = ?').bind(email).run()
   }
 
-  const locale = currentLocale(submission.locale)
+  const locale = publishedLocale(submission.locale)
   const page = `${localizePath('/newsletter/abmelden/', locale)}?status=done`
 
   // A browser form post gets the readable page back; anything else gets the plain
@@ -62,6 +62,6 @@ export const GET: APIRoute = async ({ url, redirect }) => {
   if (!isToken(token)) return redirect('/newsletter/abmelden/', 302)
 
   const subscriber = await findByUnsubscribeToken(env.NEWSLETTER_DB, token)
-  const page = localizePath('/newsletter/abmelden/', currentLocale(subscriber?.locale))
+  const page = localizePath('/newsletter/abmelden/', publishedLocale(subscriber?.locale))
   return redirect(`${page}?token=${token}`, 302)
 }

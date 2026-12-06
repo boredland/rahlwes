@@ -1,6 +1,6 @@
 import type { APIRoute } from 'astro'
 import { env } from 'cloudflare:workers'
-import { currentLocale, type Locale } from '@i18n/config'
+import { publishedLocale, type Locale } from '@i18n/config'
 import { browserLocaleTag, matchLocale } from '@i18n/accept-language'
 import { newsletterCopy } from '@newsletter/messages'
 import { isEmail, normalizeEmail } from '@newsletter/db'
@@ -38,7 +38,7 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
 
   // Which page they signed up on. Used for the reply they see right now, because a
   // German page must not answer in English just because the browser prefers it.
-  const pageLocale = currentLocale(payload.locale)
+  const pageLocale = publishedLocale(payload.locale)
   const t = newsletterCopy(pageLocale).signup
 
   // What to mail them, and the raw header behind that choice. A reader on the German
