@@ -75,6 +75,9 @@ const PROTECTED_NAMES = [
   { pattern: /LAGIS/g, name: 'LAGIS' },
   // An exhibition title is a proper name; DeepL rendered it "Achetée, achetée. Pris en otage ?".
   { pattern: /Geerbt\.\s+Gekauft\.\s+Geraubt\?/g, name: 'Geerbt. Gekauft. Geraubt?' },
+  // Two more exhibition titles; DeepL rendered them "In demand: Frankfurt and the NS." and "We are now.".
+  { pattern: /Nachgefragt:\s+Frankfurt\s+und\s+der\s+NS\./g, name: 'Nachgefragt: Frankfurt und der NS.' },
+  { pattern: /Wir\s+sind\s+Jetzt\./g, name: 'Wir sind Jetzt.' },
   // The museum's own format and project names, which have no official English or French title.
   { pattern: /Stadtlabors?/g, name: 'Stadtlabor' },
   { pattern: /Schwierige Dinge/g, name: 'Schwierige Dinge' },
