@@ -236,6 +236,15 @@ const pct = (n: number, of: number) => `${((n / of) * 100).toFixed(3)}%`
     transform-origin: 48.39% 49.78%;
   }
 
+  // On a phone the star is 21 px wide and growing by 12% moves its points by about 1.3 px, which
+  // nobody sees, while the layer, scaled on its own, differs from the picture by a sub-pixel rim.
+  // The picture underneath is unchanged, so hiding the layer loses nothing there.
+  @media (max-width: 33.99rem) {
+    .part-spark {
+      display: none;
+    }
+  }
+
   // Teapot and note are 3 KB each and arrive before the plate they belong on, which left them
   // floating on bare white for 140 ms on a fast line and 770 ms on 3G. A script marks the figure
   // while the plate is still loading and lifts the mark when it is there; with no script the mark
