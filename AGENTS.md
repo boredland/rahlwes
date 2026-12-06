@@ -43,12 +43,12 @@ old "missing images" counts; they were stale.
 
 What is still loose, and deliberately untouched:
 
-- The `en` and `fr` project pages for Gießen and Wir sind Jetzt are messier than `de`:
-  images bundled at the top, captions detached from their photo, one photo twice. Fixing
-  them means restructuring the page by hand, or re-running `npm run translate` on the
-  German page, which overwrites the target: back up any hand-corrected text first.
-- On the Gießen page the caption "Blick auf die Weltkarte …" sits beside the photo of
-  the coloured hands, as on the original.
+- The `en` and `fr` page for Wir sind Jetzt is still the bundled import: three photos
+  stacked at the top, the text below, and the catalogue citation that closes the German
+  page is missing. The Gießen pages were rebuilt like `de` (same eight blocks, checked on
+  the built pages); use them as the worked example. Fixing a page means restructuring it
+  by hand, or re-running `npm run translate` on the German page, which overwrites the
+  target: back up any hand-corrected text first.
 
 The Squarespace CDN hotlinks are gone: every image is hosted in `src/assets/uploads/`.
 `/fuer-museen/` is the worked example of a restored page. Project pages are under
