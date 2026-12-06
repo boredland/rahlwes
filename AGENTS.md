@@ -118,17 +118,17 @@ measure what visitors actually see:
   teapot alone on white for 0.7 s on 3G. A module script in `Illustration.astro` hides the parts
   until the plate has loaded; without the script nothing is hidden.
 - `museen-forschen` has one moving part, the orange spark, and no plate: the picture is unchanged and
-  a cut-out of the star lies over it, growing to 1.12 and back. A copy that only grows covers the
-  original (0 to 1 of 2,808 pixels left showing at any scale up to 1.16); turning it as well left
+  a cut-out of the star lies over it, growing to 1.4 and back. A copy that only grows covers the
+  original (0 to 3 of 2,808 pixels left showing at any scale up to 1.4); turning it as well left
   13 to 424 pixels of the old star beside the new one. Keep the picture's own pixels in the part:
   replacing the rim with the star's colour moved the part off the picture by up to 114 of 255 at
   rest, against 1 with the original pixels.
 - The spark layer is hidden below 544 px (`max-width: 33.99rem`): the star is 21 px wide there, the
-  growth moves its points about 1.3 px, and the layer scaled on its own differed from the picture
+  growth moves its points about 4 px, and the layer scaled on its own differed from the picture
   by 49 pixels over 40 of 255. Hidden, the figure equals the picture exactly.
 - Teapot and note in `museen-vermitteln` cannot be hidden on a phone the way the spark is: the plate
   has neither, so hiding the layer would delete them from the drawing. They stay in place and only
-  their animation starts at 544 px (`min-width: 34rem`). At 390 px the lift would be 1.6 px. Hide a
+  their animation starts at 544 px (`min-width: 34rem`). At 390 px the lift would be 2.7 px. Hide a
   layer only when the picture underneath still shows the part; otherwise switch off its motion.
 - The hand holding the polaroid was tried and left alone. Lifted 4 or 8 px, or turned about the
   thumb by 3 or 6 degrees, it showed white streaks across the polaroid and the blue disc: the
@@ -138,10 +138,10 @@ measure what visitors actually see:
 - Astro stores byte-identical files once. Putting an unchanged copy of a picture into the uploads
   to compare against it renders the same asset, and a selector on the copy's name finds nothing.
   Compare the figure with the moving layer shown and hidden instead.
-- The speech bubble in `digitales-storytelling` grows by 4% about the foot of its tail, so the tail
-  stays on the phone. A growing copy leaves 819 pale rim pixels uncovered (14 of 255 from white on
-  average), invisible on white. The layer is lossy at quality 95: 23 KB, against 82 KB lossless, and
-  at most 12 of 255 off the picture.
+- The speech bubble in `digitales-storytelling` grows by 10% about the foot of its tail, so the tail
+  stays on the phone. A growing copy leaves 819 pale rim pixels uncovered at the old 4% (14 of 255
+  from white on average); at 10%, 262 pixels show bare plate. Invisible on white. The layer is lossy
+  at quality 95: 23 KB, against 82 KB lossless, and at most 12 of 255 off the picture.
 - A scroll timeline tied to the part (`view()`) is wrong for a figure that is already in view when
   the page loads. The bubble sits in the first figure on `/fuer-museen/`, which starts 475 px down,
   so on windows from 900 px high it stood at 0.26 to 0.96 progress with the page unscrolled, i.e.
@@ -152,20 +152,28 @@ measure what visitors actually see:
   the lines of `museen-verstehen` are, on windows up to 3840x2160.
 - `schwieriges-erbe` has three moving parts, the two earrings and the bow, cut from the original with
   its alpha (38% of it transparent): the earrings swing about the lobe, the bow about its knot, a few
-  times and settling, up to 4 and 2.6 degrees. Alpha under the parts is 254 to 255 everywhere, so
+  times and settling, up to 10 and 7 degrees. Alpha under the parts is 254 to 255 everywhere, so
   nothing is transparent behind them; recomposited, 4 pixels of 3,400 differ by more than 40.
 - The picture on `/familienforschung/` is a plate (`schwieriges-erbe-platte.webp`) swapped in by the
   `plate` field of the table entry, not by renaming: the same file is the cover image of the three
   journal articles, which do not go through `Illustration` and must keep earrings and bow. Replacing
   the file would have deleted them there. Check every place a picture is used before replacing it.
-- Earrings and bow stand still below 544 px. The earring is 10 px wide there and 4 degrees move its
-  lower end 0.8 px. The plate has none of them, so hiding is not possible, only stopping.
+- Earrings and bow stand still below 544 px. The earring is 10 px wide there and 10 degrees move its
+  lower end 2 px. The plate has none of them, so hiding is not possible, only stopping.
 - Their figure starts 1566 to 1721 px down the page, so they are at rest at load on windows up to
   2160 px high. At 4320 px high (8K portrait) they stand mid-swing at load, as the bubble did; not
   fixed, because no common screen is that tall.
 - A check that reads a part's visibility right after `networkidle` fails on phones: the lazy plate is
   not loaded yet, so the script keeps the parts at opacity 0 by design. Scroll to the figure and
   wait before judging.
+- The amounts are set at the limit of what a measurement allowed, not by feel: each part was moved
+  past its amount on the live page and the pixels of bare plate at its old place counted. Teapot:
+  an orange stripe from about 15% (13.5% used). Note: clean to 4 degrees. Earrings: clean to 10.
+  Bow: 300 bare pixels at 7 degrees, white edges at its knot near 8. Spark: clean to 1.4. Raise one
+  only after repeating that measurement; photograph the extreme step, the count alone misses a stripe.
+- `GLOW` takes a stroke `width` per picture. The lines of `museen-verstehen` want 5.5; the cable of
+  `museen-vermitteln` keeps 3.2, because its dashes are thinner and a wider light fills the gaps
+  between them and spills past.
 
 ## Translations go through the translate skill
 
