@@ -20,26 +20,63 @@ interface Props {
  * along them. The coordinates are the picture's own pixels (1000 x 1000), fitted to the measured
  * centre of each line: the lines end in the small black nail heads, not in the pin heads, and the
  * three lines at the bottom meet at one point.
+ *
+ * The audio cable in "museen-vermitteln" is handled the same way, for the same reason in a
+ * different shape: its 61 dashes are not evenly spaced (neighbours sit 4 to 18 px apart), so no
+ * regular dash pattern redrawn on top reproduces them. The curve runs through the dash centres
+ * and lies within 0.07 px of every one. `dash` is the length of the travelling stroke in percent
+ * of the line and `span` the share of the scroll range it takes to run, both tuned so the light
+ * moves at about the same speed on the short lines and on the 560 px cable.
  */
-const GLOW: Record<string, { viewBox: string; lines: { d: string; from: number }[] }> = {
+const GLOW: Record<string, { viewBox: string; lines: { d: string; from: number; dash: number; span?: number }[] }> = {
   'museen-verstehen.webp': {
     viewBox: '0 0 1000 1000',
     lines: [
       // From the hub up to the photo, then on to the note, then the other two: the order the
       // eye follows. `from` is where in the scroll range each stroke starts, in percent.
-      { d: 'M541.2 490.8 L524.6 190.7', from: 30 },
-      { d: 'M524.6 190.7 L377 244', from: 38 },
-      { d: 'M541.2 490.8 L799 279', from: 34 },
-      { d: 'M541.2 490.8 L286 427', from: 42 },
+      { d: 'M541.2 490.8 L524.6 190.7', from: 30, dash: 14 },
+      { d: 'M524.6 190.7 L377 244', from: 38, dash: 14 },
+      { d: 'M541.2 490.8 L799 279', from: 34, dash: 14 },
+      { d: 'M541.2 490.8 L286 427', from: 42, dash: 14 },
+    ],
+  },
+  'museen-vermitteln.webp': {
+    viewBox: '0 0 1000 872',
+    lines: [{ d: 'M269.0 575.0 C268.9 577.2 267.6 585.0 268.6 588.2 C269.6 591.4 272.8 592.0 275.0 594.0 C277.2 596.0 279.8 598.3 282.0 600.5 C284.2 602.7 286.4 605.5 288.5 607.0 C290.6 608.5 293.4 608.4 294.5 609.5 C295.6 610.6 293.8 611.6 295.0 613.5 C296.2 615.4 299.5 618.5 301.5 620.8 C303.5 623.2 305.1 625.1 307.0 627.5 C308.9 629.9 311.0 632.8 312.8 635.4 C314.6 638.0 316.2 640.6 317.6 643.4 C319.0 646.2 320.4 649.2 321.3 652.2 C322.2 655.1 323.2 658.1 323.0 661.0 C322.8 663.9 321.9 667.3 320.3 669.8 C318.8 672.4 316.1 674.5 313.7 676.2 C311.2 677.8 308.6 678.7 305.6 679.6 C302.6 680.5 299.0 681.3 295.9 681.4 C292.7 681.6 289.5 681.4 286.6 680.4 C283.7 679.4 280.8 677.4 278.7 675.3 C276.6 673.2 275.0 670.5 273.8 667.7 C272.7 664.8 272.0 661.2 271.7 658.2 C271.3 655.1 271.4 652.3 271.7 649.2 C272.0 646.0 272.6 642.5 273.4 639.4 C274.2 636.3 275.3 633.4 276.6 630.6 C277.9 627.8 279.2 625.1 281.0 622.5 C282.8 619.9 283.7 617.7 287.5 615.0 C291.3 612.3 299.2 607.8 303.6 606.3 C308.0 604.8 310.6 605.8 313.8 606.2 C317.0 606.6 319.9 607.7 322.7 608.8 C325.5 610.0 328.2 611.5 330.6 613.2 C333.0 614.9 335.2 616.6 337.2 618.8 C339.2 621.0 341.0 623.7 342.5 626.5 C344.0 629.3 345.5 632.7 346.4 635.6 C347.3 638.5 347.6 641.1 348.0 644.0 C348.4 646.9 348.8 649.9 349.0 653.0 C349.2 656.1 349.2 659.4 349.0 662.5 C348.8 665.6 348.3 668.5 348.0 671.5 C347.7 674.5 347.6 677.2 347.2 680.2 C346.8 683.2 346.3 686.7 345.8 689.8 C345.3 692.9 344.8 695.5 344.3 698.6 C343.7 701.6 343.0 704.9 342.5 708.0 C342.0 711.1 341.4 714.0 341.0 717.0 C340.6 720.0 340.2 723.0 340.0 726.0 C339.8 729.0 339.5 732.1 339.7 735.2 C339.8 738.2 340.0 741.3 340.9 744.1 C341.7 747.0 343.4 750.0 345.0 752.5 C346.6 755.0 348.7 757.1 350.7 759.3 C352.7 761.5 354.8 763.6 357.2 765.5 C359.5 767.4 362.1 769.3 364.7 770.8 C367.2 772.4 369.8 773.6 372.7 774.8 C375.5 776.1 378.7 777.5 381.6 778.4 C384.5 779.3 387.3 779.9 390.2 780.3 C393.1 780.8 396.0 780.9 399.0 781.0 C402.0 781.1 405.3 781.2 408.3 780.8 C411.3 780.5 414.2 779.6 417.0 778.8 C419.8 778.0 422.5 777.1 425.3 775.8 C428.1 774.6 431.2 772.8 433.8 771.2 C436.4 769.6 438.8 768.1 441.2 766.2 C443.6 764.3 445.9 762.1 448.0 760.0 C450.1 757.9 452.1 755.8 454.0 753.5 C455.9 751.2 458.6 747.7 459.5 746.5', from: 20, dash: 7, span: 45 }],
+  },
+}
+
+/**
+ * Parts cut out of a drawing so they can move on their own. The picture the page shows is the
+ * plate: the drawing with these parts removed and the ground behind them filled in (white, or the
+ * plinth's orange where the teapot stood). Each part is placed in the plate's own pixels
+ * (1000 x 872), so it lands on the same spot at every width.
+ */
+const LAYERS: Record<
+  string,
+  {
+    viewBox: string
+    parts: { src: string; kind: 'teapot' | 'note'; x: number; y: number; w: number; h: number }[]
+  }
+> = {
+  'museen-vermitteln.webp': {
+    viewBox: '0 0 1000 872',
+    parts: [
+      { src: '/uploads/museen-vermitteln-teekanne.webp', kind: 'teapot', x: 730, y: 167, w: 126, h: 76 },
+      { src: '/uploads/museen-vermitteln-zettel.webp', kind: 'note', x: 154, y: 201, w: 103, h: 105 },
     ],
   },
 }
 
 const { src, alt, aspect } = Astro.props
-const glow = GLOW[src.replace(/^\/uploads\//, '')]
+const key = src.replace(/^\/uploads\//, '')
+const glow = GLOW[key]
+const layers = LAYERS[key]
+const [, , vbW, vbH] = layers ? layers.viewBox.split(' ').map(Number) : [0, 0, 1, 1]
+const pct = (n: number, of: number) => `${((n / of) * 100).toFixed(3)}%`
 ---
 
-<figure class="illustration">
+<figure class="illustration" data-has-layers={layers ? '' : undefined}>
   <ContentImage
     src={src}
     alt={alt}
@@ -51,12 +88,41 @@ const glow = GLOW[src.replace(/^\/uploads\//, '')]
     glow && (
       <svg class="glow" viewBox={glow.viewBox} preserveAspectRatio="xMidYMid meet" aria-hidden="true">
         {glow.lines.map((line) => (
-          <path d={line.d} pathLength="100" style={`--from:${line.from}%`} />
+          <path d={line.d} pathLength="100" style={`--from:${line.from}%;--span:${line.span ?? 22}%;--dash:${line.dash};--rest:${100 - line.dash}`} />
         ))}
       </svg>
     )
   }
+  {
+    layers &&
+      layers.parts.map((part) => (
+        <span
+          class={`part part-${part.kind}`}
+          style={`inset-inline-start:${pct(part.x, vbW)};inset-block-start:${pct(part.y, vbH)};inline-size:${pct(part.w, vbW)};block-size:${pct(part.h, vbH)}`}
+        >
+          <ContentImage
+            src={part.src}
+            alt=""
+            widths={[160, 320]}
+            sizes={`${((part.w / vbW) * 52).toFixed(1)}rem`}
+          />
+        </span>
+      ))
+  }
 </figure>
+
+<script>
+  // Only figures that carry layers; the rest of the illustrations need no waiting.
+  for (const fig of document.querySelectorAll<HTMLElement>('figure.illustration[data-has-layers]')) {
+    const plate = fig.querySelector<HTMLImageElement>(':scope > img')
+    if (!plate || (plate.complete && plate.naturalWidth > 0)) continue
+    fig.dataset.layers = 'wait'
+    const ready = () => delete fig.dataset.layers
+    plate.addEventListener('load', ready, { once: true })
+    // A failed plate must not leave the parts hidden for good.
+    plate.addEventListener('error', ready, { once: true })
+  }
+</script>
 
 <style lang="scss">
   .illustration {
@@ -101,9 +167,10 @@ const glow = GLOW[src.replace(/^\/uploads\//, '')]
     stroke: #ffc27a;
     stroke-width: 3.2;
     stroke-linecap: round;
-    // A 14% stretch is drawn and the rest is a gap; hidden until the scroll animation drives it.
-    stroke-dasharray: 14 86;
-    stroke-dashoffset: 14;
+    // `--dash` percent of the line is drawn and the rest is a gap; hidden until the scroll
+    // animation drives it.
+    stroke-dasharray: var(--dash) var(--rest);
+    stroke-dashoffset: var(--dash);
     opacity: 0;
   }
 
@@ -116,7 +183,7 @@ const glow = GLOW[src.replace(/^\/uploads\//, '')]
       .glow path {
         animation: glow-travel linear both;
         animation-timeline: view();
-        animation-range: cover var(--from) cover calc(var(--from) + 22%);
+        animation-range: cover var(--from) cover calc(var(--from) + var(--span));
       }
     }
   }
@@ -124,7 +191,7 @@ const glow = GLOW[src.replace(/^\/uploads\//, '')]
   @keyframes glow-travel {
     0% {
       opacity: 0;
-      stroke-dashoffset: 14;
+      stroke-dashoffset: var(--dash);
     }
     15% {
       opacity: 1;
@@ -135,6 +202,75 @@ const glow = GLOW[src.replace(/^\/uploads\//, '')]
     100% {
       opacity: 0;
       stroke-dashoffset: -100;
+    }
+  }
+
+  // A part sits over the plate at the place it was cut from. The wrapper carries place and size in
+  // percent of the picture; the image inside fills it.
+  .part {
+    position: absolute;
+    display: block;
+    pointer-events: none;
+  }
+
+  .part :global(img) {
+    border-radius: 0;
+    display: block;
+  }
+
+  .part-note {
+    // The slip hangs from its top edge.
+    transform-origin: 50% 0;
+  }
+
+  // Teapot and note are 3 KB each and arrive before the plate they belong on, which left them
+  // floating on bare white for 140 ms on a fast line and 770 ms on 3G. A script marks the figure
+  // while the plate is still loading and lifts the mark when it is there; with no script the mark
+  // never appears and the parts are simply visible.
+  .part {
+    transition: opacity var(--duration-fast) var(--ease-smooth-out);
+  }
+
+  [data-layers='wait'] .part {
+    opacity: 0;
+  }
+
+  // Each movement is a single breath tied to the scroll, in a window where the picture is whole on
+  // screen.
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .part-teapot {
+        animation: teapot-lift linear both;
+        animation-timeline: view();
+        animation-range: cover 35% cover 60%;
+      }
+
+      .part-note {
+        animation: note-sway linear both;
+        animation-timeline: view();
+        animation-range: cover 38% cover 62%;
+      }
+    }
+  }
+
+  @keyframes teapot-lift {
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+    50% {
+      // 6 px of the 872 px picture; the wrapper is 76 px tall, so 7.9% of itself.
+      transform: translateY(-7.9%);
+    }
+  }
+
+  @keyframes note-sway {
+    0%,
+    100% {
+      transform: rotate(0);
+    }
+    50% {
+      transform: rotate(-1deg);
     }
   }
 </style>
