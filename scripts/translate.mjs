@@ -78,6 +78,25 @@ const PROTECTED_NAMES = [
   // Two more exhibition titles; DeepL rendered them "In demand: Frankfurt and the NS." and "We are now.".
   { pattern: /Nachgefragt:\s+Frankfurt\s+und\s+der\s+NS\./g, name: 'Nachgefragt: Frankfurt und der NS.' },
   { pattern: /Wir\s+sind\s+Jetzt\./g, name: 'Wir sind Jetzt.' },
+  // DeepL rendered these as "Arolsen Archive", "Archives d'Arolsen", "Frankfurt Film Institute" and
+  // "Dortmund emergency reception camp"; the institutions' own sites and the German pages use these forms.
+  { pattern: /Arolsen Archives/g, name: 'Arolsen Archives' },
+  { pattern: /DFF\s+[–-]\s+Deutsches\s+Filminstitut\s+&\s+Filmmuseum(?:\s+Frankfurt)?/g, name: 'DFF – Deutsches Filminstitut & Filmmuseum Frankfurt' },
+  { pattern: /Notaufnahmelager\s+Gießen/g, name: 'Notaufnahmelager Gießen' },
+  // Titles and series names that DeepL translated or half-translated ("Maison allemande", "Vol et
+  // restitution", "Freedom rights", "Berggeschrey" -> "Cris de montagne"). One entry per spelling:
+  // the placeholder restores `name` verbatim, so a pattern must never match two different forms.
+  { pattern: /Deutsches Haus/g, name: 'Deutsches Haus' },
+  { pattern: /Deutsche Haus/g, name: 'Deutsche Haus' },
+  { pattern: /Raub und Restitution/g, name: 'Raub und Restitution' },
+  { pattern: /Freiheitsrechte\. Das Beispiel der Vorfahren und der Familie von Anne Frank/g, name: 'Freiheitsrechte. Das Beispiel der Vorfahren und der Familie von Anne Frank' },
+  { pattern: /Freiheitsrechte/g, name: 'Freiheitsrechte' },
+  { pattern: /Sachsen-Böhmen-7000-Telelernen/g, name: 'Sachsen-Böhmen-7000-Telelernen' },
+  { pattern: /Sachsen Böhmen 7000/g, name: 'Sachsen Böhmen 7000' },
+  { pattern: /Berggeschrey/g, name: 'Berggeschrey' },
+  { pattern: /Pümpelschießen/g, name: 'Pümpelschießen' },
+  // Household registers, not civil registers: "registres d'état civil" is a different record series.
+  { pattern: /Hausstandsbü?cher/g, name: 'Hausstandsbücher' },
   // The museum's own format and project names, which have no official English or French title.
   { pattern: /Stadtlabors?/g, name: 'Stadtlabor' },
   { pattern: /Schwierige Dinge/g, name: 'Schwierige Dinge' },
