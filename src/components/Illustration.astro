@@ -56,7 +56,7 @@ const LAYERS: Record<
   string,
   {
     viewBox: string
-    parts: { src: string; kind: 'teapot' | 'note'; x: number; y: number; w: number; h: number }[]
+    parts: { src: string; kind: 'teapot' | 'note' | 'spark'; x: number; y: number; w: number; h: number }[]
   }
 > = {
   'museen-vermitteln.webp': {
@@ -65,6 +65,14 @@ const LAYERS: Record<
       { src: '/uploads/museen-vermitteln-teekanne.webp', kind: 'teapot', x: 733, y: 170, w: 120, h: 72 },
       { src: '/uploads/museen-vermitteln-zettel.webp', kind: 'note', x: 157, y: 204, w: 97, h: 99 },
     ],
+  },
+  // This drawing has no plate: the star is laid over the picture unchanged, because a copy that only
+  // grows covers the original, so nothing has to be filled in behind it. The hand with the photo
+  // was tried and left out: lifting or turning it showed white streaks across the polaroid and the
+  // blue disc, where the picture under the hand does not exist.
+  'museen-forschen.webp': {
+    viewBox: '0 0 1000 971',
+    parts: [{ src: '/uploads/museen-forschen-funke.webp', kind: 'spark', x: 246, y: 536, w: 79, h: 72 }],
   },
 }
 
@@ -223,6 +231,11 @@ const pct = (n: number, of: number) => `${((n / of) * 100).toFixed(3)}%`
     transform-origin: 50% 0;
   }
 
+  .part-spark {
+    // The star's own centre, so it grows from the middle rather than from its box corner.
+    transform-origin: 48.39% 49.78%;
+  }
+
   // Teapot and note are 3 KB each and arrive before the plate they belong on, which left them
   // floating on bare white for 140 ms on a fast line and 770 ms on 3G. A script marks the figure
   // while the plate is still loading and lifts the mark when it is there; with no script the mark
@@ -250,6 +263,12 @@ const pct = (n: number, of: number) => `${((n / of) * 100).toFixed(3)}%`
         animation-timeline: view();
         animation-range: cover 38% cover 62%;
       }
+
+      .part-spark {
+        animation: spark-flash linear both;
+        animation-timeline: view();
+        animation-range: cover 30% cover 55%;
+      }
     }
   }
 
@@ -271,6 +290,19 @@ const pct = (n: number, of: number) => `${((n / of) * 100).toFixed(3)}%`
     }
     50% {
       transform: rotate(-1deg);
+    }
+  }
+
+  // The spark only grows and returns, so at rest and at both ends of the scroll it is the picture's
+  // own star. A grown copy covers the original completely; turning it as well left 13 to 424 pixels
+  // of the old star showing beside the new one. It grows about its centre, not its box corner.
+  @keyframes spark-flash {
+    0%,
+    100% {
+      transform: scale(1);
+    }
+    50% {
+      transform: scale(1.12);
     }
   }
 </style>

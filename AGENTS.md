@@ -117,6 +117,20 @@ measure what visitors actually see:
 - Small parts load before the big plate they sit on (3 KB against 18 to 85 KB), which showed the
   teapot alone on white for 0.7 s on 3G. A module script in `Illustration.astro` hides the parts
   until the plate has loaded; without the script nothing is hidden.
+- `museen-forschen` has one moving part, the orange spark, and no plate: the picture is unchanged and
+  a cut-out of the star lies over it, growing to 1.12 and back. A copy that only grows covers the
+  original (0 to 1 of 2,808 pixels left showing at any scale up to 1.16); turning it as well left
+  13 to 424 pixels of the old star beside the new one. Keep the picture's own pixels in the part:
+  replacing the rim with the star's colour moved the part off the picture by up to 114 of 255 at
+  rest, against 1 with the original pixels.
+- The hand holding the polaroid was tried and left alone. Lifted 4 or 8 px, or turned about the
+  thumb by 3 or 6 degrees, it showed white streaks across the polaroid and the blue disc: the
+  picture under the hand does not exist, and inpainting invents it badly. A part that moves needs
+  the ground behind its whole outline, not just a thin rim, wherever it overlaps something that is
+  not flat.
+- Astro stores byte-identical files once. Putting an unchanged copy of a picture into the uploads
+  to compare against it renders the same asset, and a selector on the copy's name finds nothing.
+  Compare the figure with the moving layer shown and hidden instead.
 
 ## Translations go through the translate skill
 
