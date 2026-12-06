@@ -123,9 +123,9 @@ measure what visitors actually see:
   13 to 424 pixels of the old star beside the new one. Keep the picture's own pixels in the part:
   replacing the rim with the star's colour moved the part off the picture by up to 114 of 255 at
   rest, against 1 with the original pixels.
-  Below 544 px (`max-width: 33.99rem`) the spark layer is hidden: the star is 21 px wide there, the
+- The spark layer is hidden below 544 px (`max-width: 33.99rem`): the star is 21 px wide there, the
   growth moves its points about 1.3 px, and the layer scaled on its own differed from the picture
-  by 49 pixels over 40 of 255; hidden, the figure equals the picture exactly.
+  by 49 pixels over 40 of 255. Hidden, the figure equals the picture exactly.
 - The hand holding the polaroid was tried and left alone. Lifted 4 or 8 px, or turned about the
   thumb by 3 or 6 degrees, it showed white streaks across the polaroid and the blue disc: the
   picture under the hand does not exist, and inpainting invents it badly. A part that moves needs
