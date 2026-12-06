@@ -138,6 +138,18 @@ measure what visitors actually see:
 - Astro stores byte-identical files once. Putting an unchanged copy of a picture into the uploads
   to compare against it renders the same asset, and a selector on the copy's name finds nothing.
   Compare the figure with the moving layer shown and hidden instead.
+- The speech bubble in `digitales-storytelling` grows by 4% about the foot of its tail, so the tail
+  stays on the phone. A growing copy leaves 819 pale rim pixels uncovered (14 of 255 from white on
+  average), invisible on white. The layer is lossy at quality 95: 23 KB, against 82 KB lossless, and
+  at most 12 of 255 off the picture.
+- A scroll timeline tied to the part (`view()`) is wrong for a figure that is already in view when
+  the page loads. The bubble sits in the first figure on `/fuer-museen/`, which starts 475 px down,
+  so on windows from 900 px high it stood at 0.26 to 0.96 progress with the page unscrolled, i.e.
+  enlarged on arrival. No `cover` or `entry` range fixed that on every window (best: 2 of 7 sizes
+  failed). It runs on the page scroll instead (`scroll(root block)`, `0px 500px`), which is 0 at
+  load whatever the window. That suits only a figure near the top of its page. For every other
+  part, check at load (`scrollY` 0) that progress is 0 or 1; the teapot, note, cable, spark and
+  the lines of `museen-verstehen` are, on windows up to 3840x2160.
 
 ## Translations go through the translate skill
 
