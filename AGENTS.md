@@ -41,14 +41,18 @@ Checked image by image against the live originals (Dec 2026): every photo on
 `src/assets/uploads/` and placed on the German page. Do not repeat this audit from the
 old "missing images" counts; they were stale.
 
-What is still loose, and deliberately untouched:
+The `en` and `fr` project pages have the same blocks, headings, captions and image order as
+`de` (compared on the built pages, Dec 2026). Two pairs still differ on purpose:
 
-- The `en` and `fr` page for Wir sind Jetzt is still the bundled import: three photos
-  stacked at the top, the text below, and the catalogue citation that closes the German
-  page is missing. The Gießen pages were rebuilt like `de` (same eight blocks, checked on
-  the built pages); use them as the worked example. Fixing a page means restructuring it
-  by hand, or re-running `npm run translate` on the German page, which overwrites the
-  target: back up any hand-corrected text first.
+- `/journal/orteerforschen/`: the English text is Ann-Kathrin's own (`translated: false`),
+  with other illustrations and eight images instead of six. Do not rebuild it from `de`.
+- `/journal/` (the index): only the English cover image differs.
+
+When a page drifts, restructure it by hand rather than re-running `npm run translate`,
+which overwrites the target. Missing sentences go through the DeepLX worker, but check
+cited titles and proper names by hand: it rendered the catalogue title differently from
+the one on the booklet's cover and turned "Historisches Museum Frankfurt" into "Frankfurt
+Historical Museum".
 
 The Squarespace CDN hotlinks are gone: every image is hosted in `src/assets/uploads/`.
 `/fuer-museen/` is the worked example of a restored page. Project pages are under
