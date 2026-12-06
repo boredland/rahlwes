@@ -1,4 +1,4 @@
-import { defaultLocale, isLocale, type Locale } from './config'
+import { defaultLocale, isPublished, type Locale } from './config'
 
 type Ranked = { tag: string; quality: number }
 
@@ -36,13 +36,13 @@ export function browserLocaleTag(header: string | null | undefined): string {
 
 /**
  * The best language we can actually mail, which is a different question: only the
- * three the site publishes are on offer, and a `de-AT` reader gets German.
+ * published ones are on offer, and a `de-AT` reader gets German.
  */
 export function matchLocale(header: string | null | undefined): Locale | null {
   for (const { tag } of parseAcceptLanguage(header)) {
     if (tag === '*') return defaultLocale
     const base = tag.split('-')[0]?.toLowerCase()
-    if (isLocale(base)) return base
+    if (isPublished(base)) return base
   }
   return null
 }

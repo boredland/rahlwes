@@ -49,7 +49,7 @@ export default defineConfig({
     react(),
     keystatic(),
     sitemap({
-      i18n: { defaultLocale: 'de', locales: { de: 'de-DE', en: 'en-GB', fr: 'fr-FR' } },
+      i18n: { defaultLocale: 'de', locales: { de: 'de-DE', en: 'en-GB' } },
       filter: (page) => !page.includes('/admin/'),
     }),
     // Must come after the adapter has registered, so it can wrap the worker entry.
@@ -58,7 +58,7 @@ export default defineConfig({
   // 301s from the Squarespace URLs; see src/redirects.ts.
   redirects: legacyRedirects,
   i18n: {
-    locales: ['de', 'en', 'fr'],
+    locales: ['de', 'en'],
     defaultLocale: 'de',
     routing: { prefixDefaultLocale: false, redirectToDefaultLocale: false },
   },

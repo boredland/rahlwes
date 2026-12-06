@@ -207,6 +207,13 @@ one, use it rather than writing the insert again.
   per-language tables, `Record<string, true>` for small static lookups over `Set`.
 - Every user-facing string exists in `de`, `en` and `fr`. A missing key is a type
   error by design — keep it that way.
+- French is translated but not published. `publishedLocales` in `src/i18n/config.ts`
+  decides what is routed, linked, mailed and put in the sitemap; `locales` stays the
+  full set so the files, the UI strings and the Keystatic entries keep type-checking.
+  To publish it: add `'fr'` to `publishedLocales`, to `i18n.locales` and the sitemap
+  `locales` in `astro.config.mjs`, and restore `'/fr/kontakt': '/fr/#kontakt'` in
+  `src/redirects.ts`. New code that lists languages for a reader uses
+  `publishedLocales`, not `locales`.
 - Legal pages (`impressum`, `datenschutz`) are German-only on purpose; every locale
   links the original.
 - Never add `Co-Authored-By` or attribution lines to commits.

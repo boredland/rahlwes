@@ -3,6 +3,18 @@ export const defaultLocale = 'de' satisfies Locale
 
 export type Locale = (typeof locales)[number]
 
+/**
+ * The locales the public site serves. French is translated but held back until it has
+ * been proofread; its content, UI strings and Keystatic entries stay, so publishing it
+ * is one entry here plus the same in `astro.config.mjs`. `Locale` keeps the full set so
+ * the per-language tables stay exhaustive.
+ */
+export const publishedLocales = ['de', 'en'] as const satisfies readonly Locale[]
+
+export function isPublished(value: string | null | undefined): value is (typeof publishedLocales)[number] {
+  return !!value && (publishedLocales as readonly string[]).includes(value)
+}
+
 /** BCP-47 tags for `<html lang>`, hreflang and Open Graph. */
 export const htmlLang: Record<Locale, string> = {
   de: 'de-DE',

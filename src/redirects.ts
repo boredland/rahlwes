@@ -47,5 +47,4 @@ export const legacyRedirects = {
   // on is gone. The original Squarespace site had no contact page either.
   '/kontakt': '/#kontakt',
   '/en/kontakt': '/en/#kontakt',
-  '/fr/kontakt': '/fr/#kontakt',
 } as const satisfies Record<string, string>

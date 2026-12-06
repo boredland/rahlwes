@@ -1,5 +1,5 @@
 ---
-import { currentLocale, locales, localeName, localizePath, stripLocale } from '@i18n/config'
+import { currentLocale, publishedLocales, localeName, localizePath, stripLocale } from '@i18n/config'
 import { useTranslations } from '@i18n/ui'
 
 interface Props {
@@ -17,7 +17,7 @@ const basePath = stripLocale(Astro.url.pathname)
   <span class="sr-only" id={id}>{t('nav.language')}</span>
   <ul aria-labelledby={id}>
     {
-      locales.map((code) => (
+      publishedLocales.map((code) => (
         <li>
           <a
             href={localizePath(basePath, code)}

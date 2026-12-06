@@ -2,7 +2,7 @@
 import DefaultLayout from '@layouts/DefaultLayout.astro'
 import AdminBack from '@components/AdminBack.astro'
 import { env } from 'cloudflare:workers'
-import { locales, localeName } from '@i18n/config'
+import { publishedLocales, localeName } from '@i18n/config'
 import { listAll } from '@newsletter/db'
 
 export const prerender = false
@@ -47,7 +47,7 @@ const bounced = subscribers.filter((s) => s.bounced_at).length
         <p class="field">
           <label for="import-locale">Sprache</label>
           <select id="import-locale" name="locale">
-            {locales.map((locale) => <option value={locale}>{localeName[locale]}</option>)}
+            {publishedLocales.map((locale) => <option value={locale}>{localeName[locale]}</option>)}
           </select>
         </p>
         <p class="actions">

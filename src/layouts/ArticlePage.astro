@@ -4,7 +4,7 @@ import PageHeader from '@components/PageHeader.astro'
 import ContentImage from '@components/ContentImage.astro'
 import ProseImage from '@components/ProseImage.astro'
 import ContactCta from '@components/ContactCta.astro'
-import { htmlLang, locales, localizePath, type Locale } from '@i18n/config'
+import { htmlLang, publishedLocales, localizePath, type Locale } from '@i18n/config'
 import { articleSchema, breadcrumbSchema, faqSchema } from '@i18n/schema'
 import { useTranslations } from '@i18n/ui'
 import { resolveUpload } from '@utils/uploads'
@@ -39,7 +39,7 @@ const coverUrl = coverImage ? new URL((await getImage({ src: coverImage, width: 
 // The legal pages are German-only by design; see AGENTS.md.
 const slug = entry.id.split('/').slice(1).join('/')
 const siblings = await getCollection(entry.collection, ({ id }) => id.split('/').slice(1).join('/') === slug)
-const alternates = locales.filter((code) => siblings.some(({ id }) => id.startsWith(`${code}/`)))
+const alternates = publishedLocales.filter((code) => siblings.some(({ id }) => id.startsWith(`${code}/`)))
 
 const showContactCta = 'contactCta' in entry.data && entry.data.contactCta
 const ctaHeading = ('contactCtaHeading' in entry.data && entry.data.contactCtaHeading) || t('contact.title')
