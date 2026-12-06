@@ -83,8 +83,10 @@ const LAYERS: Record<
   // The bubble over the phone grows about the foot of its tail, where it meets the phone's edge, so
   // the tail stays on the phone. Unlike the spark it does not cover the original completely: 819
   // pixels of the pale paper rim are left, 14 steps from white on average (64 at most), which
-  // reads as nothing on a white ground. The layer is lossy (quality 95) because its fine grid
-  // weighs 82 KB lossless; it differs from the picture by at most 12 of 255 on white.
+  // reads as nothing on a white ground. From a scale of 1.06 the original's lower edge line shows
+  // as a second thin orange stroke under the grown copy's, so it stops at 1.05. The layer is lossy
+  // (quality 95) because its fine grid weighs 82 KB lossless; it differs from the picture by at
+  // most 12 of 255 on white.
   'digitales-storytelling.png': {
     viewBox: '0 0 1080 1350',
     parts: [{ src: '/uploads/digitales-storytelling-blase.webp', kind: 'bubble', x: 504, y: 31, w: 366, h: 357 }],
@@ -438,7 +440,7 @@ const pct = (n: number, of: number) => `${((n / of) * 100).toFixed(3)}%`
       transform: scale(1);
     }
     50% {
-      transform: scale(1.1);
+      transform: scale(1.05);
     }
   }
 </style>

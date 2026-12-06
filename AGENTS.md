@@ -138,10 +138,12 @@ measure what visitors actually see:
 - Astro stores byte-identical files once. Putting an unchanged copy of a picture into the uploads
   to compare against it renders the same asset, and a selector on the copy's name finds nothing.
   Compare the figure with the moving layer shown and hidden instead.
-- The speech bubble in `digitales-storytelling` grows by 10% about the foot of its tail, so the tail
-  stays on the phone. A growing copy leaves 819 pale rim pixels uncovered at the old 4% (14 of 255
-  from white on average); at 10%, 262 pixels show bare plate. Invisible on white. The layer is lossy
-  at quality 95: 23 KB, against 82 KB lossless, and at most 12 of 255 off the picture.
+- The speech bubble in `digitales-storytelling` grows by 5% about the foot of its tail, so the tail
+  stays on the phone. A growing copy leaves 819 pale rim pixels uncovered at 4% (14 of 255 from
+  white on average), invisible on white. From 1.06 the original's lower edge line shows as a second
+  thin orange stroke under the copy's; the pixel count (262 at 1.1) did not show that, photographs
+  at 1.00, 1.04, 1.06, 1.08 and 1.1 did. The layer is lossy at quality 95: 23 KB, against 82 KB
+  lossless, and at most 12 of 255 off the picture.
 - A scroll timeline tied to the part (`view()`) is wrong for a figure that is already in view when
   the page loads. The bubble sits in the first figure on `/fuer-museen/`, which starts 475 px down,
   so on windows from 900 px high it stood at 0.26 to 0.96 progress with the page unscrolled, i.e.
@@ -167,10 +169,12 @@ measure what visitors actually see:
   not loaded yet, so the script keeps the parts at opacity 0 by design. Scroll to the figure and
   wait before judging.
 - The amounts are set at the limit of what a measurement allowed, not by feel: each part was moved
-  past its amount on the live page and the pixels of bare plate at its old place counted. Teapot:
-  an orange stripe from about 15% (13.5% used). Note: clean to 4 degrees. Earrings: clean to 10.
-  Bow: 300 bare pixels at 7 degrees, white edges at its knot near 8. Spark: clean to 1.4. Raise one
-  only after repeating that measurement; photograph the extreme step, the count alone misses a stripe.
+  past its amount on the live page, the pixels of bare plate at its old place counted, and the
+  extreme step photographed, in light and dark where the ground differs. Teapot: an orange stripe
+  from about 15% (13.5% used). Note: clean to 4 degrees. Earrings: clean to 10. Bow: 300 bare
+  pixels at 7 degrees, white edges at its knot near 8. Spark: clean to 1.4 in both modes. Bubble:
+  clean to 1.05; the count looked fine at 1.1 and the photograph did not. Raise one only after
+  repeating both, because the count alone misses a stripe.
 - `GLOW` takes a stroke `width` per picture. The lines of `museen-verstehen` want 5.5; the cable of
   `museen-vermitteln` keeps 3.2, because its dashes are thinner and a wider light fills the gaps
   between them and spills past.
