@@ -96,13 +96,17 @@ measure what visitors actually see:
 - Cards (`ImageCard`, home page) show the picture at a third of the width and get no stroke.
 - `museen-vermitteln` has cut-out parts (`LAYERS` in `Illustration.astro`): the picture on the page
   is a plate without the teapot and the note, and each part is a small WebP placed in percent of
-  the plate. Recomposited, nothing is off by more than 21 of 255. The teapot stood on the plinth,
-  so the plate has to refill the plinth's orange under it; filling with white left a hollow when it
-  lifted.
+  the plate. The teapot stood on the plinth, so the plate has to refill the plinth's orange under
+  it; filling with white left a hollow when it lifted.
+- Cut the parts from the original with its alpha intact, never from a copy flattened onto white.
+  The site has a dark mode (`.darkmode`, body near black), and the first version, cut from a
+  white-flattened copy, showed a white outline round the teapot and a glowing block for the note:
+  19% of their pixels were off by more than 40 of 255 in dark mode. Keep each part's own alpha and
+  edge pixels, and check the recomposite on white, dark grey and black.
 - Write the plate lossless (`cv2.IMWRITE_WEBP_QUALITY` above 100). The original is already a lossy
   WebP, and re-encoding it lossy at any quality (88 to 98) changes about 2,600 pixels by more than
-  40 of 255 outside the cuts; lossless changes none. The lossless plate is 4.8% smaller than the
-  original file, and 3% larger with teapot and note added.
+  40 of 255 outside the cuts; lossless changes none. The plate is 4.9% smaller than the original
+  file, and the plate with both parts (88.6 KB) weighs the same as the original (88.9 KB).
 - To compare a composed figure with the original, put both through the same Astro pipeline on one
   page, and put the original next to a copy of itself first: two identical pictures already differ
   by 0.3% of the pixels (2.2% around the 2 px cable) from sub-pixel placement alone. Comparing
