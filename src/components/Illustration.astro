@@ -34,10 +34,10 @@ const GLOW: Record<string, { viewBox: string; lines: { d: string; from: number; 
     lines: [
       // From the hub up to the photo, then on to the note, then the other two: the order the
       // eye follows. `from` is where in the scroll range each stroke starts, in percent.
-      { d: 'M541.2 490.8 L524.6 190.7', from: 30, dash: 14 },
-      { d: 'M524.6 190.7 L377 244', from: 38, dash: 14 },
-      { d: 'M541.2 490.8 L799 279', from: 34, dash: 14 },
-      { d: 'M541.2 490.8 L286 427', from: 42, dash: 14 },
+      { d: 'M541.2 490.8 L524.6 190.7', from: 30, dash: 18 },
+      { d: 'M524.6 190.7 L377 244', from: 38, dash: 18 },
+      { d: 'M541.2 490.8 L799 279', from: 34, dash: 18 },
+      { d: 'M541.2 490.8 L286 427', from: 42, dash: 18 },
     ],
   },
   'museen-vermitteln.webp': {
@@ -196,7 +196,7 @@ const pct = (n: number, of: number) => `${((n / of) * 100).toFixed(3)}%`
     fill: none;
     // A lighter orange than the baked-in line, so the travelling stroke reads as light on it.
     stroke: #ffc27a;
-    stroke-width: 3.2;
+    stroke-width: 4.6;
     stroke-linecap: round;
     // `--dash` percent of the line is drawn and the rest is a gap; hidden until the scroll
     // animation drives it.
@@ -277,9 +277,9 @@ const pct = (n: number, of: number) => `${((n / of) * 100).toFixed(3)}%`
     transform-origin: 5.53% 99.16%;
   }
 
-  // On a phone the star is 21 px wide and growing by 12% moves its points by about 1.3 px, which
-  // nobody sees, while the layer, scaled on its own, differs from the picture by a sub-pixel rim.
-  // The picture underneath is unchanged, so hiding the layer loses nothing there.
+  // On a phone the star is 21 px wide and growing by 30% moves its points by about 3 px, a flicker
+  // on a spot that small, while the layer, scaled on its own, differs from the picture by a
+  // sub-pixel rim. The picture underneath is unchanged, so hiding the layer loses nothing there.
   @media (max-width: 33.99rem) {
     .part-spark {
       display: none;
@@ -300,8 +300,8 @@ const pct = (n: number, of: number) => `${((n / of) * 100).toFixed(3)}%`
 
   // Each movement is tied to the scroll, in a window where the picture is whole on screen: teapot,
   // note, spark and bubble make one breath, earrings and bow swing a few times and settle. Teapot,
-  // note, earrings and bow move only from 544 px up: at 390 px the teapot lifts 1.6 px, the note's
-  // corner moves 0.5 px and an earring's lower end about 0.8 px, so on a phone they stand still
+  // note, earrings and bow move only from 544 px up: at 390 px the teapot lifts 2.4 px, the note's
+  // corner moves 1.5 px and an earring's lower end about 1.6 px, so on a phone they stand still
   // where the plate expects them. They cannot be hidden like the spark, because the plates have
   // none of them.
   @supports (animation-timeline: view()) {
@@ -358,8 +358,9 @@ const pct = (n: number, of: number) => `${((n / of) * 100).toFixed(3)}%`
       transform: translateY(0);
     }
     50% {
-      // 6 px of the 872 px picture; the wrapper is 72 px tall, so 8.3% of itself.
-      transform: translateY(-8.3%);
+      // 9 px of the 872 px picture; the wrapper is 72 px tall, so 12% of itself. Past about 14% the
+      // orange filled in under the pot shows as a stripe.
+      transform: translateY(-12%);
     }
   }
 
@@ -369,28 +370,30 @@ const pct = (n: number, of: number) => `${((n / of) * 100).toFixed(3)}%`
       transform: rotate(0);
     }
     50% {
-      transform: rotate(-1deg);
+      transform: rotate(-3deg);
     }
   }
 
   // Earrings and bow swing about their hang points and settle, three swings that fade out, so the
-  // end of the range is the picture's own pose. Each is cut from the picture with its own alpha.
+  // end of the range is the picture's own pose. Each is cut from the picture with its own alpha. At
+  // 10 degrees the bare plate shows 330 to 360 pixels and still reads as clean; the bow is clean
+  // to 6 degrees.
   @keyframes earring-swing {
     0%,
     100% {
       transform: rotate(0);
     }
     18% {
-      transform: rotate(4deg);
+      transform: rotate(8deg);
     }
     38% {
-      transform: rotate(-3.2deg);
+      transform: rotate(-6.4deg);
     }
     58% {
-      transform: rotate(2deg);
+      transform: rotate(4deg);
     }
     78% {
-      transform: rotate(-1deg);
+      transform: rotate(-2deg);
     }
   }
 
@@ -400,13 +403,13 @@ const pct = (n: number, of: number) => `${((n / of) * 100).toFixed(3)}%`
       transform: rotate(0);
     }
     22% {
-      transform: rotate(3deg);
+      transform: rotate(6deg);
     }
     46% {
-      transform: rotate(-2.2deg);
+      transform: rotate(-4.4deg);
     }
     70% {
-      transform: rotate(1.2deg);
+      transform: rotate(2.4deg);
     }
   }
 
@@ -419,7 +422,7 @@ const pct = (n: number, of: number) => `${((n / of) * 100).toFixed(3)}%`
       transform: scale(1);
     }
     50% {
-      transform: scale(1.12);
+      transform: scale(1.3);
     }
   }
 
@@ -431,7 +434,7 @@ const pct = (n: number, of: number) => `${((n / of) * 100).toFixed(3)}%`
       transform: scale(1);
     }
     50% {
-      transform: scale(1.04);
+      transform: scale(1.07);
     }
   }
 </style>
