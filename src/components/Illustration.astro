@@ -258,19 +258,24 @@ const pct = (n: number, of: number) => `${((n / of) * 100).toFixed(3)}%`
   }
 
   // Each movement is a single breath tied to the scroll, in a window where the picture is whole on
-  // screen.
+  // screen. Teapot and note move only from 544 px up: at 390 px the lift is 1.6 px (6 px of the
+  // picture at 0.272) and the tilt moves the note's lower corner by 0.5 px, so on a phone they
+  // stand still where the plate expects them. They cannot be hidden like the spark, because the
+  // plate has no teapot or note.
   @supports (animation-timeline: view()) {
     @media (prefers-reduced-motion: no-preference) {
-      .part-teapot {
-        animation: teapot-lift linear both;
-        animation-timeline: view();
-        animation-range: cover 35% cover 60%;
-      }
+      @media (min-width: 34rem) {
+        .part-teapot {
+          animation: teapot-lift linear both;
+          animation-timeline: view();
+          animation-range: cover 35% cover 60%;
+        }
 
-      .part-note {
-        animation: note-sway linear both;
-        animation-timeline: view();
-        animation-range: cover 38% cover 62%;
+        .part-note {
+          animation: note-sway linear both;
+          animation-timeline: view();
+          animation-range: cover 38% cover 62%;
+        }
       }
 
       .part-spark {

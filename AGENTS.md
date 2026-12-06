@@ -126,6 +126,10 @@ measure what visitors actually see:
 - The spark layer is hidden below 544 px (`max-width: 33.99rem`): the star is 21 px wide there, the
   growth moves its points about 1.3 px, and the layer scaled on its own differed from the picture
   by 49 pixels over 40 of 255. Hidden, the figure equals the picture exactly.
+- Teapot and note in `museen-vermitteln` cannot be hidden on a phone the way the spark is: the plate
+  has neither, so hiding the layer would delete them from the drawing. They stay in place and only
+  their animation starts at 544 px (`min-width: 34rem`). At 390 px the lift would be 1.6 px. Hide a
+  layer only when the picture underneath still shows the part; otherwise switch off its motion.
 - The hand holding the polaroid was tried and left alone. Lifted 4 or 8 px, or turned about the
   thumb by 3 or 6 degrees, it showed white streaks across the polaroid and the blue disc: the
   picture under the hand does not exist, and inpainting invents it badly. A part that moves needs
