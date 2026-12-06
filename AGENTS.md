@@ -76,6 +76,25 @@ posts depend on the narrow measure.
 `0` and the element hangs off to one side. The prose column is left-aligned inside
 `.container`, so breakouts grow rightward rather than centring.
 
+## Moving the illustrations
+
+The drawings are flat rasters by Pauline Wernig, who no longer has the source files; Ann-Kathrin
+says the team may do with them what it likes (her word, not in writing). Before animating a part,
+measure what visitors actually see:
+
+- The `TintedBand` crops its picture with `object-fit: cover`. `ueber-mich-band` shows 23% of its
+  width on a phone and 44% on a desktop, so the speech bubbles at its outer edges are never seen.
+  Cutting them out worked (recomposited, no pixel off by more than 15 of 255), and was thrown
+  away for that reason.
+- Flat shapes on a flat ground can be cut out by colour. Thin lines on a texture cannot:
+  `museen-verstehen`'s orange lines are 2 px wide and sit on a grid, a portrait and a map, and
+  inpainting them leaves a pale smear, a reddish streak and a grey bar.
+- So the lines stay in the picture and `Illustration.astro` lays a brighter stroke over them, keyed
+  by file name. The endpoints were fitted to the measured line centres (the lines end in the
+  small black nail heads, not the pin heads). The stroke runs on the `cover` range of the scroll
+  timeline, 30-64%; on `entry` it was spent before the picture was fully visible.
+- Cards (`ImageCard`, home page) show the picture at a third of the width and get no stroke.
+
 ## Translations go through the translate skill
 
 German is the source. `npm run translate` handles content; for one-off strings use the

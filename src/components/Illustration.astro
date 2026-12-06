@@ -11,7 +11,32 @@ interface Props {
   aspect?: string
 }
 
+/**
+ * Lines that light up as the drawing scrolls into view, keyed by file name so the pages that
+ * show the picture do not each have to repeat the geometry.
+ *
+ * The orange lines in "museen-verstehen" are baked into the picture. Taking them out would leave
+ * what is under them (grid, portrait, map) damaged, so they stay and a brighter stroke travels
+ * along them. The coordinates are the picture's own pixels (1000 x 1000), fitted to the measured
+ * centre of each line: the lines end in the small black nail heads, not in the pin heads, and the
+ * three lines at the bottom meet at one point.
+ */
+const GLOW: Record<string, { viewBox: string; lines: { d: string; from: number }[] }> = {
+  'museen-verstehen.webp': {
+    viewBox: '0 0 1000 1000',
+    lines: [
+      // From the hub up to the photo, then on to the note, then the other two: the order the
+      // eye follows. `from` is where in the scroll range each stroke starts, in percent.
+      { d: 'M541.2 490.8 L524.6 190.7', from: 30 },
+      { d: 'M524.6 190.7 L377 244', from: 38 },
+      { d: 'M541.2 490.8 L799 279', from: 34 },
+      { d: 'M541.2 490.8 L286 427', from: 42 },
+    ],
+  },
+}
+
 const { src, alt, aspect } = Astro.props
+const glow = GLOW[src.replace(/^\/uploads\//, '')]
 ---
 
 <figure class="illustration">
@@ -22,10 +47,20 @@ const { src, alt, aspect } = Astro.props
     widths={[480, 768, 1024, 1280]}
     sizes="(min-width: 60rem) 52rem, (min-width: 34rem) 92vw, 17rem"
   />
+  {
+    glow && (
+      <svg class="glow" viewBox={glow.viewBox} preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+        {glow.lines.map((line) => (
+          <path d={line.d} pathLength="100" style={`--from:${line.from}%`} />
+        ))}
+      </svg>
+    )
+  }
 </figure>
 
 <style lang="scss">
   .illustration {
+    position: relative;
     margin-block: var(--space-xl);
     // Breaks out of the 70ch reading column and re-centres on the viewport, the same
     // way .card-grid does. Narrower than the grids, because a single drawing beside
@@ -47,5 +82,59 @@ const { src, alt, aspect } = Astro.props
     border-radius: var(--radius-l);
     inline-size: 100%;
     block-size: auto;
+  }
+
+  // Laid exactly over the picture. It takes no clicks and is hidden from assistive technology:
+  // it only repeats a line the picture already shows.
+  .glow {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    pointer-events: none;
+    overflow: visible;
+  }
+
+  .glow path {
+    fill: none;
+    // A lighter orange than the baked-in line, so the travelling stroke reads as light on it.
+    stroke: #ffc27a;
+    stroke-width: 3.2;
+    stroke-linecap: round;
+    // A 14% stretch is drawn and the rest is a gap; hidden until the scroll animation drives it.
+    stroke-dasharray: 14 86;
+    stroke-dashoffset: 14;
+    opacity: 0;
+  }
+
+  // Driven by scrolling, like the rise-in in _motion.scss, so it needs no script. The stroke moves
+  // as the picture moves up the screen and stays put when the reader stops, which suits a drawing
+  // that is already fading in with the scroll. Browsers without scroll timelines and visitors who
+  // prefer reduced motion see the picture as it always was.
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .glow path {
+        animation: glow-travel linear both;
+        animation-timeline: view();
+        animation-range: cover var(--from) cover calc(var(--from) + 22%);
+      }
+    }
+  }
+
+  @keyframes glow-travel {
+    0% {
+      opacity: 0;
+      stroke-dashoffset: 14;
+    }
+    15% {
+      opacity: 1;
+    }
+    85% {
+      opacity: 1;
+    }
+    100% {
+      opacity: 0;
+      stroke-dashoffset: -100;
+    }
   }
 </style>
