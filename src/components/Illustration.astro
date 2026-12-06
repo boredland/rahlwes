@@ -200,8 +200,10 @@ const pct = (n: number, of: number) => `${((n / of) * 100).toFixed(3)}%`
 
   .glow path {
     fill: none;
-    // A lighter orange than the baked-in line, so the travelling stroke reads as light on it.
-    stroke: #ffc27a;
+    // A lighter, more saturated orange than the baked-in line (#f0761c), so the travelling stroke
+    // reads as light on it; the soft glow lifts it off the paper without widening the stroke.
+    stroke: #ffb54a;
+    filter: drop-shadow(0 0 3px rgb(255 190 90 / 0.85));
     stroke-width: var(--width);
     stroke-linecap: round;
     // `--dash` percent of the line is drawn and the rest is a gap; hidden until the scroll
@@ -316,33 +318,33 @@ const pct = (n: number, of: number) => `${((n / of) * 100).toFixed(3)}%`
         .part-teapot {
           animation: teapot-lift linear both;
           animation-timeline: view();
-          animation-range: cover 35% cover 60%;
+          animation-range: cover 41% cover 55%;
         }
 
         .part-note {
           animation: note-sway linear both;
           animation-timeline: view();
-          animation-range: cover 38% cover 62%;
+          animation-range: cover 43% cover 57%;
         }
 
         .part-earring-left,
         .part-earring-right {
           animation: earring-swing linear both;
           animation-timeline: view();
-          animation-range: cover 30% cover 62%;
+          animation-range: cover 38% cover 54%;
         }
 
         .part-bow {
           animation: bow-swing linear both;
           animation-timeline: view();
-          animation-range: cover 34% cover 64%;
+          animation-range: cover 41% cover 57%;
         }
       }
 
       .part-spark {
         animation: spark-flash linear both;
         animation-timeline: view();
-        animation-range: cover 30% cover 55%;
+        animation-range: cover 37% cover 49%;
       }
 
       // This picture is the first on the page, so on a tall window it is already in view at load. A
@@ -353,7 +355,7 @@ const pct = (n: number, of: number) => `${((n / of) * 100).toFixed(3)}%`
       .part-bubble {
         animation: bubble-breathe linear both;
         animation-timeline: scroll(root block);
-        animation-range: 0px 500px;
+        animation-range: 0px 320px;
       }
     }
   }
@@ -389,17 +391,23 @@ const pct = (n: number, of: number) => `${((n / of) * 100).toFixed(3)}%`
     100% {
       transform: rotate(0);
     }
-    18% {
+    14% {
       transform: rotate(10deg);
     }
-    38% {
-      transform: rotate(-8deg);
+    30% {
+      transform: rotate(-8.5deg);
     }
-    58% {
-      transform: rotate(5deg);
+    46% {
+      transform: rotate(6.5deg);
     }
-    78% {
-      transform: rotate(-2.5deg);
+    62% {
+      transform: rotate(-4.5deg);
+    }
+    79% {
+      transform: rotate(2.5deg);
+    }
+    91% {
+      transform: rotate(-1deg);
     }
   }
 
@@ -408,14 +416,20 @@ const pct = (n: number, of: number) => `${((n / of) * 100).toFixed(3)}%`
     100% {
       transform: rotate(0);
     }
-    22% {
+    17% {
       transform: rotate(7deg);
     }
-    46% {
-      transform: rotate(-5.2deg);
+    36% {
+      transform: rotate(-5.8deg);
     }
-    70% {
-      transform: rotate(2.8deg);
+    55% {
+      transform: rotate(4.2deg);
+    }
+    73% {
+      transform: rotate(-2.8deg);
+    }
+    89% {
+      transform: rotate(1.2deg);
     }
   }
 
