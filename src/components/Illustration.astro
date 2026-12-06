@@ -28,13 +28,15 @@ interface Props {
  * of the line and `span` the share of the scroll range it takes to run, both tuned so the light
  * moves at about the same speed on the short lines and on the 560 px cable.
  */
-const GLOW: Record<string, { viewBox: string; width?: number; lines: { d: string; from: number; dash: number; span?: number }[] }> = {
+const GLOW: Record<string, { viewBox: string; width?: number; halo?: number; lines: { d: string; from: number; dash: number; span?: number }[] }> = {
   'museen-verstehen.webp': {
     viewBox: '0 0 1000 1000',
-    // The baked-in lines are about 4 wide, so the light is wider than them to read as light on them.
-    // The cable's dashes are thinner, so it keeps the default of 3.2: wider, the stroke fills the
-    // gaps between the dashes and spills past them.
+    // The baked-in lines are about 4 wide, so the light is wider than them to read as light on them,
+    // and a soft halo of 3 px lifts it off the paper. The cable's dashes are thinner, so it keeps
+    // the default width of 3.2 and no halo: a wider stroke fills the gaps between the dashes and a
+    // halo spills past them, both of which were photographed on the live page.
     width: 5.5,
+    halo: 3,
     lines: [
       // From the hub up to the photo, then on to the note, then the other two: the order the
       // eye follows. `from` is where in the scroll range each stroke starts, in percent.
@@ -123,7 +125,7 @@ const pct = (n: number, of: number) => `${((n / of) * 100).toFixed(3)}%`
   />
   {
     glow && (
-      <svg class="glow" viewBox={glow.viewBox} preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+      <svg class="glow" viewBox={glow.viewBox} preserveAspectRatio="xMidYMid meet" aria-hidden="true" data-halo={glow.halo ? '' : undefined} style={`--halo:${glow.halo ?? 0}px`}>
         {glow.lines.map((line) => (
           <path d={line.d} pathLength="100" style={`--from:${line.from}%;--span:${line.span ?? 22}%;--dash:${line.dash};--rest:${100 - line.dash};--width:${glow.width ?? 3.2}`} />
         ))}
@@ -201,9 +203,8 @@ const pct = (n: number, of: number) => `${((n / of) * 100).toFixed(3)}%`
   .glow path {
     fill: none;
     // A lighter, more saturated orange than the baked-in line (#f0761c), so the travelling stroke
-    // reads as light on it; the soft glow lifts it off the paper without widening the stroke.
+    // reads as light on it.
     stroke: #ffb54a;
-    filter: drop-shadow(0 0 3px rgb(255 190 90 / 0.85));
     stroke-width: var(--width);
     stroke-linecap: round;
     // `--dash` percent of the line is drawn and the rest is a gap; hidden until the scroll
@@ -211,6 +212,12 @@ const pct = (n: number, of: number) => `${((n / of) * 100).toFixed(3)}%`
     stroke-dasharray: var(--dash) var(--rest);
     stroke-dashoffset: var(--dash);
     opacity: 0;
+  }
+
+  // The halo lifts the stroke off the paper without widening it. It is opt-in per picture
+  // (`halo` in `GLOW`), because a thin dashed line cannot carry one.
+  .glow[data-halo] path {
+    filter: drop-shadow(0 0 var(--halo) rgb(255 190 90 / 0.85));
   }
 
   // Driven by scrolling, like the rise-in in _motion.scss, so it needs no script. The stroke moves
@@ -350,8 +357,9 @@ const pct = (n: number, of: number) => `${((n / of) * 100).toFixed(3)}%`
       // This picture is the first on the page, so on a tall window it is already in view at load. A
       // timeline tied to where the bubble sits in the window then started at 0.26 to 0.96 with the
       // page unscrolled (1440x900 up to 2560x1600), and the bubble stood enlarged until the first
-      // scroll. The page scroll starts at 0 whatever the window. 0 to 500 px is where the figure
-      // is on screen on every window measured. This only suits a figure near the top of its page.
+      // scroll. The page scroll starts at 0 whatever the window. The figure is on screen over the
+      // first 500 px on every window measured, and the bubble plays over the first 320 of them, so
+      // it is done well before the figure leaves. This only suits a figure near the top of its page.
       .part-bubble {
         animation: bubble-breathe linear both;
         animation-timeline: scroll(root block);
