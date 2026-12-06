@@ -78,8 +78,8 @@ const PROTECTED_NAMES = [
   // Two more exhibition titles; DeepL rendered them "In demand: Frankfurt and the NS." and "We are now.".
   { pattern: /Nachgefragt:\s+Frankfurt\s+und\s+der\s+NS\./g, name: 'Nachgefragt: Frankfurt und der NS.' },
   { pattern: /Wir\s+sind\s+Jetzt\./g, name: 'Wir sind Jetzt.' },
-  // DeepL rendered these as "Arolsen Archive", "Archives d'Arolsen", "Frankfurt Film Institute" and
-  // "Dortmund emergency reception camp"; the institutions' own sites and the German pages use these forms.
+  // DeepL rendered these as "Archives d'Arolsen", "German Film Institute & Film Museum Frankfurt" and
+  // "Gießen emergency reception center"; the German pages and the institutions use the forms below.
   { pattern: /Arolsen Archives/g, name: 'Arolsen Archives' },
   { pattern: /DFF\s+[–-]\s+Deutsches\s+Filminstitut\s+&\s+Filmmuseum(?:\s+Frankfurt)?/g, name: 'DFF – Deutsches Filminstitut & Filmmuseum Frankfurt' },
   { pattern: /Notaufnahmelager\s+Gießen/g, name: 'Notaufnahmelager Gießen' },

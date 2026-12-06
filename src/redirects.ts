@@ -35,6 +35,9 @@ export const legacyRedirects = {
   // The English journal had one article; both it and its index move to /en/.
   '/journal-en': '/en/journal/',
   '/journal-en/the-frankfurt-history-app': '/en/journal/orteerforschen/',
+  // An older English article was linked as /journal-en/one; its title ("How to research
+  // Jewish ancestry from Frankfurt") is the family research article.
+  '/journal-en/one': '/en/journal/familienerforschen/',
 
   // The Squarespace sitemap URL; Search Console may still have it submitted, and the
   // new sitemap lives at /sitemap-index.xml.
