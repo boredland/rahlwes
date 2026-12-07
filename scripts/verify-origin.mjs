@@ -1,6 +1,7 @@
 /**
  * Checks a RUNNING origin against what a launch needs: indexing switches, canonical
- * hosts, the sitemap, the legacy Squarespace redirects, and the mail-link constant.
+ * hosts, the sitemap, the legacy Squarespace redirects, the mail-link constant and the
+ * security headers.
  *
  * It exists because the build cannot prove any of this. DNS, redirects and the hostname
  * baked into newsletter links only show up on a live origin, and the failures are silent:
@@ -95,8 +96,11 @@ await check('3 canonical and hreflang host', async () => {
   const canonical = homeHtml.match(/<link rel="canonical" href="([^"]+)"/)
   if (!canonical) problems.push('no canonical link')
   else if (hostOf(canonical[1]) !== host) problems.push(`canonical host is ${hostOf(canonical[1])}`)
-  const alternates = [...homeHtml.matchAll(/<link rel="alternate"[^>]*hreflang="[^"]*"[^>]*href="([^"]+)"/g)]
+  const alternates = [...homeHtml.matchAll(/<link rel="alternate"[^>]*hreflang="([^"]*)"[^>]*href="([^"]+)"/g)].map((m) => [m[1], m[2]])
+  // de, en and x-default. French is held back (publishedLocales in src/i18n/config.ts): a `fr`
+  // alternate would name a page that answers 404.
   if (alternates.length < 3) problems.push(`only ${alternates.length} hreflang alternates`)
+  if (alternates.some(([lang]) => lang.toLowerCase().startsWith('fr'))) problems.push('a French hreflang alternate is published')
   for (const [, href] of alternates) if (hostOf(href) !== host) problems.push(`hreflang points at ${hostOf(href)}`)
   return problems
 })
@@ -112,7 +116,10 @@ await check('4 sitemap hosts', async () => {
     const body = await (await fetch(sitemap)).text()
     urls.push(...[...body.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]))
   }
-  if (urls.length < 60) problems.push(`only ${urls.length} URLs, expected at least 60`)
+  // 50 with French held back (it was 67 with it). Raise this when French is published again.
+  if (urls.length < 45) problems.push(`only ${urls.length} URLs, expected at least 45`)
+  const french = urls.filter((u) => /\/fr\//.test(new URL(u).pathname))
+  if (french.length) problems.push(`${french.length} French URLs in the sitemap, e.g. ${french[0]}`)
   const wrongHost = urls.filter((u) => hostOf(u) !== host)
   if (wrongHost.length) problems.push(`${wrongHost.length} URLs on another host, e.g. ${wrongHost[0]}`)
   const leaked = urls.filter((u) => /\/(admin|keystatic)/.test(u))
@@ -178,6 +185,23 @@ await check('10 contact form refuses a malformed body', async () => {
     body: 'null',
   })
   return response.status === 400 ? [] : [`POST /api/kontakt with a null body answered ${response.status}, expected 400`]
+})
+
+// Prerendered pages come from Workers Assets (public/_headers), everything else from the Worker
+// (src/security-headers.ts). A page, a Worker answer and a redirect cover both paths.
+await check('11 security headers', async () => {
+  const problems = []
+  const wanted = ['x-content-type-options', 'x-frame-options', 'referrer-policy', 'permissions-policy', 'strict-transport-security']
+  for (const [label, path, init] of [
+    ['a prerendered page', '/', { redirect: 'manual' }],
+    ['a Worker answer', '/api/kontakt', { method: 'POST', headers: { origin, 'content-type': 'application/json' }, body: 'null' }],
+    ['a redirect', '/uebermich', { redirect: 'manual' }],
+  ]) {
+    const response = await get(path, init)
+    const missing = wanted.filter((name) => !response.headers.has(name))
+    if (missing.length) problems.push(`${label} (${path}, ${response.status}) lacks ${missing.join(', ')}`)
+  }
+  return problems
 })
 
 const width = Math.max(...results.map((r) => r.name.length))

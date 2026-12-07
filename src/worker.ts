@@ -9,6 +9,7 @@ import {
 import { publishedLocale } from './i18n/config'
 import { isToken } from './newsletter/tokens'
 import { reconcileBounces } from './newsletter/suppressions'
+import { withSecurityHeaders } from './security-headers'
 
 /** What `/api/admin/newsletter/dispatch` puts on the queue, one message per recipient. */
 export type SendMessage = {
@@ -238,7 +239,7 @@ export default {
   async fetch(original: Request, env: Env, context: ExecutionContext): Promise<Response> {
     const request = withoutGermanPrefix(original)
     const handled = (await handleOneClickUnsubscribe(request, env)) ?? (await serveMedia(request, env))
-    return handled ?? astro.fetch(request, env, context)
+    return withSecurityHeaders(handled ?? (await astro.fetch(request, env, context)))
   },
 
   /**

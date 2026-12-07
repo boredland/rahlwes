@@ -216,6 +216,18 @@ Human translations already in the repo beat machine output: when restructuring a
 - **Astro's CSRF check rejects cross-origin POSTs.** That is correct for forms and
   wrong for RFC 8058 unsubscribe, which is why that one path is answered in
   `src/worker.ts` ahead of the framework.
+- **Response headers live in two places.** Prerendered pages come straight from Workers Assets,
+  which reads `public/_headers` and never runs the Worker; the admin, the API and `/media/*` come
+  from the Worker, which ignores `_headers`. `src/security-headers.ts` is the list the Worker
+  applies and `test/security-headers.test.ts` fails if `public/_headers` differs. Change both or
+  neither. The adapter adds its own `/_astro/*` cache rule to the built `_headers`; that is fine.
+- **There is no enforcing Content-Security-Policy, on purpose.** Every page has 6 to 8 inline
+  scripts and over 10 inline `style` attributes, so `script-src 'self'` breaks it and
+  `'unsafe-inline'` protects nothing. Do not add one without moving those inline scripts out
+  first. `Cross-Origin-Opener-Policy` is also left out: Keystatic's GitHub login uses a popup.
+- **The analytics beacon logs a CORS error in the console** on every page
+  (`cloudflareinsights.com/cdn-cgi/rum`, "No Access-Control-Allow-Origin"), with the security
+  headers on and with them stripped, so they are not the cause. Not investigated further.
 
 ## Newsletter consent is not a detail
 
