@@ -31,8 +31,11 @@ jobs:
       # types that the checker needs to resolve collections.
       - run: npx astro sync
 
-      # Pushing to main does not deploy (npm run deploy does), so this is the only
-      # automatic signal that a change still compiles. astro check, not plain tsc:
+      # Pushing to main does NOT run a deploy from this workflow, but Cloudflare's git-connected
+      # "Workers Builds" does build and deploy every push on its own, without this repo's .env,
+      # so the live site loses the Turnstile widget and the analytics beacon until
+      # `npm run deploy` is run from a machine that has them (see AGENTS.md). This job is the
+      # only check that a change still compiles. astro check, not plain tsc:
       # tsc does not read .astro files.
       - run: npm run check
 

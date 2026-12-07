@@ -216,6 +216,17 @@ Human translations already in the repo beat machine output: when restructuring a
 - **Astro's CSRF check rejects cross-origin POSTs.** That is correct for forms and
   wrong for RFC 8058 unsubscribe, which is why that one path is answered in
   `src/worker.ts` ahead of the framework.
+- **Every push to `main` takes the contact form and the analytics offline.** Cloudflare's
+  git-connected Workers Builds ("Workers Builds: rahlwes", a second check on each commit)
+  rebuilds and deploys within about 90 seconds, without `.env`, so `PUBLIC_TURNSTILE_SITEKEY`
+  and `PUBLIC_CF_BEACON_TOKEN` are missing and the page ships without the widget (the form then
+  fails closed for every visitor) and without the beacon. Measured on 2026-12-07: push 02:21:53
+  UTC, build 02:23:12, no widget at 02:23:26. After any push, run `npm run deploy` and then
+  `node scripts/verify-origin.mjs https://next.rahlwes.eu staging` (check 12). The permanent fix is
+  in the Cloudflare dashboard, which the CLI token cannot reach: add the `PUBLIC_*` variables to
+  that build, or disconnect it. Every "live" measurement taken after a push and before a
+  redeploy was taken against the stripped build or against the deploy that it replaced; read
+  the version first (`wrangler deployments list`).
 - **Response headers live in two places.** Prerendered pages come straight from Workers Assets,
   which reads `public/_headers` and never runs the Worker; the admin, the API and `/media/*` come
   from the Worker, which ignores `_headers`. `src/security-headers.ts` is the list the Worker
