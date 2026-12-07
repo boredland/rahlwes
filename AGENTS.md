@@ -207,7 +207,10 @@ visitors and crawlers, and Anka maintains it in Keystatic.
 - Do not backfill dates from `git log`. The build clones shallowly (every file then carries
   the build date), and even with full history the last commit says when someone touched the
   file, not when the text changed. A sitemap where every page changed today is ignored.
-- Undated is correct for a page nobody has revised. 30 of the 50 URLs carry a date; the
+- A date belongs to the language file whose text changed. A commit that fixed the German
+  text is no reason to date the English page: layout, the spelling of proper names and alt
+  texts do not count either.
+- Undated is correct for a page nobody has revised. 28 of the 50 URLs carry a date; the
   rest are the project pages that were only copy-edited, the three imported pages and the
   index pages.
 
