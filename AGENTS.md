@@ -182,6 +182,13 @@ measure what visitors actually see:
   of the part and stays on the plate; the lift is clean to 34%, photographed in light and dark. When
   a moving part leaves a stripe, compare the part's pixels with the plate's at the same place
   before enlarging the fill.
+- Cut a pixel out of a part only where the plate under it is opaque and holds the same colour (within
+  8, or within 30 for an orange of its own). The first cut dropped 20 rim pixels as well; at two of
+  them the plate is transparent, so the dark page showed through (221 of 255 off the original,
+  against 44 before) and 22 more pixels differed by over 40. Recompositing the plate, note and part
+  on white, dark grey and black and comparing with the original catches that; the first check missed
+  it because it left the note out. The kept cut: 113 pixels dropped, 3 orange left, 154 over 40 as
+  before, 732 over 8 against 722.
 - `GLOW` takes a stroke `width` per picture. The lines of `museen-verstehen` want 5.5; the cable of
   `museen-vermitteln` keeps 3.2, because its dashes are thinner and a wider light fills the gaps
   between them and spills past. The cable's light is 11% of the line long (was 7%), `span` 47 so it
