@@ -8,6 +8,7 @@ import sitemap from '@astrojs/sitemap'
 import keystatic from '@keystatic/astro'
 import tailwindcss from '@tailwindcss/vite'
 import { legacyRedirects } from './src/redirects.ts'
+import { contentDates } from './src/sitemap-lastmod.ts'
 import { queueConsumer } from './src/newsletter/integration.ts'
 
 const viteConfig = {
@@ -39,6 +40,8 @@ const viteConfig = {
   },
 }
 
+const lastmod = contentDates()
+
 export default defineConfig({
   compressHTML: true,
   site: 'https://next.rahlwes.eu',
@@ -51,6 +54,12 @@ export default defineConfig({
     sitemap({
       i18n: { defaultLocale: 'de', locales: { de: 'de-DE', en: 'en-GB' } },
       filter: (page) => !page.includes('/admin/'),
+      // Only pages whose entry carries an editorial date get one; the index pages and the home page have none.
+      serialize(item) {
+        const date = lastmod.get(new URL(item.url).pathname.slice(1))
+        if (date) item.lastmod = date.toISOString()
+        return item
+      },
     }),
     // Must come after the adapter has registered, so it can wrap the worker entry.
     queueConsumer(),

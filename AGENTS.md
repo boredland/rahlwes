@@ -194,6 +194,27 @@ measure what visitors actually see:
   between them and spills past. The cable's light is 11% of the line long (was 7%), `span` 47 so it
   keeps the speed it had; the lines of `museen-verstehen` are 22%.
 
+## Dates in the sitemap come from `updatedAt`, never from git
+
+`src/sitemap-lastmod.ts` gives a page its `<lastmod>` from the entry's `updatedAt`, else its
+`publishedAt`; an entry with neither has no `<lastmod>`. `updatedAt` is also the visible
+"Aktualisiert" line and the JSON-LD `dateModified`, so one field says the same thing to
+visitors and crawlers, and Anka maintains it in Keystatic.
+
+- Set `updatedAt` when the **text** of a page changed. A fixed alt text, a layout change or
+  a copy edit does not count, and neither does the import: for the Squarespace pages the
+  only commit date is the import date, which says nothing about the content.
+- Do not backfill dates from `git log`. The build clones shallowly (every file then carries
+  the build date), and even with full history the last commit says when someone touched the
+  file, not when the text changed. A sitemap where every page changed today is ignored.
+- Undated is correct for a page nobody has revised. 30 of the 50 URLs carry a date; the
+  rest are the project pages that were only copy-edited, the three imported pages and the
+  index pages.
+
+`/llms.txt` is generated from the same collections (`src/pages/llms.txt.ts`), published
+locales only, legal pages left out. It was cited in about 0.2% of answers in the audits
+behind openaeo: keep it correct, do not expect it to move anything.
+
 ## Translations go through the translate skill
 
 German is the source. `npm run translate` handles content; for one-off strings use the
