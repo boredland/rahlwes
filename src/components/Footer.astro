@@ -143,7 +143,7 @@ const currentYear = new Date().getFullYear()
     // figures are; the hands, which sit at the far right, are cropped away with the rest of the width.
     @media (max-width: 33.99rem) {
       aspect-ratio: auto !important;
-      block-size: 11rem;
+      block-size: 12rem;
     }
   }
 
@@ -159,13 +159,14 @@ const currentYear = new Date().getFullYear()
     max-inline-size: none;
     border-radius: 0;
 
-    // Fixed frame of 11rem: the picture is 700 / 11rem tall for its 2500 wide, i.e. as wide as the frame is
-    // tall times 3.57 at the frame's own proportion. Sized from the height so it does not shrink with the
-    // screen, and shifted up by the same 400 / 1100 share of its own height.
+    // Fixed frame of 12rem, the picture sized from that height so it does not shrink with the screen and
+    // shifted up by the same 400 / 1100 share of its own height. At 12rem the picture is 686 px wide and
+    // the sleeve, which belongs to the plate and starts at 86% of it, begins at 590 px: past the 544 px
+    // where the hands take over, so there is no width at which a sleeve shows without them.
     @media (max-width: 33.99rem) {
       inline-size: auto;
-      block-size: calc(11rem * 1100 / 700);
-      inset-block-start: calc(-11rem * 400 / 700);
+      block-size: calc(12rem * 1100 / 700);
+      inset-block-start: calc(-12rem * 400 / 700);
     }
   }
 
