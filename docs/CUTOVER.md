@@ -12,23 +12,24 @@ Reihenfolge einhalten. Jeder Schritt nennt, woran man erkennt, dass er erledigt 
 5. Keystatic-GitHub-App: Homepage-URL und Callback-URLs für `https://rahlwes.eu/…` ergänzt (siehe `.env.example`, Zeilen 11–12). Ohne das funktioniert die Anmeldung auf der neuen Adresse nicht.
 6. Turnstile-Widget in Cloudflare um den Hostnamen `rahlwes.eu` erweitert.
 7. Keine Testadresse auf `@example.com` verwenden; solche Adressen bouncen und schaden dem Absenderruf (AGENTS.md).
+8. **Cloudflare Workers Builds** (Workers → rahlwes → Settings → Builds): Jeder `git push` auf `main` baut und veröffentlicht die Seite dort selbst, ohne die lokale `.env`. Ohne die Variablen `PUBLIC_TURNSTILE_SITEKEY`, `PUBLIC_CF_BEACON_TOKEN` und `PUBLIC_KEYSTATIC_GITHUB_APP_SLUG` in den Build-Variablen fehlen der Seite das Turnstile-Widget (das Kontaktformular weist dann jeden Besucher ab) und der Analytics-Beacon. Entweder dort eintragen (die Werte stehen in `.env`) oder die Repository-Verbindung trennen. Prüfen: nach einem Push, ohne vorher neu zu veröffentlichen, `npm run verify:origin -- https://next.rahlwes.eu staging`; Prüfung 12 muss grün sein.
 
 ## Umschalten (ein Commit)
 
-8. `astro.config.mjs`, Zeile 44: `site: 'https://rahlwes.eu'`. Das schaltet zugleich `noindex` aus und `robots.txt` auf `Allow` (`src/layouts/DefaultLayout.astro` Zeile 56, `src/pages/robots.txt.ts` Zeile 9).
-9. `src/newsletter/email.ts`, Zeile 12: `SITE_ORIGIN = 'https://rahlwes.eu'`. Daraus entstehen Bestätigungs-, Abmelde- und `List-Unsubscribe`-Links in jeder Mail.
-10. `wrangler.jsonc`, Zeile 70: Route `rahlwes.eu` als Custom Domain. **Achtung:** das löst die Domain von Squarespace. Vorher die bestehenden DNS-Einträge sichern.
-11. `.github/workflows/scrape-cfps.yml`, Zeile 69: neue Adresse für `/api/cfps/notify`.
-12. `npm run deploy` (nicht `wrangler deploy`, siehe README „Analytics“).
-13. `npm run verify:origin -- https://rahlwes.eu production` muss mit Exit 0 enden. **Bleibt etwas rot, nicht freigeben.**
+9. `astro.config.mjs`, Zeile 44: `site: 'https://rahlwes.eu'`. Das schaltet zugleich `noindex` aus und `robots.txt` auf `Allow` (`src/layouts/DefaultLayout.astro` Zeile 56, `src/pages/robots.txt.ts` Zeile 9).
+10. `src/newsletter/email.ts`, Zeile 12: `SITE_ORIGIN = 'https://rahlwes.eu'`. Daraus entstehen Bestätigungs-, Abmelde- und `List-Unsubscribe`-Links in jeder Mail.
+11. `wrangler.jsonc`, Zeile 70: Route `rahlwes.eu` als Custom Domain. **Achtung:** das löst die Domain von Squarespace. Vorher die bestehenden DNS-Einträge sichern.
+12. `.github/workflows/scrape-cfps.yml`, Zeile 69: neue Adresse für `/api/cfps/notify`.
+13. `npm run deploy` (nicht `wrangler deploy`, siehe README „Analytics“). Vor Schritt 8 nicht pushen: Cloudflare würde die Seite sonst ohne Widget und Beacon neu bauen.
+14. `npm run verify:origin -- https://rahlwes.eu production` muss mit Exit 0 enden (Prüfung 12 eingeschlossen). **Bleibt etwas rot, nicht freigeben.**
 
 ## Nach dem Umschalten
 
-14. Google Search Console: Domain-Property `rahlwes.eu` anlegen, `https://rahlwes.eu/sitemap-index.xml` einreichen, die alte `sitemap.xml` entfernen.
-15. Bing Webmaster Tools: Sitemap einreichen.
-16. Mit einer eigenen Adresse den Newsletter abonnieren und prüfen, dass der Bestätigungslink auf `rahlwes.eu` zeigt (`SITE_ORIGIN`).
-17. README und REDAKTION.md: `next.rahlwes.eu` durch `rahlwes.eu` ersetzen; ebenso `.env.example` (Zeilen 11–12) und die User-Agent-Texte in `src/ankai/lib/http.ts` (Zeile 3) und `scripts/scrape-cfps.mjs` (Zeile 17).
-18. RSS-Abonnenten der alten Seite verlieren den Feed (`/journal?format=rss` liefert danach HTML). Entscheidung des Betreibers: keine RSS-Ausgabe.
+15. Google Search Console: Domain-Property `rahlwes.eu` anlegen, `https://rahlwes.eu/sitemap-index.xml` einreichen, die alte `sitemap.xml` entfernen.
+16. Bing Webmaster Tools: Sitemap einreichen.
+17. Mit einer eigenen Adresse den Newsletter abonnieren und prüfen, dass der Bestätigungslink auf `rahlwes.eu` zeigt (`SITE_ORIGIN`).
+18. README und REDAKTION.md: `next.rahlwes.eu` durch `rahlwes.eu` ersetzen; ebenso `.env.example` (Zeilen 11–12) und die User-Agent-Texte in `src/ankai/lib/http.ts` (Zeile 3) und `scripts/scrape-cfps.mjs` (Zeile 17).
+19. RSS-Abonnenten der alten Seite verlieren den Feed (`/journal?format=rss` liefert danach HTML). Entscheidung des Betreibers: keine RSS-Ausgabe.
 
 `next.rahlwes.eu` danach abschalten oder per 301 auf `rahlwes.eu` leiten. Solange der Host nicht
 `rahlwes.eu` heißt, bleibt er `noindex` und `Disallow`, also nie neben der Produktion indexierbar.
