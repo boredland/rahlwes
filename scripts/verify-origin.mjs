@@ -204,6 +204,17 @@ await check('11 security headers', async () => {
   return problems
 })
 
+// Both are inlined at BUILD time from PUBLIC_* variables, so a build that did not see them ships
+// without error and without the feature: no widget means the contact form refuses every real
+// visitor (it fails closed on a missing token), no token means no analytics. Nothing else in
+// this script would notice. Looked for as markup, not as the loader script, which is always present.
+await check('12 build-time variables reached the page', async () => {
+  const problems = []
+  if (!/<div[^>]*class="cf-turnstile"[^>]*data-sitekey="[^"]+"/.test(homeHtml)) problems.push('no Turnstile widget with a sitekey on the home page (PUBLIC_TURNSTILE_SITEKEY was not set at build time)')
+  if (!/data-cf-beacon=/.test(homeHtml)) problems.push('no analytics beacon on the home page (PUBLIC_CF_BEACON_TOKEN was not set at build time)')
+  return problems
+})
+
 const width = Math.max(...results.map((r) => r.name.length))
 console.log(`\n${origin}  (${modeArg})\n`)
 for (const { name, ok, detail } of results) {
