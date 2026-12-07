@@ -19,12 +19,15 @@ interface Props {
   locale: Locale
   heading: string
   text?: string
-  /** Uploads-relative illustration; omit for a plain tinted band. */
+  /** Uploads-relative illustration. Every page shows the same one, so callers leave it out. */
   image?: string
   imageAlt?: string
 }
 
-const { locale, heading, text, image, imageAlt = '' } = Astro.props
+// One picture for every band: the footer continues this scene, and the orange ground at its
+// foot is what the band's bottom padding is sized for. A page without it got a flat blue
+// block with the footer's sky running straight on, so the band looked different per page.
+const { locale, heading, text, image = '/uploads/museen-dialog.webp', imageAlt = '' } = Astro.props
 const t = useTranslations(locale)
 
 const DIRECT_EMAIL = 'letstalk@rahlwes.eu'
