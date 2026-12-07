@@ -128,7 +128,7 @@ measure what visitors actually see:
   by 49 pixels over 40 of 255. Hidden, the figure equals the picture exactly.
 - Teapot and note in `museen-vermitteln` cannot be hidden on a phone the way the spark is: the plate
   has neither, so hiding the layer would delete them from the drawing. They stay in place and only
-  their animation starts at 544 px (`min-width: 34rem`). At 390 px the lift would be 2.7 px. Hide a
+  their animation starts at 544 px (`min-width: 34rem`). At 390 px the lift would be 5 px. Hide a
   layer only when the picture underneath still shows the part; otherwise switch off its motion.
 - The hand holding the polaroid was tried and left alone. Lifted 4 or 8 px, or turned about the
   thumb by 3 or 6 degrees, it showed white streaks across the polaroid and the blue disc: the
@@ -170,14 +170,22 @@ measure what visitors actually see:
   wait before judging.
 - The amounts are set at the limit of what a measurement allowed, not by feel: each part was moved
   past its amount on the live page, the pixels of bare plate at its old place counted, and the
-  extreme step photographed, in light and dark where the ground differs. Teapot: an orange stripe
-  from about 15% (13.5% used). Note: clean to 4 degrees. Earrings: clean to 10. Bow: 300 bare
-  pixels at 7 degrees, white edges at its knot near 8. Spark: clean to 1.4 in both modes. Bubble:
-  clean to 1.05; the count looked fine at 1.1 and the photograph did not. Raise one only after
-  repeating both, because the count alone misses a stripe.
+  extreme step photographed, in light and dark where the ground differs. Teapot: no limit from the
+  plate any more, see the next note; 25% used because past it the pot looks like it jumps. Note:
+  clean to 4 degrees. Earrings: clean to 10. Bow: 300 bare pixels at 7 degrees, white edges at its
+  knot near 8. Spark: clean to 1.4 in both modes. Bubble: clean to 1.05; the count looked fine at
+  1.1 and the photograph did not. Raise one only after repeating both, because the count alone
+  misses a stripe.
+- The orange stripe that limited the teapot to 15% was not missing plate. The teapot part carried
+  the pot's own orange shadow (116 pixels), and the plate carried the same shadow at the same
+  pixels (116 of 116), so lifting the part floated a second copy of it. The shadow is now cut out
+  of the part and stays on the plate; the lift is clean to 34%, photographed in light and dark. When
+  a moving part leaves a stripe, compare the part's pixels with the plate's at the same place
+  before enlarging the fill.
 - `GLOW` takes a stroke `width` per picture. The lines of `museen-verstehen` want 5.5; the cable of
   `museen-vermitteln` keeps 3.2, because its dashes are thinner and a wider light fills the gaps
-  between them and spills past.
+  between them and spills past. The cable's light is 11% of the line long (was 7%), `span` 47 so it
+  keeps the speed it had; the lines of `museen-verstehen` are 22%.
 
 ## Translations go through the translate skill
 
