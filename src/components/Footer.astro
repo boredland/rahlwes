@@ -1,11 +1,28 @@
 ---
 import Logo from './Logo.astro'
+import ContentImage from './ContentImage.astro'
 import { Heading, Link } from 'accessible-astro-components'
 import { Icon } from 'astro-icon/components'
 import themeConfig from '@theme-config'
 import { currentLocale, localizePath } from '@i18n/config'
 import { useTranslations } from '@i18n/ui'
 import { getNavItems } from '@i18n/nav'
+
+/**
+ * The page ends in the scene the contact band above it is drawn from: the same sky, the same orange
+ * ground, the two figures standing on it. The links stand in the sky, so the footer reads as the last
+ * stretch of one picture instead of a white box under it.
+ *
+ * The picture is 2500 x 1100. Its top is a phone and two bubbles, which would sit behind the links, so
+ * only the part from y 400 down is shown (the figures start at 463, the ground at 961): a frame of
+ * 2500 x 700. The hands are placed in that frame's own pixels, so they land on the same spot at every
+ * width; `Illustration.astro` does the same for the teapot and the earrings.
+ */
+const PICTURE = { w: 2500, h: 1100 }
+const CROP_TOP = 400
+const FRAME = { w: PICTURE.w, h: PICTURE.h - CROP_TOP }
+const HANDS = { x: 1802, y: 413 - CROP_TOP, w: 630, h: 506 }
+const pct = (n: number, of: number, digits = 3) => `${((n / of) * 100).toFixed(digits)}%`
 
 const locale = currentLocale(Astro.currentLocale)
 const t = useTranslations(locale)
@@ -14,7 +31,23 @@ const currentYear = new Date().getFullYear()
 ---
 
 <footer>
-  <section class="py-16">
+  <div class="scene" aria-hidden="true" style={`aspect-ratio:${FRAME.w}/${FRAME.h}`}>
+    <ContentImage
+      class="plate"
+      src="/uploads/footer-szene-platte.webp"
+      alt=""
+      widths={[768, 1280, 1920, 2500]}
+      sizes="100vw"
+    />
+    <span
+      class="hands"
+      style={`inset-inline-start:${pct(HANDS.x, FRAME.w)};inset-block-start:${pct(HANDS.y, FRAME.h)};inline-size:${pct(HANDS.w, FRAME.w)};block-size:${pct(HANDS.h, FRAME.h)}`}
+    >
+      <ContentImage src="/uploads/footer-szene-haende.webp" alt="" widths={[320, 640]} sizes="25vw" />
+    </span>
+  </div>
+
+  <section class="content">
     <Heading level="h2" class="sr-only">{t('footer.title')}</Heading>
     <div class="container grid grid-cols-1 gap-8 md:grid-cols-3">
       <div class="flex flex-col gap-4">
@@ -54,7 +87,7 @@ const currentYear = new Date().getFullYear()
         </ul>
       </div>
     </div>
-    <div class="container mt-12 text-sm">
+    <div class="container legal text-sm">
       <p>&copy; {currentYear} {themeConfig.name}. {t('footer.rights')}</p>
     </div>
   </section>
@@ -62,12 +95,146 @@ const currentYear = new Date().getFullYear()
 
 <style lang="scss">
   footer {
-    border-block-start: 1px solid var(--border-color-subtle);
+    position: relative;
+    isolation: isolate;
+    // `clip`, not `hidden`: `hidden` makes the footer a scroll container, and the hands' scroll timeline would
+    // then measure them inside it instead of in the window.
+    overflow: clip;
+    // The scene's own sky, measured from the file, so the footer meets the picture without a seam
+    // wherever the picture does not reach.
+    background-color: #b2c7e3;
+    color: var(--color-neutral-900);
+    // The picture stays light in dark mode, like the contact band's, so the footer keeps the light scheme.
+    // `color-scheme` alone is not enough: `light-dark()` is resolved where the custom property is defined
+    // (on :root) and the result is inherited, so these are defined again here, with the same expressions as
+    // in `base/_root.scss`, for `light-dark()` to be resolved against this box's scheme instead.
+    color-scheme: light;
+    --foreground-color: light-dark(var(--color-neutral-800), var(--color-neutral-100));
+    --link-color: light-dark(var(--color-primary-450), var(--color-secondary-100));
+    --link-hover-color: light-dark(var(--color-primary-500), var(--color-secondary-200));
+    --border-color-subtle: light-dark(var(--color-neutral-300), var(--color-neutral-800));
+    --text-decoration-color: light-dark(var(--color-neutral-700), var(--color-neutral-100));
+    --text-decoration-color-hover: light-dark(var(--color-neutral-100), var(--color-neutral-200));
+    --outline-color: light-dark(var(--color-accent-500), var(--color-accent-300));
 
     :global(a) {
       display: inline-flex;
       align-items: center;
       gap: var(--space-3xs);
+      // The theme's link colour reaches only 3.6:1 on this sky; the dark text colour passes, and the
+      // underline keeps the links recognisable (the contact band above does the same).
+      color: var(--color-neutral-900);
+    }
+  }
+
+  // Pinned to the bottom, as wide as the footer: the frame's height follows from its ratio, and the sky
+  // colour of the footer continues above it.
+  .scene {
+    position: absolute;
+    inset-inline: 0;
+    inset-block-end: 0;
+    z-index: -1;
+    // `clip` for the same reason as on the footer: the hands sit inside this box, and a `hidden` box would
+    // become the scroll container their timeline is measured in.
+    overflow: clip;
+
+    // On a phone the ratio would shrink the frame to a 109 px strip with figures 40 px tall. Below 544 px
+    // the frame keeps a fixed height instead and the picture its own scale, anchored to the left where the
+    // figures are; the hands, which sit at the far right, are cropped away with the rest of the width.
+    @media (max-width: 33.99rem) {
+      aspect-ratio: auto !important;
+      block-size: 11rem;
+    }
+  }
+
+  // The whole 2500 x 1100 picture inside a frame of 2500 x 700: it is 157.143% of the frame's height
+  // (1100 / 700) and starts 57.143% above its top (400 / 700), so the frame shows y 400 to 1100.
+  // `object-fit: cover` would centre the crop instead and show the wrong part.
+  .scene :global(.plate) {
+    position: absolute;
+    inset-inline-start: 0;
+    inset-block-start: -57.143%;
+    inline-size: 100%;
+    block-size: 157.143%;
+    max-inline-size: none;
+    border-radius: 0;
+
+    // Fixed frame of 11rem: the picture is 700 / 11rem tall for its 2500 wide, i.e. as wide as the frame is
+    // tall times 3.57 at the frame's own proportion. Sized from the height so it does not shrink with the
+    // screen, and shifted up by the same 400 / 1100 share of its own height.
+    @media (max-width: 33.99rem) {
+      inline-size: auto;
+      block-size: calc(11rem * 1100 / 700);
+      inset-block-start: calc(-11rem * 400 / 700);
+    }
+  }
+
+  .hands {
+    position: absolute;
+    display: block;
+    pointer-events: none;
+    // The wrist, where the forearm meets the sleeve: 80% across and 86% down the hands' own box. The
+    // sleeve is part of the plate and stays put, so the hands slide under its edge when they turn.
+    transform-origin: 80% 86%;
+
+    @media (max-width: 33.99rem) {
+      display: none;
+    }
+  }
+
+  .hands :global(img) {
+    display: block;
+    inline-size: 100%;
+    block-size: auto;
+    border-radius: 0;
+  }
+
+  // Room under the links for the figures to stand in: the frame is 28% as tall as it is wide.
+  .content {
+    position: relative;
+    padding-block: var(--space-2xl) clamp(10rem, 22vw, 20rem);
+  }
+
+  .legal {
+    margin-block-start: var(--space-xl);
+  }
+
+  // The hands wave a few times and settle, tied to the scroll like the earrings on the family research page
+  // (`Illustration.astro`). Measured on the picture itself: up to 8 degrees about the wrist leaves only flat
+  // sky bare, and the sleeve edge on the plate stays where it is. Browsers without scroll timelines and
+  // visitors who prefer reduced motion see the picture as it is.
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      @media (min-width: 34rem) {
+        .hands {
+          animation: hands-wave linear both;
+          animation-timeline: view();
+          // The footer is the last thing on the page, so scrolling ends with it fully in view: the whole
+          // `entry` range (from its top edge reaching the window's bottom to its bottom edge reaching it)
+          // is always played, while a range in `cover` percent is cut off at the page end (at 1280 x 900 the
+          // `cover` progress never passes 43%, and the wave stopped halfway, tilted).
+          animation-range: entry 0% entry 100%;
+        }
+      }
+    }
+  }
+
+  @keyframes hands-wave {
+    0%,
+    100% {
+      transform: rotate(0);
+    }
+    15% {
+      transform: rotate(6deg);
+    }
+    35% {
+      transform: rotate(-4deg);
+    }
+    55% {
+      transform: rotate(4deg);
+    }
+    75% {
+      transform: rotate(-2deg);
     }
   }
 </style>
