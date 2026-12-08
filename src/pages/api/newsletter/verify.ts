@@ -35,7 +35,7 @@ export const POST: APIRoute = async ({ request, redirect }) => {
   if (typeof token !== 'string' || !isToken(token)) return redirect(result(defaultLocale, 'invalid'), 303)
 
   const subscriber = await env.NEWSLETTER_DB.prepare(
-    'UPDATE subscribers SET verified = 1, verify_token = NULL WHERE verify_token = ? RETURNING locale',
+    "UPDATE subscribers SET verified = 1, verify_token = NULL, confirmed_at = datetime('now') WHERE verify_token = ? RETURNING locale",
   )
     .bind(token)
     .first<{ locale: string }>()

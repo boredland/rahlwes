@@ -16,6 +16,8 @@ export type Subscriber = {
   bounce_reason: string | null
   /** Last confirmation mail; throttles re-sends to a pending address. */
   confirmation_sent_at: string | null
+  /** When the opt-in link was followed: the proof of consent. NULL for rows confirmed before it was recorded and for imports. */
+  confirmed_at: string | null
 }
 
 export type Campaign = {
