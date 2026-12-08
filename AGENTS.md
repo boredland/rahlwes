@@ -235,9 +235,20 @@ Run it after changing the mark (`src/utils/logo-shapes.ts`), the colours in that
   and the bar in `accent-500` (`#5763a5`, `#d25300`); `theme.config.ts` and the favicon use the
   base colours (`#6673b6`, `#f17018`), which are lighter, and the base orange is only 3.0:1 on
   white. Decided with the owner on 2026-12-08. The favicon was not changed and still differs.
-- **The card has a print and a screen version.** The print PDF is 107 x 77 mm with 3 mm bleed
-  and crop marks, and `TrimBox` and `BleedBox` are set (Typst does not; `pdf-lib`, unmaintained
-  since 2022, does it after the build). Its data is the public imprint: address, phone, mail.
+- **The card comes in three files.** `visitenkarte-druck.pdf` is what online printers ask for:
+  91 x 61 mm (85 x 55 trim plus 3 mm bleed), no marks, `TrimBox` and `BleedBox` set (Typst does
+  not; `pdf-lib`, unmaintained since 2022, does it after the build). `-schnittmarken.pdf` is the
+  same with crop marks in an 8 mm margin (107 x 77 mm), for a local print shop. `visitenkarte.pdf`
+  is trimmed, for screens. All RGB; the page says the printer may convert to CMYK. Its data is the
+  public imprint: address, phone, mail.
+- **The lockup SVGs hold the mark as paths.** Typst nests it as a `data:image/svg+xml` image,
+  which Word, Google Docs and some RIPs drop; `inlineMark` in the generator swaps it for the
+  four paths and fails the run if it does not find exactly one image.
+- **Profile wording is copied from `archivrecherche.mdx`**, collaborators included ("together
+  with three other people", "together with the archivist Johannes Beermann"), and exhibition
+  titles stay German. A title translated for the press sheet reads as a different project.
+- The font notice is `brand/fonts/OFL.txt`, the full licence from google/fonts: committing the
+  TTFs is redistribution and OFL 1.1 wants the text with every copy.
 - **No photo, no fee.** The portrait is not offered: nothing in the repo names its photographer,
   and a press photo without a credit is a rights problem. The imprint credits Claudia Simchen for
   "photographs of the team" and Pauline Wernig for the illustrations; neither is in the kit. The

@@ -81,7 +81,7 @@ const currentYear = new Date().getFullYear()
             </Link>
           </li>
           <li><Link href={localizePath('/newsletter/', locale)}>{t('footer.newsletter')}</Link></li>
-          <li><Link href={localizePath('/presse/', locale)}>{t('footer.press')}</Link></li>
+          <li><Link href={localizePath('/presse/', locale === 'fr' ? 'de' : locale)} hreflang={locale === 'fr' ? 'de' : undefined}>{t('footer.press')}</Link></li>
           {/* German-only: an automatic translation must not stand in for the
               binding imprint and privacy policy, so every locale links the original. */}
           <li><Link href="/impressum/" hreflang="de">{t('footer.imprint')}</Link></li>

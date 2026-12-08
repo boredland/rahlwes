@@ -78,17 +78,17 @@
 
 #h2(tr[Ausgewählte Projekte][Selected projects])
 #tr[
-  #bullet[*Frankfurt History App*, Historisches Museum Frankfurt (2022): wissenschaftliche Redaktion, historische Recherche und Texte zum Themen-Layer „Frankfurt und der Nationalsozialismus“.]
+  #bullet[*Frankfurt History App*, Historisches Museum Frankfurt (2022): wissenschaftliche Redaktion, historische Recherche und Texte zum Themen-Layer „Frankfurt und der Nationalsozialismus“, gemeinsam mit drei weiteren Personen.]
   #v(1.2mm)
-  #bullet[*Stadtlabor „Schwierige Dinge“*, Historisches Museum Frankfurt (2018): Begleitung von Teilnehmenden bei Archivrecherchen zu Familienbesitz.]
+  #bullet[*Stadtlabor „Schwierige Dinge“*, Historisches Museum Frankfurt (2018): Begleitung von Teilnehmenden bei Archivrecherchen zu Familienbesitz, gemeinsam mit dem Archivar Johannes Beermann (Fritz Bauer Institut).]
   #v(1.2mm)
   #bullet[*HAUTNAH. Die Filmkostüme von Barbara Baum*, DFF – Deutsches Filminstitut & Filmmuseum (2018/2019): Konzeption, Erhebung und Auswertung der Besucherevaluation der inklusiven Ausstellung.]
   #v(1.2mm)
   #bullet[*Unterrichtsmaterial zum Kurzfilm „DIE FAMILIE WAR JÜDISCH …“*, im Auftrag des Fritz Bauer Instituts.]
 ][
-  #bullet[*Frankfurt History App*, Historisches Museum Frankfurt (2022): scientific editing, historical research and texts for the theme layer “Frankfurt and National Socialism”.]
+  #bullet[*Frankfurt History App*, Historisches Museum Frankfurt (2022): scholarly editing, historical research and texts for the theme layer “Frankfurt and National Socialism”, together with three other people.]
   #v(1.2mm)
-  #bullet[*City lab “Difficult Objects”* (Stadtlabor „Schwierige Dinge"), Historisches Museum Frankfurt (2018): guiding participants through archive research on family property.]
+  #bullet[*Stadtlabor “Schwierige Dinge”*, Historisches Museum Frankfurt (2018): supported participants with archival research on family belongings, together with the archivist Johannes Beermann (Fritz Bauer Institute).]
   #v(1.2mm)
   #bullet[*HAUTNAH. The film costumes of Barbara Baum*, DFF – German Film Institute & Film Museum (2018/2019): design, data collection and analysis of the visitor evaluation of the inclusive exhibition.]
   #v(1.2mm)

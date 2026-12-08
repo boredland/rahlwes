@@ -1,6 +1,6 @@
-// Business card, 85 x 55 mm, two sides, as a print-ready PDF: 3 mm bleed on every edge and crop
-// marks outside it, so a printer can trim it. `variant` is "print" (bleed and marks, default) or
-// "screen" (trimmed size, to look at or to send by mail).
+// Business card, 85 x 55 mm, two sides. `variant` is "druck" (default: 3 mm bleed on every edge,
+// 91 x 61 mm, nothing outside it, as online printers ask), "marken" (the same with crop marks in
+// an 8 mm margin, for a local print shop) or "screen" (trimmed size, to look at or to send by mail).
 //
 // Colours, fonts and the mark come from scripts/build-brand-assets.mjs and src/utils/logo-shapes.ts.
 // Text is the public contact data of the imprint (Impressum): nothing here that is not already public.
@@ -10,12 +10,12 @@
 #let paper = rgb("#f9f8f6")
 
 // `--input variant=screen` arrives in sys.inputs; without it the file is the print version.
-#let variant = sys.inputs.at("variant", default: "print")
+#let variant = sys.inputs.at("variant", default: "druck")
 
 #let trim-w = 85mm
 #let trim-h = 55mm
-#let bleed = if variant == "print" { 3mm } else { 0mm }
-#let slug = if variant == "print" { 8mm } else { 0mm }   // room for the crop marks
+#let bleed = if variant == "screen" { 0mm } else { 3mm }
+#let slug = if variant == "marken" { 8mm } else { 0mm }   // room for the crop marks
 #let margin = 6mm                                       // safe area inside the trim edge
 
 #set text(font: "PT Sans", fallback: false, fill: ink, lang: "de")
@@ -23,7 +23,7 @@
 
 // Crop marks: short lines outside the trim box at the four corners, 0.25 pt in registration black.
 #let crop-marks() = {
-  if variant == "print" {
+  if variant == "marken" {
     let gap = bleed + 1mm
     let len = slug - 1.5mm
     let stroke = 0.25pt + black

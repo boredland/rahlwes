@@ -46,6 +46,20 @@ export function markSvg({ main = BRAND.blue, accent = BRAND.orange } = {}) {
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${vw} ${vh}" width="${vw * 10}" height="${vh * 10}" fill-rule="evenodd">${paths}</svg>\n`
 }
 
+/**
+ * Typst places the mark as a nested `<image href="data:image/svg+xml…">`. Word, PowerPoint, Google
+ * Docs and some print RIPs drop or rasterise those, so the mark goes in as the four paths instead.
+ * The image is 44 high for a 45-high viewBox, hence the scale.
+ */
+function inlineMark(svg, { main, accent }) {
+  const image = svg.match(/<image\b[^>]*\/>/g)
+  if (image?.length !== 1) throw new Error(`expected one nested mark image, found ${image?.length ?? 0}`)
+  const at = image[0].match(/translate\(([-\d. ]+)\)/)[1]
+  const height = Number(image[0].match(/height="([\d.]+)"/)[1])
+  const paths = PIECES.map((d, i) => `<path fill="${i === BAR ? accent : main}" d="${d}"/>`).join('')
+  return svg.replace(image[0], `<g transform="translate(${at}) scale(${height / vh})" fill-rule="evenodd">${paths}</g>`)
+}
+
 const run = (cmd, args) => {
   const r = spawnSync(cmd, args, { encoding: 'utf8' })
   if (r.status !== 0) throw new Error(`${cmd} ${args.join(' ')}\n${r.stderr || r.stdout}`)
@@ -84,15 +98,17 @@ await png('rahlwes-zeichen-einfarbig-2000', variants['rahlwes-zeichen-einfarbig'
 // Each variant names the mark file it uses and the colour of its text.
 const fonts = out('brand/fonts')
 const template = await readFile(out('brand/lockup.typ'), 'utf8')
-for (const [name, markFile, textColour] of [
-  ['rahlwes-logo', 'rahlwes-zeichen.svg', BRAND.ink],
-  ['rahlwes-logo-einfarbig', 'rahlwes-zeichen-einfarbig.svg', BRAND.ink],
-  ['rahlwes-logo-hell', 'rahlwes-zeichen-hell.svg', BRAND.paper],
+for (const [name, markFile, textColour, colours] of [
+  ['rahlwes-logo', 'rahlwes-zeichen.svg', BRAND.ink, { main: BRAND.blue, accent: BRAND.orange }],
+  ['rahlwes-logo-einfarbig', 'rahlwes-zeichen-einfarbig.svg', BRAND.ink, { main: BRAND.ink, accent: BRAND.ink }],
+  ['rahlwes-logo-hell', 'rahlwes-zeichen-hell.svg', BRAND.paper, { main: BRAND.blueOnDark, accent: BRAND.orangeOnDark }],
 ]) {
   const typ = out('brand/build', `${name}.typ`)
   await writeFile(typ, `#let mark-file = "${markFile}"\n#let ink = rgb("${textColour}")\n${template}`)
   const args = ['compile', '--font-path', fonts, '--root', out('.')]
-  run('typst', [...args, '--format', 'svg', typ, out('public/presse/logo', `${name}.svg`)])
+  const svgFile = out('public/presse/logo', `${name}.svg`)
+  run('typst', [...args, '--format', 'svg', typ, svgFile])
+  await writeFile(svgFile, inlineMark(await readFile(svgFile, 'utf8'), colours))
   run('typst', [...args, '--format', 'png', '--ppi', '600', typ, out('public/presse/logo', `${name}.png`)])
 }
 
@@ -110,7 +126,7 @@ const typstArgs = ['compile', '--font-path', fonts, '--root', out('.')]
 // pdf-lib is unmaintained since 2022 and used here for one thing only: Typst writes no TrimBox or
 // BleedBox, and a printer's preflight reads them. They are set from the card's own measures.
 const MM = 72 / 25.4
-async function addPrintBoxes(file, { bleed, slug }) {
+async function addPrintBoxes(file, { bleed, slug }) {  // slug is 0 for the bleed-only file
   const doc = await PDFDocument.load(await readFile(file))
   for (const page of doc.getPages()) {
     const bleedInset = slug * MM
@@ -123,10 +139,12 @@ async function addPrintBoxes(file, { bleed, slug }) {
   await writeFile(file, await doc.save())
 }
 
-for (const variant of ['print', 'screen']) {
-  const file = out('public/presse/druck', variant === 'print' ? 'visitenkarte-druck.pdf' : 'visitenkarte.pdf')
+// `druck` is what online printers ask for: final size plus bleed, 91 x 61 mm, nothing outside it.
+// `marken` adds crop marks in a margin, for a local print shop that trims by hand.
+for (const [variant, name, slug] of [['druck', 'visitenkarte-druck', 0], ['marken', 'visitenkarte-schnittmarken', 8], ['screen', 'visitenkarte', 0]]) {
+  const file = out('public/presse/druck', `${name}.pdf`)
   run('typst', [...typstArgs, '--input', `variant=${variant}`, out('brand/card.typ'), file])
-  if (variant === 'print') await addPrintBoxes(file, { bleed: 3, slug: 8 })
+  if (variant !== 'screen') await addPrintBoxes(file, { bleed: 3, slug })
 }
 
 for (const lang of ['de', 'en']) {
