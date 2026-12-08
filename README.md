@@ -343,12 +343,12 @@ first, and the build reads `.env`.
 
 **A push to `main` also deploys, and that build has no `.env`.** Cloudflare's git-connected
 "Workers Builds" (visible as a second check on every commit) builds and deploys each push by
-itself. It does not have the `PUBLIC_*` values, so the page it ships has no Turnstile widget
-(the contact form then refuses every visitor) and no beacon, until `npm run deploy` is run
-again from this machine. Either put `PUBLIC_TURNSTILE_SITEKEY`, `PUBLIC_CF_BEACON_TOKEN` and
-`PUBLIC_KEYSTATIC_GITHUB_APP_SLUG` into that build's variables in the dashboard (Workers →
-rahlwes → Settings → Builds), or disconnect the repository there. `npm run verify:origin`
-check 12 fails while they are missing.
+itself, from build variables stored on that build, not from `.env`. `PUBLIC_TURNSTILE_SITEKEY`,
+`PUBLIC_CF_BEACON_TOKEN` and `PUBLIC_KEYSTATIC_GITHUB_APP_SLUG` are set there, so a push is
+enough. Without them the page ships without the Turnstile widget (the contact form then
+refuses every visitor) and without the beacon; `npm run verify:origin` check 12 fails when
+they are missing. To change one, see AGENTS.md: it takes the `cf` CLI, Wrangler's token has no
+access to the Builds API.
 
 **Why not a self-hosted tracker.** Counterscale and similar tools count *unique* visitors
 by writing a `Last-Modified` value into the browser cache and reading it back through

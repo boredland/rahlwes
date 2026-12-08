@@ -240,17 +240,23 @@ Human translations already in the repo beat machine output: when restructuring a
 - **Astro's CSRF check rejects cross-origin POSTs.** That is correct for forms and
   wrong for RFC 8058 unsubscribe, which is why that one path is answered in
   `src/worker.ts` ahead of the framework.
-- **Every push to `main` takes the contact form and the analytics offline.** Cloudflare's
-  git-connected Workers Builds ("Workers Builds: rahlwes", a second check on each commit)
-  rebuilds and deploys within about 90 seconds, without `.env`, so `PUBLIC_TURNSTILE_SITEKEY`
-  and `PUBLIC_CF_BEACON_TOKEN` are missing and the page ships without the widget (the form then
-  fails closed for every visitor) and without the beacon. Measured on 2026-12-07: push 02:21:53
-  UTC, build 02:23:12, no widget at 02:23:26. After any push, run `npm run deploy` and then
-  `node scripts/verify-origin.mjs https://next.rahlwes.eu staging` (check 12). The permanent fix is
-  in the Cloudflare dashboard, which the CLI token cannot reach: add the `PUBLIC_*` variables to
-  that build, or disconnect it. Every "live" measurement taken after a push and before a
-  redeploy was taken against the stripped build or against the deploy that it replaced; read
-  the version first (`wrangler deployments list`).
+- **Cloudflare builds every push to `main` itself, from build variables it stores, not from
+  `.env`.** Git-connected Workers Builds ("Workers Builds: rahlwes", a second check on each
+  commit) rebuilds and deploys within about 90 seconds. Until 2026-12-08 it had no variables, so
+  every push shipped the page without the Turnstile widget (the contact form then fails closed
+  for every visitor) and without the beacon, and `npm run deploy` had to follow each push. The
+  three `PUBLIC_*` values are now set on the build and a push is enough; proven on 2026-12-08 by an
+  empty commit (push 08:16 UTC, build 08:17, widget, beacon and `verify-origin` check 12 all
+  present with no deploy from this machine). They are public, in every page's HTML, so they are
+  plain variables, not secrets.
+  Change them with the `cf` CLI (`npm i -g cf`, `cf auth login`; Wrangler's token gets 403 from
+  the Builds API, `cf` has its own login):
+  `CLOUDFLARE_ACCOUNT_ID=cd1e88db5a44de0f45317275cbcef879 cf builds workers edit <tag>
+  --production-settings-environment-variables '{"NAME":{"value":"…","is_secret":false}}'`,
+  with the tag from `cf workers get rahlwes | jq -r .id`. Changing a value here does not rebuild:
+  push, or run `npm run deploy`. A new variable the build needs must be added in both places,
+  `.env` for local builds and here for Cloudflare's. A live measurement taken right after a
+  push may still be the previous version: read it first (`wrangler deployments list`).
 - **Response headers live in two places.** Prerendered pages come straight from Workers Assets,
   which reads `public/_headers` and never runs the Worker; the admin, the API and `/media/*` come
   from the Worker, which ignores `_headers`. `src/security-headers.ts` is the list the Worker
