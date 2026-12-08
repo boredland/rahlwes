@@ -51,11 +51,14 @@ const { src, alt, title, aspect = '1/1', level = 'h3' } = Astro.props
     align-items: center;
   }
 
+  // `contain`, not `cover`: several illustrations are cut-outs on a transparent ground in a
+  // non-square canvas (600x480, 2448x2010, 1330x1488). Filling the square cropped the hand, the
+  // hanging cord of the mirror and the speech bubble. Square files fill the frame as before.
   .image-card :global(img) {
     border-radius: var(--radius-l);
     inline-size: 100%;
     block-size: auto;
-    object-fit: cover;
+    object-fit: contain;
   }
 
   figcaption :global(h2),

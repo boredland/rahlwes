@@ -1,5 +1,6 @@
 ---
 import { Image } from 'astro:assets'
+import { isCutout } from '@utils/cutouts'
 import { resolveUpload } from '@utils/uploads'
 
 /** Renders a Keystatic image reference through Astro's asset pipeline as WebP plus responsive widths. */
@@ -16,6 +17,9 @@ interface Props {
 
 const { src, alt, widths, sizes, aspect, loading = 'lazy', class: className } = Astro.props
 const asset = src ? resolveUpload(src) : undefined
+// A cut-out has no ground of its own, so a cropped frame loses part of the drawing instead of
+// some background. The inline style wins over the `cover` rule each teaser layout sets.
+const style = aspect ? `aspect-ratio:${aspect}${src && isCutout(src) ? ';object-fit:contain' : ''}` : undefined
 ---
 
 {
@@ -29,7 +33,7 @@ const asset = src ? resolveUpload(src) : undefined
       loading={loading}
       decoding={loading === 'eager' ? 'sync' : 'async'}
       fetchpriority={loading === 'eager' ? 'high' : undefined}
-      style={aspect ? `aspect-ratio:${aspect}` : undefined}
+      style={style}
       format="webp"
     />
   )
