@@ -1,6 +1,6 @@
 ---
 import { Image } from 'astro:assets'
-import { isCutout } from '@utils/cutouts'
+import { cutoutGround } from '@utils/cutouts'
 import { resolveUpload } from '@utils/uploads'
 
 /** Renders a Keystatic image reference through Astro's asset pipeline as WebP plus responsive widths. */
@@ -18,8 +18,12 @@ interface Props {
 const { src, alt, widths, sizes, aspect, loading = 'lazy', class: className } = Astro.props
 const asset = src ? resolveUpload(src) : undefined
 // A cut-out has no ground of its own, so a cropped frame loses part of the drawing instead of
-// some background. The inline style wins over the `cover` rule each teaser layout sets.
-const style = aspect ? `aspect-ratio:${aspect}${src && isCutout(src) ? ';object-fit:contain' : ''}` : undefined
+// some background. The inline style wins over the `cover` rule each teaser layout sets. A white
+// ground is kept white behind the picture so dark mode does not show it as a block between bars.
+const ground = src ? cutoutGround(src) : undefined
+const style = aspect
+  ? `aspect-ratio:${aspect}${ground ? ';object-fit:contain' : ''}${ground === 'white' ? ';background:#fff' : ''}`
+  : undefined
 ---
 
 {

@@ -1,18 +1,26 @@
 /**
- * Uploads drawn on a transparent ground (hands, a lens, a circle) that are used as a cover or
- * teaser image. A teaser frame is 3:2, and filling it crops the square files by a third, which
- * cut off the lens and the top of the circle. These are shown whole instead; photos keep
- * filling the frame.
+ * Cover images drawn without a ground of their own, which a 3:2 teaser or a 12:7 article cover
+ * would crop by a third to three fifths (the lens, the top of a circle, a speech bubble). They are
+ * shown whole instead; photos keep filling the frame.
  *
- * The alpha channel cannot be read in the prerender (it runs in workerd, and the images are
- * converted at build time in Node), so the list is kept by hand and `test/cutouts.test.ts`
- * compares it with the files: an upload that is transparent and used as a cover but missing
- * here fails there, by name.
+ * - `clear`: a transparent ground. The page shows through, light or dark.
+ * - `white`: a plain white ground baked into the file. Left alone it would show as a white block
+ *   with dark bars at the sides in dark mode, so the frame is painted white to keep it one piece.
+ *
+ * The pixels cannot be read in the prerender (it runs in workerd, and the images are converted at
+ * build time in Node), so the list is kept by hand and `test/cutouts.test.ts` compares it with the
+ * files: a cover that qualifies but is missing here, or is listed with the wrong ground, fails
+ * there, by name.
  */
-export const CUTOUT_COVERS: Record<string, true> = {
-  'familienerforschen.png': true,
-  'gab-es-zwangsarbeit-whrend-des-nationalsozialismus-in-frankfurt.png': true,
-  'schwieriges-erbe.png': true,
+export const CUTOUT_COVERS: Record<string, 'clear' | 'white'> = {
+  'digitale-spiele.png': 'white',
+  'digitales-storytelling.png': 'white',
+  'familienerforschen.png': 'clear',
+  'gab-es-zwangsarbeit-whrend-des-nationalsozialismus-in-frankfurt.png': 'clear',
+  'google-arts-and-culture.png': 'white',
+  'orteerforschen-en.jpg': 'white',
+  'orteerforschen.jpg': 'white',
+  'schwieriges-erbe.png': 'clear',
 }
 
-export const isCutout = (src: string): boolean => CUTOUT_COVERS[src.replace(/^\/uploads\//, '')] === true
+export const cutoutGround = (src: string): 'clear' | 'white' | undefined => CUTOUT_COVERS[src.replace(/^\/uploads\//, '')]
