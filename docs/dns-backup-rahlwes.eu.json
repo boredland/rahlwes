@@ -1,0 +1,133 @@
+[
+  {
+    "type": "A",
+    "name": "rahlwes.eu",
+    "content": "198.185.159.144",
+    "ttl": 1,
+    "proxied": true
+  },
+  {
+    "type": "A",
+    "name": "rahlwes.eu",
+    "content": "198.185.159.145",
+    "ttl": 1,
+    "proxied": true
+  },
+  {
+    "type": "A",
+    "name": "rahlwes.eu",
+    "content": "198.49.23.144",
+    "ttl": 1,
+    "proxied": true
+  },
+  {
+    "type": "A",
+    "name": "rahlwes.eu",
+    "content": "198.49.23.145",
+    "ttl": 1,
+    "proxied": true
+  },
+  {
+    "type": "CNAME",
+    "name": "pl3zawf5psfslscgw49m.rahlwes.eu",
+    "content": "verify.squarespace.com",
+    "ttl": 60,
+    "proxied": false
+  },
+  {
+    "type": "CNAME",
+    "name": "www.rahlwes.eu",
+    "content": "ext-cust.squarespace.com",
+    "ttl": 1,
+    "proxied": false
+  },
+  {
+    "type": "MX",
+    "name": "rahlwes.eu",
+    "content": "alt1.aspmx.l.google.com",
+    "ttl": 86400,
+    "proxied": false,
+    "priority": 5
+  },
+  {
+    "type": "MX",
+    "name": "rahlwes.eu",
+    "content": "alt2.aspmx.l.google.com",
+    "ttl": 86400,
+    "proxied": false,
+    "priority": 5
+  },
+  {
+    "type": "MX",
+    "name": "rahlwes.eu",
+    "content": "alt3.aspmx.l.google.com",
+    "ttl": 86400,
+    "proxied": false,
+    "priority": 10
+  },
+  {
+    "type": "MX",
+    "name": "rahlwes.eu",
+    "content": "alt4.aspmx.l.google.com",
+    "ttl": 86400,
+    "proxied": false,
+    "priority": 10
+  },
+  {
+    "type": "MX",
+    "name": "rahlwes.eu",
+    "content": "aspmx.l.google.com",
+    "ttl": 86400,
+    "proxied": false,
+    "priority": 1
+  },
+  {
+    "type": "TXT",
+    "name": "_dmarc.marketing.rahlwes.eu",
+    "content": "\"v=DMARC1; p=reject;\"",
+    "ttl": 1,
+    "proxied": false
+  },
+  {
+    "type": "TXT",
+    "name": "_dmarc.rahlwes.eu",
+    "content": "v=DMARC1; p=none",
+    "ttl": 86400,
+    "proxied": false
+  },
+  {
+    "type": "TXT",
+    "name": "_dmarc.send.rahlwes.eu",
+    "content": "\"v=DMARC1; p=reject;\"",
+    "ttl": 1,
+    "proxied": false
+  },
+  {
+    "type": "TXT",
+    "name": "a6c85499-43e8-4c6c-893e-cfc6a94491c8._domainkey.rahlwes.eu",
+    "content": "v=DKIM1; h=sha256; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAqbv0GU0L9AGQnqdZFKol1qTUsKEsdrHlorsdh2xVORsImYqhRmOCF5BvQsMPAynfa87z7INpgs2+bg4Br5P+U2d7EVFb3gA7zeImBXYLIX32UIozqRNOvlbjGBLNSH6PaGxkfCvpNYAmFjC2fAVYhAD/igPj7akJT3D7qbHseI+PzYJHDvpVvak2Ktg/AwFLVx4yfSkczPWBHAZF+L+dvAop4irLax7npJcElXRN3rPnxOp0GV1z2pvJbwyqkglAJ96uFGbztVzydHd3kEH5VSfwDEqowBJ5ga25hSoGQHOs+5N4wziIZaKqdF18ZBtufgQXq4n42Z/EYi33e6IOSwIDAQAB",
+    "ttl": 1,
+    "proxied": false
+  },
+  {
+    "type": "TXT",
+    "name": "rahlwes.eu",
+    "content": "\"google-site-verification=ZlRBNAp_jJn4yM1IpTugReRTxD3sAkjZQfDpmnVwbDQ\"",
+    "ttl": 3600,
+    "proxied": false
+  },
+  {
+    "type": "TXT",
+    "name": "rahlwes.eu",
+    "content": "google-site-verification=EppuHkq2EHXW2-c6gRx2oXnUKBjlwf9IMN-zHmy15Is",
+    "ttl": 86400,
+    "proxied": false
+  },
+  {
+    "type": "TXT",
+    "name": "rahlwes.eu",
+    "content": "v=spf1 include:_spf.scw-tem.cloud include:_spf.google.com -all",
+    "ttl": 1,
+    "proxied": false
+  }
+]
