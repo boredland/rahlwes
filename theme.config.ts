@@ -22,10 +22,10 @@ export default defineThemeConfig({
   socials: [
     { label: 'E-Mail', href: 'mailto:letstalk@rahlwes.eu', icon: 'lucide:mail' },
     { label: 'LinkedIn', href: 'https://www.linkedin.com/in/ann-kathrin-rahlwes-a7359126b/', icon: 'lucide:linkedin' },
+    { label: 'Instagram', href: 'https://www.instagram.com/historahlwes/', icon: 'lucide:instagram' },
   ],
   profiles: {
     person: [
-      'https://www.instagram.com/historahlwes/',
       'https://dasauge.de/-ann-kathrin-rahlwes',
       'https://www.juedischesmuseum.de/blog/autorinnen/author/ann-kathrin-rahlwes',
     ],
