@@ -51,6 +51,15 @@ const basePath = stripLocale(Astro.url.pathname)
     text-decoration: none;
   }
 
+  // The main navigation used to give these links the same wavy line on hover; its line is now drawn
+  // separately and skips the picker, so the picker carries its own.
+  .language-picker a:where(:hover, :focus-visible) {
+    text-decoration: underline;
+    text-decoration-style: wavy;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 5px;
+  }
+
   .language-picker .is-current {
     font-weight: 700;
     text-decoration: underline;
