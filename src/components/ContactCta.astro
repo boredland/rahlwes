@@ -1,53 +1,30 @@
 ---
 import ContactForm from '@components/ContactForm.astro'
-import ContentImage from '@components/ContentImage.astro'
 import { Heading } from 'accessible-astro-components'
 import { type Locale } from '@i18n/config'
 import { useTranslations } from '@i18n/ui'
 
 /**
  * The closing "Let's talk about history!" block from the Squarespace site: a
- * full-bleed illustrated band with the contact form sitting on top of it, so a
- * reader can write from the page that convinced them instead of navigating away.
+ * full-bleed band with the contact form sitting on it, so a reader can write from
+ * the page that convinced them instead of navigating away.
  *
- * The colour comes from the artwork, not from a fill, which is why the image is a
- * real `<img>` rather than a CSS background: it keeps the asset pipeline's WebP and
- * responsive widths, and a decorative background would be invisible to the layout
- * when the illustration fails to load.
+ * A flat colour and no picture: the form is the content, and the footer below
+ * carries the illustration, so the two do not repeat each other.
  */
 interface Props {
   locale: Locale
   heading: string
   text?: string
-  /** Uploads-relative illustration. Every page shows the same one, so callers leave it out. */
-  image?: string
-  imageAlt?: string
 }
 
-// One picture for every band: the footer continues this scene, and the orange ground at its
-// foot is what the band's bottom padding is sized for. A page without it got a flat blue
-// block with the footer's sky running straight on, so the band looked different per page.
-const { locale, heading, text, image = '/uploads/museen-dialog.webp', imageAlt = '' } = Astro.props
+const { locale, heading, text } = Astro.props
 const t = useTranslations(locale)
 
 const DIRECT_EMAIL = 'letstalk@rahlwes.eu'
 ---
 
 <section class="contact-cta" id="kontakt">
-  {
-    image && (
-      <div class="backdrop" aria-hidden="true">
-        <ContentImage
-          src={image}
-          alt={imageAlt}
-          widths={[768, 1280, 1920]}
-          sizes="100vw"
-          loading="lazy"
-        />
-      </div>
-    )
-  }
-
   <div class="inner">
     <Heading level="h2" size="h2" class="cta-heading">{heading}</Heading>
     {text && <p class="cta-text">{text}</p>}
@@ -71,37 +48,10 @@ const DIRECT_EMAIL = 'letstalk@rahlwes.eu'
     // sits, which no CSS-only trick can do reliably.
     inline-size: 100%;
     margin-block-start: var(--space-2xl);
-    // The artwork carries an orange strip along its bottom edge, measured at 12.5% of the
-    // band's height because the image is cropped to the band. The band grows with its
-    // content, so the strip grows too: the padding has to exceed 12.5% of the band height
-    // plus the clearance. 12rem leaves 20px or more in the tallest realistic state
-    // (French, 390px, error line, 1,318px band); a message three times longer would
-    // still touch it.
-    padding-block: var(--space-xl) 12rem;
-
-    // The compact form is about 200px shorter, and so is the strip. Measured at 390px
-    // with an error line showing: 9rem left 6px of clearance, 10rem leaves 20px. A
-    // message three times longer than the real ones would still touch the strip.
-    @media (max-width: 39.99rem) {
-      padding-block-end: 10rem;
-    }
+    padding-block: var(--space-xl);
     overflow: hidden;
-    background-color: var(--cta-tint, #c3d0ec);
-  }
-
-  .backdrop {
-    position: absolute;
-    inset: 0;
-    z-index: 0;
-  }
-
-  .backdrop :global(img) {
-    inline-size: 100%;
-    block-size: 100%;
-    object-fit: cover;
-    // The illustration is drawn on the same tint as the band, so the two meet without
-    // a seam when the image is wider or narrower than its artwork.
-    object-position: center;
+    // Within one step of the footer's sky (#b2c7e3), so the two meet without a visible edge.
+    background-color: #b3c7e5;
   }
 
   .inner {

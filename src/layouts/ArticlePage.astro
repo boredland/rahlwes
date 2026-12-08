@@ -93,8 +93,8 @@ const section =
     subtitle={isProject ? undefined : excerpt}
   />
 
-  {/* The contact band is full-bleed and ends in the artwork's orange ground, which the footer continues:
-      a bottom margin would put a white strip between them. Without the band the margin is wanted. */}
+  {/* The contact band is full-bleed and meets the footer's sky: a bottom margin would put a white strip
+      between them. Without the band the margin is wanted. */}
   <article class:list={['mt-12', showContactCta ? 'mb-0' : 'mb-12', { 'project-layout': isProject }]}>
     <div class="container">
       {

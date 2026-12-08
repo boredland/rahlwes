@@ -13,7 +13,7 @@ const seoSchema = z
   .default({})
 
 /**
- * Appends the illustrated contact band to the end of an entry. It renders outside the
+ * Appends the contact band to the end of an entry. It renders outside the
  * article's reading column, which is why it is a flag rather than a component the MDX
  * body could place. Heading and text fall back to the generic contact strings.
  */

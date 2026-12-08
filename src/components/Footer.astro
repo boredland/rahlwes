@@ -9,9 +9,10 @@ import { useTranslations } from '@i18n/ui'
 import { getNavItems } from '@i18n/nav'
 
 /**
- * The page ends in the scene the contact band above it is drawn from: the same sky, the same orange
- * ground, the two figures standing on it. The links stand in the sky, so the footer reads as the last
- * stretch of one picture instead of a white box under it.
+ * The page ends in an illustration: the sky of the contact band above it, the orange ground and the two
+ * figures standing on it. The links stand in the sky, so the footer reads as the end of a picture
+ * instead of a white box. The band is a flat colour within one step of this sky, so the two meet
+ * without an edge.
  *
  * The picture is 2500 x 1100. Its top is a phone and two bubbles, which would sit behind the links, so
  * only the part from y 400 down is shown (the figures start at 463, the ground at 961): a frame of
@@ -104,7 +105,7 @@ const currentYear = new Date().getFullYear()
     // wherever the picture does not reach.
     background-color: #b2c7e3;
     color: var(--color-neutral-900);
-    // The picture stays light in dark mode, like the contact band's, so the footer keeps the light scheme.
+    // The picture stays light in dark mode, as the contact band does, so the footer keeps the light scheme.
     // `color-scheme` alone is not enough: `light-dark()` is resolved where the custom property is defined
     // (on :root) and the result is inherited, so these are defined again here, with the same expressions as
     // in `base/_root.scss`, for `light-dark()` to be resolved against this box's scheme instead.
