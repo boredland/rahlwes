@@ -79,9 +79,20 @@ Quellen für die Reihenfolge in Schritt 15: Cloudflare-Doku „Custom Domains" (
 Domain on a hostname with an existing CNAME DNS record"; Cloudflare legt den Eintrag selbst an) und der
 Praxisbericht furkancolak.net „Wrangler will not overwrite a DNS record" (100117, Skript schon hochgeladen).
 
-`next.rahlwes.eu` danach per 301 auf `rahlwes.eu` leiten und aus `wrangler.jsonc` nehmen. Solange der
-Host nicht `rahlwes.eu` heißt, bleibt er `noindex` und `Disallow`, also nie neben der Produktion
-indexierbar.
+`next.rahlwes.eu` danach per 301 auf `rahlwes.eu` leiten und aus `wrangler.jsonc` nehmen.
+
+**Achtung, das gilt nicht mehr, sobald `next` an derselben Route hängt.** `noindex` und `Disallow` hängen
+an `site`, nicht am Host der Anfrage: Der Build mit `site: 'https://rahlwes.eu'` liefert auf **beiden**
+Hosts `Allow: /` und `index, follow`. Gemessen am Entwurfs-Build (2026-12-08): `next.rahlwes.eu` ist dann
+indexierbar, nur die Canonical auf `rahlwes.eu` verweist auf die Hauptseite. Das ist ein Duplikat, das
+Suchmaschinen meist auflösen, aber nicht sicher. Deshalb: die Route `next.rahlwes.eu` **nur so lange
+behalten, wie der Rückweg gebraucht wird (Tage, nicht Wochen)**, dann Schritt 24. Wer das nicht will,
+nimmt `next` schon in Schritt 13 aus der Route und akzeptiert, dass der Rückweg dann Schritt R 1 und 2
+braucht und `next` danach neu angelegt werden muss.
+
+24. Route `next.rahlwes.eu` aus `wrangler.jsonc` nehmen, deployen, in Cloudflare unter Workers → rahlwes →
+    Domains prüfen, dass nur `rahlwes.eu` steht. Optional vorher eine 301-Regel `next.rahlwes.eu/*` →
+    `https://rahlwes.eu/$1` in der Zone, damit alte Links (Mails, Chats) nicht ins Leere laufen.
 
 ## Beim Lesen aufgefallen, nicht Teil des Umschaltens
 
