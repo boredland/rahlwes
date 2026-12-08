@@ -1,0 +1,10 @@
+PT Sans (PTSans-Regular.ttf, PTSans-Bold.ttf)
+
+Copyright (c) 2009 ParaType Ltd. All rights reserved.
+The fonts are licensed under the SIL Open Font License, Version 1.1.
+The licence text: https://openfontlicense.org/open-font-license-official-text/
+
+These files are kept here so the business card and the profile sheet can be rebuilt
+(brand/card.typ, brand/profile.typ). They are the same fonts the website loads from
+Google Fonts. The font files themselves are not sold with the press kit; the PDF
+files embed the subset of glyphs they use, which the licence allows.

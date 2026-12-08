@@ -1,0 +1,132 @@
+---
+import sizes from '@utils/presse-groessen.json'
+
+/**
+ * One file for the press page: a preview, a title, what the file is for, and a link that downloads it.
+ * The size comes from `presse-groessen.json`, which `scripts/build-brand-assets.mjs` writes when it
+ * writes the files, so it cannot drift from what is on offer. A file missing from that list fails the
+ * build rather than showing a made-up size.
+ */
+interface Props {
+  /** Path under `public/`, e.g. `/presse/logo/rahlwes-logo.svg`. */
+  href: string
+  title: string
+  /** What it is for, in a few words: "Print, 300 dpi", "Dark backgrounds". */
+  note?: string
+  /** Preview image under `public/`; defaults to the file itself when it is an image. */
+  preview?: string
+  /** Shown on a dark ground so the light variants of the logo can be seen at all. */
+  dark?: boolean
+  /**
+   * The preview's shape. `wide` (16:9) suits the logo with its three lines, `tall` (3:4) a sheet of
+   * paper, `square` the mark alone. One shape for all of them left the logo lost in a tall frame
+   * and the mark pressed against its edges.
+   */
+  shape?: 'wide' | 'tall' | 'square'
+}
+
+const { href, title, note, preview, dark = false, shape = 'wide' } = Astro.props
+
+const bytes = (sizes as Record<string, number>)[href]
+if (bytes === undefined) throw new Error(`DownloadCard: ${href} is not in presse-groessen.json; run scripts/build-brand-assets.mjs`)
+const size = bytes >= 1_000_000 ? `${(bytes / 1_000_000).toFixed(1)} MB` : `${Math.max(1, Math.round(bytes / 1000))} KB`
+const format = href.split('.').pop()!.toUpperCase()
+const image = preview ?? (/\.(svg|png|jpe?g|webp)$/i.test(href) ? href : null)
+---
+
+<a class="download" href={href} download>
+  {
+    image && (
+      <span class:list={['preview', shape, { dark }]}>
+        <img src={image} alt="" loading="lazy" />
+      </span>
+    )
+  }
+  <span class="meta">
+    <span class="title">{title}</span>
+    {note && <span class="note">{note}</span>}
+    <span class="file">{format} · {size}</span>
+  </span>
+</a>
+
+<style lang="scss">
+  .download {
+    display: flex;
+    flex-direction: column;
+    block-size: 100%;
+    border: 1px solid var(--border-color-subtle);
+    border-radius: var(--radius-large);
+    overflow: hidden;
+    color: inherit;
+    text-decoration: none;
+    background: light-dark(var(--color-neutral-100), var(--color-neutral-900));
+    transition: border-color var(--animation-speed-fast) var(--cubic-bezier);
+  }
+
+  .download:hover,
+  .download:focus-visible {
+    border-color: var(--link-color);
+  }
+
+  // The frame has the shape of its content and a fixed padding; the image fills what is left of it
+  // and is contained, so a tall mark can never stretch the frame past its ratio (it did: a grid item
+  // grows to fit its content, and `aspect-ratio` only holds while the content fits).
+  .preview {
+    position: relative;
+    padding: var(--space-m);
+    // A plain ground, not a checkerboard: transparent PNG and SVG files show their real edges on it.
+    background: #f9f8f6;
+  }
+
+  .preview img {
+    position: absolute;
+    inset: var(--space-m);
+    inline-size: calc(100% - 2 * var(--space-m));
+    block-size: calc(100% - 2 * var(--space-m));
+    object-fit: contain;
+  }
+
+  .preview.dark {
+    background: #342c27;
+  }
+
+  .preview.wide {
+    aspect-ratio: 16 / 9;
+  }
+
+  .preview.tall {
+    aspect-ratio: 3 / 4;
+  }
+
+  // The mark alone is tall: a square frame with air all round keeps it smaller than the logo.
+  .preview.square {
+    aspect-ratio: 1 / 1;
+
+    img {
+      inset: var(--space-l);
+      inline-size: calc(100% - 2 * var(--space-l));
+      block-size: calc(100% - 2 * var(--space-l));
+    }
+  }
+
+  .meta {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3xs);
+    padding: var(--space-xs) var(--space-s) var(--space-s);
+  }
+
+  .title {
+    font-weight: 700;
+  }
+
+  .note {
+    font-size: var(--font-size--1);
+  }
+
+  .file {
+    font-size: var(--font-size--1);
+    color: var(--link-color);
+    font-variant-numeric: tabular-nums;
+  }
+</style>

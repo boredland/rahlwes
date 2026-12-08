@@ -218,6 +218,40 @@ visitors and crawlers, and Anka maintains it in Keystatic.
 locales only, legal pages left out. It was cited in about 0.2% of answers in the audits
 behind openaeo: keep it correct, do not expect it to move anything.
 
+## The press kit is generated and checked in
+
+`/presse/` (and `/en/presse/`) offers the logo, a business card and a profile sheet for download.
+Everything under `public/presse/` and `src/utils/presse-groessen.json` is **written by
+`node --experimental-strip-types scripts/build-brand-assets.mjs`** and checked in: Cloudflare's
+build does not run it (there is no Typst there), so a file that is not in git is not on the site.
+Run it after changing the mark (`src/utils/logo-shapes.ts`), the colours in that script, or
+`brand/*.typ`, and commit the result. Needs `typst` and the fonts in `brand/fonts/` (PT Sans, OFL).
+
+- **One mark.** The mark is drawn once, in `logo-shapes.ts`; the SVGs, the PNGs and the card all
+  come from it. Typst places the mark as an SVG and sets the three lines in PT Sans (outlined in
+  the SVG). The lockup was measured against the header (`Logo.astro`), not eyeballed: the text
+  is 2.905 mark-heights wide in both, and the lines sit at the same offsets.
+- **The colours are the header's, not the config's.** The header draws the mark in `primary-450`
+  and the bar in `accent-500` (`#5763a5`, `#d25300`); `theme.config.ts` and the favicon use the
+  base colours (`#6673b6`, `#f17018`), which are lighter, and the base orange is only 3.0:1 on
+  white. Decided with the owner on 2026-12-08. The favicon was not changed and still differs.
+- **The card has a print and a screen version.** The print PDF is 107 x 77 mm with 3 mm bleed
+  and crop marks, and `TrimBox` and `BleedBox` are set (Typst does not; `pdf-lib`, unmaintained
+  since 2022, does it after the build). Its data is the public imprint: address, phone, mail.
+- **No photo, no fee.** The portrait is not offered: nothing in the repo names its photographer,
+  and a press photo without a credit is a rights problem. The imprint credits Claudia Simchen for
+  "photographs of the team" and Pauline Wernig for the illustrations; neither is in the kit. The
+  fee is left off the profile sheet on purpose, it is passed on to third parties.
+- **A component cannot read `public/`.** The prerender runs in a Workers runtime where
+  `process.cwd()` is `/bundle` and `import.meta.url` points into `dist/server/`, so
+  `statSync` in `DownloadCard` failed twice. The sizes are measured by the generator and
+  imported as JSON; a file missing from it fails the build.
+- **Do not mix preview shapes in one `CardGrid`.** Cards in a row are stretched to the tallest
+  one, so a wide logo next to a square mark left a hole. Wide, square and tall cards each have
+  their own group; `compact` keeps two tall cards at the width of two columns of three.
+- No French page: French is hidden, and a page missing in one language simply has no URL there
+  (as `impressum` and `datenschutz`).
+
 ## Translations go through the translate skill
 
 German is the source. `npm run translate` handles content; for one-off strings use the

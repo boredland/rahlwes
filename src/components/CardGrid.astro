@@ -13,13 +13,19 @@ interface Props {
    * drawings are not repeats of earlier ones; the choice is about length, not duplication.
    */
   textOnPhone?: boolean
+  /**
+   * For two cards that stand for something tall (a sheet of paper, a card): the grid keeps the
+   * width of one column in three instead of splitting the full row in two, so they are not blown
+   * up to 33rem each. Only the width changes; below the three-column step it is the usual two.
+   */
+  compact?: boolean
   class?: string
 }
 
-const { columns = 3, textOnPhone = false, class: className } = Astro.props
+const { columns = 3, textOnPhone = false, compact = false, class: className } = Astro.props
 ---
 
-<div class:list={['card-grid', `cols-${columns}`, { 'text-on-phone': textOnPhone }, className]}>
+<div class:list={['card-grid', `cols-${columns}`, { 'text-on-phone': textOnPhone, compact }, className]}>
   <slot />
 </div>
 
@@ -95,6 +101,14 @@ const { columns = 3, textOnPhone = false, class: className } = Astro.props
 
       &.cols-4 {
         grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+
+      // Two cards at the width they would have in a row of three, left-aligned with the cards above
+      // them: the container's width less two gaps, a third of that for one column, two columns and
+      // the gap between them.
+      &.compact {
+        inline-size: calc((min(68rem, 100vw - 2 * var(--grid-gutter)) - 2 * var(--grid-gap)) / 3 * 2 + var(--grid-gap));
+        margin-inline-end: auto;
       }
     }
 

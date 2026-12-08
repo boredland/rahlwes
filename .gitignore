@@ -25,3 +25,6 @@ pnpm-debug.log*
 # wrangler
 .wrangler/
 .dev.vars
+
+# press kit: intermediate files of scripts/build-brand-assets.mjs; the generator recreates them
+brand/build/

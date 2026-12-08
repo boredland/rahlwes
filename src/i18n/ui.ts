@@ -77,6 +77,7 @@ export const ui = {
     'newsletter.unsubscribeDone': 'Sie wurden abgemeldet und erhalten keine weiteren E-Mails.',
     'newsletter.unsubscribeSubmit': 'Abmelden',
     'footer.newsletter': 'Newsletter',
+    'footer.press': 'Presse',
   },
   en: {
     'nav.home': 'Home',
@@ -150,6 +151,7 @@ export const ui = {
     'newsletter.unsubscribeDone': 'You have been unsubscribed and will not receive any further emails.',
     'newsletter.unsubscribeSubmit': 'Unsubscribe',
     'footer.newsletter': 'Newsletter',
+    'footer.press': 'Press',
   },
   fr: {
     'nav.home': 'Accueil',
@@ -223,6 +225,7 @@ export const ui = {
     'newsletter.unsubscribeDone': "Vous \u00eates d\u00e9sabonn\u00e9 et ne recevrez plus aucun e-mail.",
     'newsletter.unsubscribeSubmit': "Se d\u00e9sabonner",
     'footer.newsletter': 'Newsletter',
+    'footer.press': 'Presse',
   },
 } as const satisfies Record<Locale, Record<string, string>>
 

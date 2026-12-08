@@ -1,0 +1,62 @@
+---
+/**
+ * A colour of the brand with its values, for the press page. The text colour on the swatch is chosen
+ * from the colour's own luminance, so a pale or a dark swatch stays readable without a second argument.
+ */
+interface Props {
+  name: string
+  hex: string
+  /** What it is used for, in a few words. */
+  use?: string
+}
+
+const { name, hex, use } = Astro.props
+
+const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16))
+const channel = (v: number) => {
+  const s = v / 255
+  return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4
+}
+const luminance = 0.2126 * channel(r) + 0.7152 * channel(g) + 0.0722 * channel(b)
+// Black on a light colour, white on a dark one: whichever contrast is higher.
+const text = (luminance + 0.05) / 0.05 >= 1.05 / (luminance + 0.05) ? '#1b1411' : '#ffffff'
+---
+
+<div class="swatch" style={`--swatch:${hex};--on:${text}`}>
+  <span class="name">{name}</span>
+  <span class="values">
+    <span>{hex.toUpperCase()}</span>
+    <span>RGB {r}, {g}, {b}</span>
+  </span>
+  {use && <span class="use">{use}</span>}
+</div>
+
+<style lang="scss">
+  .swatch {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3xs);
+    min-block-size: 9rem;
+    padding: var(--space-s);
+    border: 1px solid var(--border-color-subtle);
+    border-radius: var(--radius-large);
+    background: var(--swatch);
+    color: var(--on);
+  }
+
+  .name {
+    font-weight: 700;
+  }
+
+  .values {
+    display: flex;
+    flex-direction: column;
+    font-size: var(--font-size--1);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .use {
+    margin-block-start: auto;
+    font-size: var(--font-size--1);
+  }
+</style>
