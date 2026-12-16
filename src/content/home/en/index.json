@@ -1,7 +1,7 @@
 {
   "heroHeading": "What story moves you?",
-  "heroText": "Hello, I am Ann-Kathrin Rahlwes, a historian from Frankfurt am Main. I support you in finding historical evidence, researching history and communicating it in a simple, clear and exciting way.",
-  "heroCta": "Let's talk!",
+  "heroText": "Hello, I am Ann-Kathrin Rahlwes, a historian from Frankfurt am Main. Since 2013, I have been helping families, companies and museums find historical evidence, research history and communicate it in a simple, clear and engaging way.",
+  "heroCta": "Get in touch",
   "heroImage": "/uploads/portrait-ann-kathrin-rahlwes.jpg",
   "heroImageAlt": "Ann-Kathrin Rahlwes, historian",
   "audiences": [
@@ -51,43 +51,39 @@
   "services": [
     {
       "title": "Find historical documents",
-      "text": "I research archives, collections and databases and find the sources that prove your story.",
+      "text": "I research archives, libraries and databases, such as the Institut für Stadtgeschichte Frankfurt or the Arolsen Archives, and find the sources that document your story.",
       "icon": "lucide:search",
       "image": "/uploads/museen-forschen.webp",
       "imageAlt": "A woman examines something under a microscope, another holds a box of books."
     },
     {
       "title": "Understanding old documents & photographs",
-      "text": "I read and interpret historical writings, letters and pictures and place them in their context.",
+      "text": "I read old handwriting such as Kurrent, interpret letters, records and photographs and place them in their context.",
       "icon": "lucide:book-open",
       "image": "/uploads/museen-verstehen.webp",
       "imageAlt": "A teapot in the centre, a hand holding a notebook."
     },
     {
       "title": "Communicating history",
-      "text": "I tell history simply, clearly and excitingly - for exhibitions, digital formats and teaching.",
+      "text": "I tell history in a simple, clear and engaging way: in exhibition texts, digital formats and teaching materials.",
       "icon": "lucide:message-circle",
       "image": "/uploads/museen-konzepte.webp",
       "imageAlt": "A hand holding an open book. This is about communicating history."
     }
   ],
-  "aboutHeading": "My motivation",
+  "aboutHeading": "Who does the research for you",
   "aboutBlocks": [
     {
       "title": "My approach",
-      "text": "I want to get people excited about history and encourage them to engage with historical topics. That's why it's important to me to convey history in a simple, clear and exciting way. In doing so, I rely on in-depth knowledge and methods such as storytelling."
+      "text": "I want to get people excited about history. That is why I convey it in a simple, clear and engaging way, with in-depth knowledge and methods such as storytelling."
     },
     {
       "title": "My background",
-      "text": "I studied political science, medieval and modern history and philosophy and was involved in historical and political education work for many years. This still influences my work today: my exhibition concepts are inclusive and participatory, and in my research I am interested in social-historical approaches."
+      "text": "I studied political science, medieval and modern history and philosophy, and was involved in historical and political education for ten years. That is why my exhibition concepts are inclusive and participatory."
     },
     {
       "title": "My focus",
-      "text": "I research biographies and family histories and deal with memorabilia, correspondence and memoirs. Who were the people who preceded us? How did they live and work? What was important to them? What did they do to change their situation? These questions help us to explore and understand how people saw themselves and the world they lived in."
-    },
-    {
-      "title": "Passing on knowledge",
-      "text": "I find new inspiration for my work at conferences, at further training courses and in exchanges with colleagues in the field. I pass on my knowledge to my clients, exhibition teams and in workshops."
+      "text": "I research biographies and family histories, mementos, correspondence and memoirs. Who were the people who came before us? What was important to them?"
     }
   ],
   "testimonials": [
@@ -106,7 +102,8 @@
     "title": "Historian in Frankfurt: Archival & Family Research",
     "description": "I support families, companies & museums in Frankfurt & the Rhine-Main region in finding historical evidence, researching & telling history."
   },
-  "aboutText": "Anyone who studies history understands the connections between past and present and can develop strategies for the future. The central question is: How can we shape the future according to our values and ideas?",
+  "aboutText": "I have been working as a freelance historian since 2013. I connect the stories of objects with people and their lives to find out who they were, how they lived and what mattered to them.",
   "journalHeading": "Journal",
-  "journalText": "In my journal, I regularly report on my work and give tips for historical research on biographies and the communication of historical knowledge."
+  "journalText": "In my journal, I regularly report on my work and give tips for historical research on biographies and the communication of historical knowledge.",
+  "contactText": "Tell me briefly what it is about, and I will get back to you with an initial assessment."
 }

@@ -1,7 +1,7 @@
 {
   "heroHeading": "Welche Geschichte bewegt Sie?",
-  "heroText": "Hallo, ich bin Ann-Kathrin Rahlwes, Historikerin aus Frankfurt am Main. Ich unterstütze Sie, historische Zeugnisse zu finden, Geschichte zu erforschen und einfach, klar und spannend zu vermitteln.",
-  "heroCta": "Let’s talk!",
+  "heroText": "Hallo, ich bin Ann-Kathrin Rahlwes, Historikerin aus Frankfurt am Main. Seit 2013 helfe ich Familien, Unternehmen und Museen, historische Zeugnisse zu finden, Geschichte zu erforschen und sie einfach, klar und spannend zu vermitteln.",
+  "heroCta": "Schreiben Sie mir",
   "heroImage": "/uploads/portrait-ann-kathrin-rahlwes.jpg",
   "heroImageAlt": "Ann-Kathrin Rahlwes, Historikerin",
   "audiences": [
@@ -51,43 +51,39 @@
   "services": [
     {
       "title": "Historische Unterlagen finden",
-      "text": "Ich recherchiere in Archiven, Sammlungen und Datenbanken und finde die Quellen, die Ihre Geschichte belegen.",
+      "text": "Ich recherchiere in Archiven, Bibliotheken und Datenbanken, etwa im Institut für Stadtgeschichte Frankfurt oder bei den Arolsen Archives, und finde die Quellen, die Ihre Geschichte belegen.",
       "icon": "lucide:search",
       "image": "/uploads/museen-forschen.webp",
       "imageAlt": "Eine Frau untersucht etwas am Mikroskop, eine andere hält einen Kasten mit Büchern."
     },
     {
       "title": "Alte Dokumente & Fotografien verstehen",
-      "text": "Ich lese und deute historische Schriften, Briefe und Bilder und ordne sie in ihren Zusammenhang ein.",
+      "text": "Ich lese alte Handschriften wie Kurrent, deute Briefe, Akten und Fotografien und ordne sie in ihren Zusammenhang ein.",
       "icon": "lucide:book-open",
       "image": "/uploads/museen-verstehen.webp",
       "imageAlt": "Eine Teekanne steht in der Mitte, eine Hand hält ein Notizbuch."
     },
     {
       "title": "Geschichte vermitteln",
-      "text": "Ich erzähle Geschichte einfach, klar und spannend – für Ausstellungen, digitale Formate und den Unterricht.",
+      "text": "Ich erzähle Geschichte einfach, klar und spannend: in Ausstellungstexten, digitalen Formaten und Unterrichtsmaterial.",
       "icon": "lucide:message-circle",
       "image": "/uploads/museen-konzepte.webp",
       "imageAlt": "Eine Hand hält ein offenes Buch. Hier geht es um Geschichtsvermittlung."
     }
   ],
-  "aboutHeading": "Meine Motivation",
+  "aboutHeading": "Wer für Sie forscht",
   "aboutBlocks": [
     {
       "title": "Mein Ansatz",
-      "text": "Ich möchte Menschen für Geschichte begeistern und ermutigen, sich mit historischen Themen zu beschäftigen. Deshalb ist es mir wichtig, Geschichte einfach, klar und spannend zu vermitteln. Dabei setze ich auf fundiertes Wissen und Methoden wie Storytelling."
+      "text": "Ich möchte Menschen für Geschichte begeistern. Deshalb vermittle ich sie einfach, klar und spannend, mit fundiertem Wissen und Methoden wie Storytelling."
     },
     {
       "title": "Meine Ausbildung",
-      "text": "Ich habe Politikwissenschaft, Mittlere und Neuere Geschichte sowie Philosophie studiert und mich viele Jahre in der historisch-politischen Bildungsarbeit engagiert. Das beeinflusst meine Arbeit bis heute: Meine Ausstellungskonzepte sind inklusiv und partizipativ, in der Forschung interessieren mich sozialgeschichtliche Ansätze."
+      "text": "Ich habe Politikwissenschaft, Mittlere und Neuere Geschichte sowie Philosophie studiert und mich zehn Jahre in der historisch-politischen Bildung engagiert. Deshalb sind meine Ausstellungskonzepte inklusiv und partizipativ."
     },
     {
       "title": "Mein Fokus",
-      "text": "Ich erforsche Biografien und Familiengeschichte(n) und beschäftige mich mit Erinnerungsstücken, Briefwechseln und Erinnerungsberichten. Wer waren die Menschen, die uns vorausgingen? Wie lebten und arbeiteten sie? Was war ihnen wichtig? Was unternahmen sie, um ihre Situation zu verändern? Diese Fragen helfen uns dabei, das Selbstverständnis und die Lebenswelt von Menschen zu erforschen und zu verstehen."
-    },
-    {
-      "title": "Wissen weitergeben",
-      "text": "Neue Impulse für meine Arbeit finde ich auf Konferenzen, bei Weiterbildungen und im Austausch mit Fachkolleginnen und Fachkollegen. Mein Wissen gebe ich an meine Kundinnen und Kunden, an Ausstellungsteams und im Rahmen von Workshops weiter."
+      "text": "Ich erforsche Biografien und Familiengeschichte(n), Erinnerungsstücke, Briefwechsel und Erinnerungsberichte. Wer waren die Menschen, die uns vorausgingen? Was war ihnen wichtig?"
     }
   ],
   "testimonials": [
@@ -106,7 +102,8 @@
     "title": "Historikerin Frankfurt: Archivrecherche & Familienforschung",
     "description": "Ich unterstütze Familien, Unternehmen & Museen in Frankfurt & Rhein-Main dabei, historische Zeugnisse zu finden, Geschichte zu erforschen & zu erzählen."
   },
-  "aboutText": "Wer sich mit Geschichte beschäftigt, versteht die Zusammenhänge zwischen Vergangenheit und Gegenwart und kann Strategien für die Zukunft entwickeln. Zentral ist die Frage: Wie können wir die Zukunft nach unseren Werten und Ideen gestalten?",
+  "aboutText": "Seit 2013 bin ich als Historikerin selbständig tätig. Ich verbinde Objektgeschichten mit Menschen und ihrem Leben, um herauszufinden, wer sie waren, wie sie lebten und was ihnen wichtig war.",
   "journalHeading": "Journal",
-  "journalText": "In meinem Journal berichte ich regelmäßig aus meiner Arbeit und gebe Tipps für die historische Forschung zu Biografien und die Vermittlung von historischem Wissen."
+  "journalText": "In meinem Journal berichte ich regelmäßig aus meiner Arbeit und gebe Tipps für die historische Forschung zu Biografien und die Vermittlung von historischem Wissen.",
+  "contactText": "Schreiben Sie mir kurz, worum es geht. Ich melde mich mit einer ersten Einschätzung."
 }

@@ -1,7 +1,7 @@
 {
   "heroHeading": "Quelle est l'histoire qui vous touche ?",
-  "heroText": "Bonjour, je suis Ann-Kathrin Rahlwes, historienne à Francfort-sur-le-Main. Je vous aide à trouver des témoignages historiques, à faire des recherches sur l'histoire et à la transmettre de manière simple, claire et passionnante.",
-  "heroCta": "Parlons-en !",
+  "heroText": "Bonjour, je suis Ann-Kathrin Rahlwes, historienne à Francfort-sur-le-Main. Depuis 2013, j'aide les familles, les entreprises et les musées à trouver des témoignages historiques, à faire des recherches sur l'histoire et à la transmettre de manière simple, claire et passionnante.",
+  "heroCta": "Écrivez-moi",
   "heroImage": "/uploads/portrait-ann-kathrin-rahlwes.jpg",
   "heroImageAlt": "Ann-Kathrin Rahlwes, historienne",
   "audiences": [
@@ -51,43 +51,39 @@
   "services": [
     {
       "title": "Trouver des documents historiques",
-      "text": "Je fais des recherches dans les archives, les collections et les bases de données et je trouve les sources qui attestent de votre histoire.",
+      "text": "Je fais des recherches dans les archives, les bibliothèques et les bases de données, par exemple à l'Institut für Stadtgeschichte Frankfurt ou aux Arolsen Archives, et je trouve les sources qui attestent de votre histoire.",
       "icon": "lucide:search",
       "image": "/uploads/museen-forschen.webp",
       "imageAlt": "Une femme examine quelque chose au microscope, une autre tient une boîte de livres."
     },
     {
       "title": "Comprendre les documents & photographies anciens",
-      "text": "Je lis et j'interprète des écrits, des lettres et des images historiques et je les replace dans leur contexte.",
+      "text": "Je lis des écritures anciennes comme la Kurrent, j'interprète des lettres, des dossiers et des photographies et je les replace dans leur contexte.",
       "icon": "lucide:book-open",
       "image": "/uploads/museen-verstehen.webp",
       "imageAlt": "Une théière au centre, une main tenant un carnet."
     },
     {
       "title": "Transmettre l'histoire",
-      "text": "Je raconte l'histoire de manière simple, claire et passionnante - pour les expositions, les formats numériques et l'enseignement.",
+      "text": "Je raconte l'histoire de manière simple, claire et passionnante : dans des textes d'exposition, des formats numériques et du matériel pédagogique.",
       "icon": "lucide:message-circle",
       "image": "/uploads/museen-konzepte.webp",
       "imageAlt": "Une main tient un livre ouvert. Il s’agit de la médiation de l’histoire."
     }
   ],
-  "aboutHeading": "Ma motivation",
+  "aboutHeading": "La personne derrière vos recherches",
   "aboutBlocks": [
     {
       "title": "Mon approche",
-      "text": "Je souhaite passionner les gens pour l'histoire et les encourager à s'intéresser à des sujets historiques. C'est pourquoi il est important pour moi de transmettre l'histoire de manière simple, claire et passionnante. Pour ce faire, je m'appuie sur des connaissances approfondies et des méthodes telles que le storytelling."
+      "text": "Je souhaite passionner les gens pour l'histoire. C'est pourquoi je la transmets de manière simple, claire et passionnante, en m'appuyant sur des connaissances approfondies et des méthodes telles que le storytelling."
     },
     {
       "title": "Ma formation",
-      "text": "J'ai étudié les sciences politiques, l'histoire médiévale et moderne ainsi que la philosophie et je me suis engagée pendant de nombreuses années dans le travail d'éducation historique et politique. Cela influence encore mon travail aujourd'hui : mes concepts d'exposition sont inclusifs et participatifs, dans la recherche je m'intéresse aux approches socio-historiques."
+      "text": "J'ai étudié les sciences politiques, l'histoire médiévale et moderne ainsi que la philosophie, et je me suis engagée pendant dix ans dans l'éducation historique et politique. C'est pourquoi mes concepts d'exposition sont inclusifs et participatifs."
     },
     {
       "title": "Mon axe de recherche",
-      "text": "J'explore les biographies et l'(les) histoire(s) familiale(s) et je m'intéresse aux souvenirs, aux correspondances et aux récits de mémoire. Qui étaient les personnes qui nous ont précédés ? Comment vivaient-ils et travaillaient-ils ? Qu'est-ce qui était important pour eux ? Que faisaient-ils pour changer leur situation ? Ces questions nous aident à explorer et à comprendre l'image que les gens ont d'eux-mêmes et de leur vie."
-    },
-    {
-      "title": "Transmettre le savoir",
-      "text": "Je trouve de nouvelles impulsions pour mon travail lors de conférences, de formations continues et d'échanges avec des collègues spécialisés. Je transmets mes connaissances à mes clients, aux équipes d'exposition et dans le cadre d'ateliers."
+      "text": "J'explore les biographies et l'histoire des familles, les souvenirs, les correspondances et les récits de mémoire. Qui étaient les personnes qui nous ont précédés ? Qu'est-ce qui comptait pour elles ?"
     }
   ],
   "testimonials": [
@@ -106,7 +102,8 @@
     "title": "Parlons de l'histoire ! | Ann-Kathrin Rahlwes, historienne",
     "description": "J'aide les familles, les entreprises & les musées à trouver des témoignages historiques, à explorer l'histoire & à la raconter. Demandez maintenant !"
   },
-  "aboutText": "Celui qui s'intéresse à l'histoire comprend les liens entre le passé et le présent et peut développer des stratégies pour l'avenir. La question centrale est la suivante : comment pouvons-nous façonner l'avenir selon nos valeurs et nos idées ?",
+  "aboutText": "Depuis 2013, j'exerce en tant qu'historienne indépendante. Je relie l'histoire des objets à celle des personnes et à leur vie afin de découvrir qui elles étaient, comment elles vivaient et ce qui comptait pour elles.",
   "journalHeading": "Journal",
-  "journalText": "Dans mon journal, je fais régulièrement état de mon travail et donne des conseils pour la recherche historique sur les biographies et la transmission des connaissances historiques."
+  "journalText": "Dans mon journal, je fais régulièrement état de mon travail et donne des conseils pour la recherche historique sur les biographies et la transmission des connaissances historiques.",
+  "contactText": "Dites-moi en quelques mots de quoi il s'agit. Je vous répondrai avec une première estimation."
 }
