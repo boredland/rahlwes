@@ -4,6 +4,48 @@
   "heroCta": "Let's talk!",
   "heroImage": "/uploads/portrait-ann-kathrin-rahlwes.jpg",
   "heroImageAlt": "Ann-Kathrin Rahlwes, historian",
+  "audiences": [
+    {
+      "eyebrow": "Families",
+      "title": "Family research",
+      "text": "Who were your ancestors, where did they live, and what happened to them? I trace your family’s history, especially if they lived in Frankfurt and were persecuted during the Nazi era.",
+      "link": "/familienforschung",
+      "image": "/uploads/museen-bildmaterial.webp"
+    },
+    {
+      "eyebrow": "Museums & institutions",
+      "title": "For museums",
+      "text": "Are you planning an exhibition? I support you with research, the exhibition concept and its communication, even if the project is already under way.",
+      "link": "/fuer-museen",
+      "image": "/uploads/design-ohne-titel-3.webp"
+    },
+    {
+      "eyebrow": "Companies & newsrooms",
+      "title": "Archival research",
+      "text": "Are you looking for records, documents or photos related to your company, a building or an object? I research for you in archives, libraries and museums in Frankfurt, Hesse and beyond.",
+      "link": "/archivrecherche",
+      "image": "/uploads/8733886.webp"
+    }
+  ],
+  "proofLabel": "From my projects",
+  "institutions": [
+    {
+      "name": "Notaufnahmelager Gießen learning and remembrance site",
+      "project": "notaufnahmelager-giessen"
+    },
+    {
+      "name": "Jewish Museum Frankfurt",
+      "project": "wir-sind-jetzt"
+    },
+    {
+      "name": "Historisches Museum Frankfurt",
+      "project": "geerbt-gekauft-geraubt"
+    },
+    {
+      "name": "Fritz Bauer Institute",
+      "project": "unterrichtsmaterial"
+    }
+  ],
   "servicesHeading": "How can I support you?",
   "servicesText": "I take time-consuming research off the hands of curators, institutions, editorial teams, companies, and families, and help to prepare historical knowledge and communicate it in a simple, clear, and engaging way.",
   "services": [

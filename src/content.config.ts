@@ -91,6 +91,19 @@ const home = defineCollection({
     heroCta: z.string(),
     heroImage: z.string().nullable().optional(),
     heroImageAlt: z.string().default(''),
+    audiences: z
+      .array(
+        z.object({
+          eyebrow: z.string(),
+          title: z.string(),
+          text: z.string(),
+          link: z.string(),
+          image: z.string(),
+        }),
+      )
+      .default([]),
+    proofLabel: z.string().default(''),
+    institutions: z.array(z.object({ name: z.string(), project: z.string() })).default([]),
     servicesHeading: z.string(),
     servicesText: z.string().default(''),
     services: z
@@ -112,6 +125,7 @@ const home = defineCollection({
     testimonials: z
       .array(z.object({ quote: z.string(), author: z.string(), role: z.string().default('') }))
       .default([]),
+    contactText: z.string().default(''),
     seo: seoSchema,
   }),
 })

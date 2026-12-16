@@ -134,6 +134,43 @@ function homeFor(locale: Locale) {
         publicPath: '/uploads/',
       }),
       heroImageAlt: fields.text({ label: 'Bildbeschreibung (Alt-Text)' }),
+      audiences: fields.array(
+        fields.object({
+          eyebrow: fields.text({ label: 'Für wen', description: 'Die kleine Zeile über dem Titel, z. B. „Familien“.' }),
+          title: fields.text({ label: 'Titel' }),
+          text: fields.text({ label: 'Text', multiline: true }),
+          link: fields.select({
+            label: 'Verlinkte Seite',
+            options: [
+              { label: 'Familienforschung', value: '/familienforschung' },
+              { label: 'Für Museen', value: '/fuer-museen' },
+              { label: 'Archivrecherche', value: '/archivrecherche' },
+              { label: 'Projekte', value: '/projekte' },
+              { label: 'Über mich', value: '/ueber-mich' },
+            ],
+            defaultValue: '/familienforschung',
+          }),
+          image: fields.image({
+            label: 'Illustration',
+            description: 'Rein dekorativ. Keine, die auch als Titelbild eines Journal-Beitrags dient.',
+            directory: 'src/assets/uploads',
+            publicPath: '/uploads/',
+            validation: { isRequired: true },
+          }),
+        }),
+        {
+          label: 'Wegweiser (Karten unter „Wie kann ich Sie unterstützen?“)',
+          itemLabel: (props) => props.fields.title.value || 'Karte',
+        },
+      ),
+      proofLabel: fields.text({ label: 'Überschrift Referenzen', description: 'Z. B. „Aus meinen Projekten“.' }),
+      institutions: fields.array(
+        fields.object({
+          name: fields.text({ label: 'Institution' }),
+          project: fields.relationship({ label: 'Projekt', collection: `projects_${locale}`, validation: { isRequired: true } }),
+        }),
+        { label: 'Referenzen', itemLabel: (props) => props.fields.name.value || 'Institution' },
+      ),
       servicesHeading: fields.text({ label: 'Überschrift Leistungen' }),
       servicesText: fields.text({ label: 'Einleitung Leistungen', multiline: true }),
       services: fields.array(
@@ -182,6 +219,11 @@ function homeFor(locale: Locale) {
         }),
         { label: 'Stimmen', itemLabel: (props) => props.fields.author.value || 'Stimme' },
       ),
+      contactText: fields.text({
+        label: 'Text über dem Kontaktformular',
+        multiline: true,
+        description: 'Leer lassen für den Standardtext.',
+      }),
       seo,
     },
   })

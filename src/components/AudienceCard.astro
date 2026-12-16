@@ -56,13 +56,14 @@ const { eyebrow, title, text, href, src } = Astro.props
     }
   }
 
-  // The drawings are cut-outs on transparent ground, so the tint is what keeps them
-  // from floating; it is the same blue the illustrations themselves use.
+  // White in both modes: most of her drawings carry a white ground baked into the file, and a
+  // tinted frame showed that ground as a white square. Cut-outs sit on white just as well.
   .picture {
     position: relative;
     margin-block-end: var(--space-s);
     border-radius: var(--radius-m);
-    background-color: light-dark(var(--color-primary-100), oklch(from var(--brand-primary) 30% c h));
+    background-color: #fff;
+    box-shadow: inset 0 0 0 1px var(--border-color-subtle);
     aspect-ratio: 4 / 3;
 
     // Three full-height cards stacked made the phone page 600px longer than it was.

@@ -8,9 +8,9 @@ import ContentImage from '@components/ContentImage.astro'
 import ContactCta from '@components/ContactCta.astro'
 import { Heading } from 'accessible-astro-components'
 import { Icon } from 'astro-icon/components'
-import { defaultLocale, localizePath, type Locale } from '@i18n/config'
+import { localizePath, type Locale } from '@i18n/config'
 import { useTranslations } from '@i18n/ui'
-import { getHome, getJournal, getLocalized, getProjects } from '@i18n/content'
+import { getHome, getJournal, getProjects } from '@i18n/content'
 
 interface Props {
   locale: Locale
@@ -23,55 +23,6 @@ const { data } = home
 const projects = (await getProjects(locale)).slice(0, 3)
 const posts = (await getJournal(locale)).slice(0, 3)
 const [featured, ...otherProjects] = projects
-
-const pages = [...(await getLocalized('pages', locale)), ...(await getLocalized('pages', defaultLocale))]
-// The first sentence of each page's own intro is a question that names its reader, which is
-// what a signpost needs. Taking it from the page keeps the copy in one place for Keystatic.
-const firstSentence = (slug: string) => {
-  const intro = (pages.find((page) => page.id === `${locale}/${slug}`) ?? pages.find((page) => page.id === `${defaultLocale}/${slug}`))?.data.intro ?? ''
-  return intro.match(/^.*?[.!?](?=\s|$)/)?.[0] ?? intro
-}
-
-const audiences = [
-  {
-    slug: 'familienforschung',
-    eyebrow: t('home.audience.family'),
-    title: t('nav.family'),
-    src: '/uploads/schwieriges-erbe.png',
-  },
-  {
-    slug: 'fuer-museen',
-    eyebrow: t('home.audience.museums'),
-    title: t('nav.museums'),
-    src: '/uploads/museen-vermittlung.webp',
-  },
-  {
-    slug: 'archivrecherche',
-    eyebrow: t('home.audience.business'),
-    title: t('nav.archive'),
-    src: '/uploads/familienerforschen.png',
-  },
-]
-
-// Institutions named on the project pages themselves, linked to those pages. Proper names,
-// so they follow the spelling each language's project texts already use.
-const institutions = {
-  de: [
-    { name: 'Lern- und Erinnerungsort Notaufnahmelager Gießen', slug: 'notaufnahmelager-giessen' },
-    { name: 'Jüdisches Museum Frankfurt', slug: 'wir-sind-jetzt' },
-    { name: 'Historisches Museum Frankfurt', slug: 'geerbt-gekauft-geraubt' },
-  ],
-  en: [
-    { name: 'Notaufnahmelager Gießen learning and remembrance site', slug: 'notaufnahmelager-giessen' },
-    { name: 'Jewish Museum Frankfurt', slug: 'wir-sind-jetzt' },
-    { name: 'Historisches Museum Frankfurt', slug: 'geerbt-gekauft-geraubt' },
-  ],
-  fr: [
-    { name: 'Notaufnahmelager Gießen', slug: 'notaufnahmelager-giessen' },
-    { name: 'Musée juif de Francfort', slug: 'wir-sind-jetzt' },
-    { name: 'Historisches Museum Frankfurt', slug: 'geerbt-gekauft-geraubt' },
-  ],
-} satisfies Record<Locale, { name: string; slug: string }[]>
 
 const projectHref = (id: string) => localizePath(`/projekte/${id.split('/').slice(1).join('/')}`, locale)
 const dateFormat = new Intl.DateTimeFormat(locale, { dateStyle: 'long', timeZone: 'UTC' })
@@ -102,32 +53,17 @@ const dateFormat = new Intl.DateTimeFormat(locale, { dateStyle: 'long', timeZone
       {data.servicesText && <p class="about-lead mb-12">{data.servicesText}</p>}
       <div class="grid grid-cols-1 gap-6 md:grid-cols-3 lg:gap-8">
         {
-          audiences.map((audience) => (
+          data.audiences.map((audience) => (
             <AudienceCard
               eyebrow={audience.eyebrow}
               title={audience.title}
-              text={firstSentence(audience.slug)}
-              href={localizePath(`/${audience.slug}`, locale)}
-              src={audience.src}
+              text={audience.text}
+              href={localizePath(audience.link, locale)}
+              src={audience.image}
             />
           ))
         }
       </div>
-
-      {
-        data.services.length > 0 && (
-          <div class="services">
-            <p class="label">{t('nav.services')}</p>
-            <div class="grid grid-cols-1 gap-12 md:grid-cols-2 lg:grid-cols-3">
-              {data.services.map((service) => (
-                <Feature icon={service.icon} title={service.title} image={service.image} imageAlt={service.imageAlt}>
-                  {service.text}
-                </Feature>
-              ))}
-            </div>
-          </div>
-        )
-      }
     </div>
   </section>
 
@@ -152,20 +88,43 @@ const dateFormat = new Intl.DateTimeFormat(locale, { dateStyle: 'long', timeZone
     )
   }
 
-  <section class="proof" aria-labelledby="proof-label">
-    <div class="container">
-      <p id="proof-label" class="label">{t('home.proof.label')}</p>
-      <ul class="proof-list">
-        {
-          institutions[locale].map((item) => (
-            <li>
-              <a href={localizePath(`/projekte/${item.slug}`, locale)}>{item.name}</a>
-            </li>
-          ))
-        }
-      </ul>
-    </div>
-  </section>
+  {
+    data.institutions.length > 0 && (
+      <section class="proof" aria-labelledby="proof-label">
+        <div class="container">
+          <p id="proof-label" class="label">
+            {data.proofLabel}
+          </p>
+          <ul class="proof-list">
+            {data.institutions.map((item) => (
+              <li>
+                <a href={localizePath(`/projekte/${item.project}`, locale)}>{item.name}</a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+    )
+  }
+
+  {
+    data.services.length > 0 && (
+      <section class="section">
+        <div class="container">
+          <Heading level="h2" class="mb-8">
+            {t('nav.services')}
+          </Heading>
+          <div class="grid grid-cols-1 gap-12 md:grid-cols-2 lg:grid-cols-3">
+            {data.services.map((service) => (
+              <Feature icon={service.icon} title={service.title} image={service.image} imageAlt={service.imageAlt}>
+                {service.text}
+              </Feature>
+            ))}
+          </div>
+        </div>
+      </section>
+    )
+  }
 
   {
     featured && (
@@ -297,7 +256,7 @@ const dateFormat = new Intl.DateTimeFormat(locale, { dateStyle: 'long', timeZone
     )
   }
 
-  <ContactCta locale={locale} heading={t('contact.title')} text={t('contact.intro')} />
+  <ContactCta locale={locale} heading={t('contact.title')} text={data.contactText || t('contact.intro')} />
 </DefaultLayout>
 
 <style lang="scss">
@@ -321,14 +280,6 @@ const dateFormat = new Intl.DateTimeFormat(locale, { dateStyle: 'long', timeZone
     font-weight: 700;
     letter-spacing: 0.08em;
     text-transform: uppercase;
-  }
-
-  .services {
-    margin-block-start: var(--space-2xl);
-
-    .label {
-      margin-block-end: var(--space-m);
-    }
   }
 
   .section-head,
@@ -579,13 +530,8 @@ const dateFormat = new Intl.DateTimeFormat(locale, { dateStyle: 'long', timeZone
     gap: var(--space-l) var(--space-xl);
     margin-block-start: var(--space-l);
 
-    @media (min-width: 40rem) {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-
-    @media (min-width: 80rem) {
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: var(--space-l);
+    @media (min-width: 48rem) {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
     }
   }
 
@@ -595,20 +541,6 @@ const dateFormat = new Intl.DateTimeFormat(locale, { dateStyle: 'long', timeZone
 
     p {
       margin: 0;
-      font-size: var(--font-size--1);
-      line-height: 1.55;
-    }
-
-    @media (min-width: 40rem) {
-      p {
-        font-size: var(--font-size-0);
-      }
-    }
-
-    @media (min-width: 80rem) {
-      p {
-        font-size: var(--font-size--1);
-      }
     }
   }
 

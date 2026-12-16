@@ -4,6 +4,48 @@
   "heroCta": "Let’s talk!",
   "heroImage": "/uploads/portrait-ann-kathrin-rahlwes.jpg",
   "heroImageAlt": "Ann-Kathrin Rahlwes, Historikerin",
+  "audiences": [
+    {
+      "eyebrow": "Familien",
+      "title": "Familienforschung",
+      "text": "Wer waren Ihre Vorfahren, wo haben sie gelebt und was ist ihnen widerfahren? Ich spüre der Geschichte Ihrer Familie nach, besonders wenn sie in Frankfurt lebte und in der NS-Zeit verfolgt wurde.",
+      "link": "/familienforschung",
+      "image": "/uploads/museen-bildmaterial.webp"
+    },
+    {
+      "eyebrow": "Museen & Institutionen",
+      "title": "Für Museen",
+      "text": "Sie planen eine Ausstellung? Ich unterstütze Sie bei Recherche und Forschung, beim Ausstellungskonzept und bei der Vermittlung, auch wenn das Projekt schon läuft.",
+      "link": "/fuer-museen",
+      "image": "/uploads/design-ohne-titel-3.webp"
+    },
+    {
+      "eyebrow": "Unternehmen & Redaktionen",
+      "title": "Archivrecherche",
+      "text": "Sie suchen Akten, Dokumente oder Fotos zu Ihrem Unternehmen, einem Gebäude oder einem Objekt? Ich recherchiere für Sie in Archiven, Bibliotheken und Museen in Frankfurt, Hessen und darüber hinaus.",
+      "link": "/archivrecherche",
+      "image": "/uploads/8733886.webp"
+    }
+  ],
+  "proofLabel": "Aus meinen Projekten",
+  "institutions": [
+    {
+      "name": "Lern- und Erinnerungsort Notaufnahmelager Gießen",
+      "project": "notaufnahmelager-giessen"
+    },
+    {
+      "name": "Jüdisches Museum Frankfurt",
+      "project": "wir-sind-jetzt"
+    },
+    {
+      "name": "Historisches Museum Frankfurt",
+      "project": "geerbt-gekauft-geraubt"
+    },
+    {
+      "name": "Fritz Bauer Institut",
+      "project": "unterrichtsmaterial"
+    }
+  ],
   "servicesHeading": "Wie kann ich Sie unterstützen?",
   "servicesText": "Ich entlaste Kuratorinnen und Kuratoren, Institutionen, Redaktionen, Unternehmen und Familien bei zeitaufwändigen Recherchen und helfe dabei, historisches Wissen aufzubereiten und einfach, klar und spannend zu vermitteln.",
   "services": [
