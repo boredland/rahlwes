@@ -57,14 +57,7 @@ const { heading, text, ctaLabel, ctaHref, secondaryLabel, secondaryHref, src, al
 
 <style lang="scss">
   .hero {
-    // The blue wash runs behind the whole section so the portrait sits on a colour
-    // rather than on the bare page, and fades out before the audience cards start.
     padding-block: var(--space-xl);
-    background: linear-gradient(
-      to bottom,
-      light-dark(var(--color-primary-100), oklch(from var(--brand-primary) 24% c h)) 0%,
-      transparent 100%
-    );
 
     @media (min-width: 64rem) {
       padding-block: var(--space-2xl);
@@ -157,9 +150,10 @@ const { heading, text, ctaLabel, ctaHref, secondaryLabel, secondaryHref, src, al
       animation-delay: 0.12s;
     }
 
+    // Movement only, no fade: the heading and the portrait are the largest paint on the page,
+    // and starting them at opacity 0 held back what the visitor (and LCP) sees by ~0.8 s.
     @keyframes rise {
       from {
-        opacity: 0;
         transform: translateY(var(--distance-medium));
       }
     }
