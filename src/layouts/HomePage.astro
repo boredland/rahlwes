@@ -2,13 +2,15 @@
 import DefaultLayout from '@layouts/DefaultLayout.astro'
 import Hero from '@components/Hero.astro'
 import Feature from '@components/Feature.astro'
+import AudienceCard from '@components/AudienceCard.astro'
 import BlockQuote from '@components/BlockQuote.astro'
 import ContentImage from '@components/ContentImage.astro'
 import ContactCta from '@components/ContactCta.astro'
-import { Heading, Link } from 'accessible-astro-components'
-import { localizePath, type Locale } from '@i18n/config'
+import { Heading } from 'accessible-astro-components'
+import { Icon } from 'astro-icon/components'
+import { defaultLocale, localizePath, type Locale } from '@i18n/config'
 import { useTranslations } from '@i18n/ui'
-import { getHome, getJournal, getProjects } from '@i18n/content'
+import { getHome, getJournal, getLocalized, getProjects } from '@i18n/content'
 
 interface Props {
   locale: Locale
@@ -20,6 +22,59 @@ const home = await getHome(locale)
 const { data } = home
 const projects = (await getProjects(locale)).slice(0, 3)
 const posts = (await getJournal(locale)).slice(0, 3)
+const [featured, ...otherProjects] = projects
+
+const pages = [...(await getLocalized('pages', locale)), ...(await getLocalized('pages', defaultLocale))]
+// The first sentence of each page's own intro is a question that names its reader, which is
+// what a signpost needs. Taking it from the page keeps the copy in one place for Keystatic.
+const firstSentence = (slug: string) => {
+  const intro = (pages.find((page) => page.id === `${locale}/${slug}`) ?? pages.find((page) => page.id === `${defaultLocale}/${slug}`))?.data.intro ?? ''
+  return intro.match(/^.*?[.!?](?=\s|$)/)?.[0] ?? intro
+}
+
+const audiences = [
+  {
+    slug: 'familienforschung',
+    eyebrow: t('home.audience.family'),
+    title: t('nav.family'),
+    src: '/uploads/schwieriges-erbe.png',
+  },
+  {
+    slug: 'fuer-museen',
+    eyebrow: t('home.audience.museums'),
+    title: t('nav.museums'),
+    src: '/uploads/museen-vermittlung.webp',
+  },
+  {
+    slug: 'archivrecherche',
+    eyebrow: t('home.audience.business'),
+    title: t('nav.archive'),
+    src: '/uploads/familienerforschen.png',
+  },
+]
+
+// Institutions named on the project pages themselves, linked to those pages. Proper names,
+// so they follow the spelling each language's project texts already use.
+const institutions = {
+  de: [
+    { name: 'Lern- und Erinnerungsort Notaufnahmelager Gießen', slug: 'notaufnahmelager-giessen' },
+    { name: 'Jüdisches Museum Frankfurt', slug: 'wir-sind-jetzt' },
+    { name: 'Historisches Museum Frankfurt', slug: 'geerbt-gekauft-geraubt' },
+  ],
+  en: [
+    { name: 'Notaufnahmelager Gießen learning and remembrance site', slug: 'notaufnahmelager-giessen' },
+    { name: 'Jewish Museum Frankfurt', slug: 'wir-sind-jetzt' },
+    { name: 'Historisches Museum Frankfurt', slug: 'geerbt-gekauft-geraubt' },
+  ],
+  fr: [
+    { name: 'Notaufnahmelager Gießen', slug: 'notaufnahmelager-giessen' },
+    { name: 'Musée juif de Francfort', slug: 'wir-sind-jetzt' },
+    { name: 'Historisches Museum Frankfurt', slug: 'geerbt-gekauft-geraubt' },
+  ],
+} satisfies Record<Locale, { name: string; slug: string }[]>
+
+const projectHref = (id: string) => localizePath(`/projekte/${id.split('/').slice(1).join('/')}`, locale)
+const dateFormat = new Intl.DateTimeFormat(locale, { dateStyle: 'long', timeZone: 'UTC' })
 ---
 
 <DefaultLayout
@@ -32,23 +87,64 @@ const posts = (await getJournal(locale)).slice(0, 3)
     text={data.heroText}
     ctaLabel={data.heroCta}
     ctaHref="#kontakt"
+    secondaryLabel={t('home.cta.projects')}
+    secondaryHref={localizePath('/projekte', locale)}
     src={data.heroImage}
     alt={data.heroImageAlt}
+    accent="/uploads/museen-recherchen.webp"
   />
 
+  <section class="section">
+    <div class="container">
+      <Heading level="h2" class="mb-6">
+        {data.servicesHeading}
+      </Heading>
+      {data.servicesText && <p class="about-lead mb-12">{data.servicesText}</p>}
+      <div class="grid grid-cols-1 gap-6 md:grid-cols-3 lg:gap-8">
+        {
+          audiences.map((audience) => (
+            <AudienceCard
+              eyebrow={audience.eyebrow}
+              title={audience.title}
+              text={firstSentence(audience.slug)}
+              href={localizePath(`/${audience.slug}`, locale)}
+              src={audience.src}
+            />
+          ))
+        }
+      </div>
+
+      {
+        data.services.length > 0 && (
+          <div class="services">
+            <p class="label">{t('nav.services')}</p>
+            <div class="grid grid-cols-1 gap-12 md:grid-cols-2 lg:grid-cols-3">
+              {data.services.map((service) => (
+                <Feature icon={service.icon} title={service.title} image={service.image} imageAlt={service.imageAlt}>
+                  {service.text}
+                </Feature>
+              ))}
+            </div>
+          </div>
+        )
+      }
+    </div>
+  </section>
+
   {
-    data.services.length > 0 && (
-      <section class="my-16 md:my-24">
+    data.testimonials.length > 0 && (
+      <section class="voices">
         <div class="container">
-          <Heading level="h2" class="mb-6">
-            {data.servicesHeading}
+          <Heading level="h2" class="voices-heading">
+            {t('home.testimonials.title')}
           </Heading>
-          {data.servicesText && <p class="about-lead mb-12">{data.servicesText}</p>}
-          <div class="grid grid-cols-1 gap-12 md:grid-cols-2 lg:grid-cols-3">
-            {data.services.map((service) => (
-              <Feature icon={service.icon} title={service.title} image={service.image} imageAlt={service.imageAlt}>
-                {service.text}
-              </Feature>
+          <div class="voices-grid">
+            {data.testimonials.map((testimonial) => (
+              <div class:list={['voice reveal', { short: testimonial.quote.length < 220 }]}>
+                <BlockQuote author={testimonial.author} role={testimonial.role}>
+                  {testimonial.quote}
+                </BlockQuote>
+              </div>
             ))}
           </div>
         </div>
@@ -56,17 +152,97 @@ const posts = (await getJournal(locale)).slice(0, 3)
     )
   }
 
+  <section class="proof" aria-labelledby="proof-label">
+    <div class="container">
+      <p id="proof-label" class="label">{t('home.proof.label')}</p>
+      <ul class="proof-list">
+        {
+          institutions[locale].map((item) => (
+            <li>
+              <a href={localizePath(`/projekte/${item.slug}`, locale)}>{item.name}</a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  {
+    featured && (
+      <section class="section">
+        <div class="container">
+          <div class="section-head">
+            <Heading level="h2">{t('projects.title')}</Heading>
+            <a class="btn btn-secondary" href={localizePath('/projekte', locale)}>
+              {t('projects.all')}
+            </a>
+          </div>
+          <div class="showcase">
+            <article class="project featured reveal">
+              <ContentImage
+                class="project-image"
+                src={featured.data.coverImage}
+                alt={featured.data.coverAlt}
+                widths={[400, 700, 1000]}
+                sizes="(min-width: 64rem) 55vw, 90vw"
+              />
+              <div class="project-body">
+                <Heading level="h3" size="h4" class="project-title">
+                  <a href={projectHref(featured.id)}>{featured.data.title}</a>
+                </Heading>
+                <p>{featured.data.excerpt}</p>
+              </div>
+            </article>
+            {otherProjects.map((project) => (
+              <article class="project reveal">
+                <ContentImage
+                  class="project-image"
+                  src={project.data.coverImage}
+                  alt={project.data.coverAlt}
+                  widths={[300, 500, 700]}
+                  sizes="(min-width: 64rem) 20vw, (min-width: 40rem) 30vw, 90vw"
+                  aspect="3 / 2"
+                />
+                <div class="project-body">
+                  <Heading level="h3" size="h5" class="project-title">
+                    <a href={projectHref(project.id)}>{project.data.title}</a>
+                  </Heading>
+                  <p class="clamp">{project.data.excerpt}</p>
+                </div>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+    )
+  }
+
+  <section class="strip">
+    <div class="container strip-inner">
+      <p class="strip-text">{t('contact.intro')}</p>
+      <a class="btn btn-light" href="#kontakt">{data.heroCta}</a>
+    </div>
+  </section>
+
   {
     data.aboutBlocks.length > 0 && (
-      <section class="my-16 md:my-24">
+      <section class="section">
         <div class="container">
-          <Heading level="h2" class="mb-6">
-            {data.aboutHeading}
-          </Heading>
-          {data.aboutText && <p class="about-lead mb-12">{data.aboutText}</p>}
-          <div class="grid grid-cols-1 gap-8 md:grid-cols-2">
+          <div class="about-head">
+            <div>
+              <Heading level="h2" class="mb-6">
+                {data.aboutHeading}
+              </Heading>
+              {data.aboutText && <p class="about-lead">{data.aboutText}</p>}
+            </div>
+            <a class="btn btn-secondary" href={localizePath('/ueber-mich', locale)}>
+              {t('nav.about')}
+              <Icon aria-hidden="true" name="lucide:arrow-right" size="1.25rem" />
+            </a>
+          </div>
+          <div class="about-grid">
             {data.aboutBlocks.map((block) => (
-              <article>
+              <article class="about-block reveal">
                 <Heading level="h3" size="h5" class="mb-2">
                   {block.title}
                 </Heading>
@@ -74,58 +250,6 @@ const posts = (await getJournal(locale)).slice(0, 3)
               </article>
             ))}
           </div>
-          <p class="mt-8">
-            <Link href={localizePath('/ueber-mich', locale)}>{t('nav.about')}</Link>
-          </p>
-        </div>
-      </section>
-    )
-  }
-
-  {
-    projects.length > 0 && (
-      <section class="my-16 md:my-24">
-        <div class="container">
-          <Heading level="h2" class="mb-12">
-            {t('projects.title')}
-          </Heading>
-          <div class="grid grid-cols-1 gap-8 md:grid-cols-3">
-            {projects.map((project) => (
-              <article class="teaser">
-                <ContentImage
-                  class="teaser-image"
-                  src={project.data.coverImage}
-                  alt={project.data.coverAlt}
-                  widths={[300, 500, 700]}
-                  sizes="(min-width: 768px) 30vw, 90vw"
-                  aspect="3 / 2"
-                />
-                <Heading level="h3" size="h5" class="mt-4 mb-2">
-                  <Link href={localizePath(`/projekte/${project.id.split('/').slice(1).join('/')}`, locale)}>
-                    {project.data.title}
-                  </Link>
-                </Heading>
-                <p>{project.data.excerpt}</p>
-              </article>
-            ))}
-          </div>
-          <p class="mt-8">
-            <Link href={localizePath('/projekte', locale)}>{t('projects.all')}</Link>
-          </p>
-        </div>
-      </section>
-    )
-  }
-
-  {
-    data.testimonials.length > 0 && (
-      <section class="my-16 md:my-24">
-        <div class="container flex flex-col gap-8">
-          {data.testimonials.map((testimonial) => (
-            <BlockQuote author={testimonial.author} role={testimonial.role}>
-              {testimonial.quote}
-            </BlockQuote>
-          ))}
         </div>
       </section>
     )
@@ -133,35 +257,41 @@ const posts = (await getJournal(locale)).slice(0, 3)
 
   {
     posts.length > 0 && (
-      <section class="my-16 md:my-24">
+      <section class="section journal">
         <div class="container">
-          <Heading level="h2" class="mb-6">
-            {data.journalHeading || t('journal.title')}
-          </Heading>
-          {data.journalText && <p class="about-lead mb-12">{data.journalText}</p>}
-          <div class="grid grid-cols-1 gap-8 md:grid-cols-3">
-            {posts.map((post) => (
-              <article class="teaser">
-                <ContentImage
-                  class="teaser-image"
-                  src={post.data.coverImage}
-                  alt={post.data.coverAlt}
-                  widths={[300, 500, 700]}
-                  sizes="(min-width: 768px) 30vw, 90vw"
-                  aspect="3 / 2"
-                />
-                <Heading level="h3" size="h5" class="mt-4 mb-2">
-                  <Link href={localizePath(`/journal/${post.id.split('/').slice(1).join('/')}`, locale)}>
-                    {post.data.title}
-                  </Link>
-                </Heading>
-                <p>{post.data.excerpt}</p>
-              </article>
-            ))}
+          <div class="section-head">
+            <div>
+              <Heading level="h2" class="mb-4">
+                {data.journalHeading || t('journal.title')}
+              </Heading>
+              {data.journalText && <p class="about-lead">{data.journalText}</p>}
+            </div>
+            <a class="btn btn-secondary" href={localizePath('/journal', locale)}>
+              {t('journal.all')}
+            </a>
           </div>
-          <p class="mt-8">
-            <Link href={localizePath('/journal', locale)}>{t('journal.all')}</Link>
-          </p>
+          <ul class="journal-list">
+            {posts.map((post) => (
+              <li class="post reveal">
+                <div class="thumb">
+                  <ContentImage
+                    class="post-image"
+                    src={post.data.coverImage}
+                    alt={post.data.coverAlt}
+                    widths={[240, 400, 560]}
+                    sizes="(min-width: 48rem) 22vw, 30vw"
+                    aspect="3 / 2"
+                  />
+                </div>
+                <div>
+                  <time datetime={post.data.publishedAt.toISOString()}>{dateFormat.format(post.data.publishedAt)}</time>
+                  <Heading level="h3" size="h6" class="post-title">
+                    <a href={localizePath(`/journal/${post.id.split('/').slice(1).join('/')}`, locale)}>{post.data.title}</a>
+                  </Heading>
+                </div>
+              </li>
+            ))}
+          </ul>
         </div>
       </section>
     )
@@ -171,15 +301,387 @@ const posts = (await getJournal(locale)).slice(0, 3)
 </DefaultLayout>
 
 <style lang="scss">
+  .section {
+    margin-block: var(--space-2xl);
+
+    @media (min-width: 48rem) {
+      margin-block: var(--space-3xl);
+    }
+  }
+
   .about-lead {
     max-inline-size: var(--font-measure);
     font-size: var(--font-size-1);
   }
 
-  .teaser :global(.teaser-image) {
-    border-radius: var(--radius-m);
-    inline-size: 100%;
-    block-size: auto;
-    object-fit: cover;
+  .label {
+    margin: 0;
+    color: light-dark(var(--color-neutral-700), var(--color-neutral-400));
+    font-size: var(--font-size--1);
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .services {
+    margin-block-start: var(--space-2xl);
+
+    .label {
+      margin-block-end: var(--space-m);
+    }
+  }
+
+  .section-head,
+  .about-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--space-s) var(--space-l);
+    margin-block-end: var(--space-l);
+  }
+
+  // Social proof. The band keeps its light tint in dark mode, like the contact form
+  // below and the tinted bands in articles, so the quotes keep one ground that was
+  // checked for contrast.
+  .voices {
+    background-color: #c3d0ec;
+    padding-block: var(--space-xl);
+    color: var(--color-neutral-900);
+
+    @media (min-width: 48rem) {
+      padding-block: var(--space-2xl);
+    }
+  }
+
+  .voices-heading {
+    margin-block-end: var(--space-l);
+    color: var(--color-neutral-900);
+  }
+
+  .voices-grid {
+    display: grid;
+    gap: var(--space-m);
+
+    @media (min-width: 64rem) {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      align-items: start;
+    }
+  }
+
+  .voice {
+    border-radius: var(--radius-l);
+    background-color: #fff;
+    padding: var(--space-m);
+
+    @media (min-width: 48rem) {
+      padding: var(--space-l);
+    }
+
+    :global(blockquote) {
+      margin: 0;
+      color: var(--color-neutral-900);
+      font-size: var(--font-size-0);
+    }
+
+    // The 2rem marks left the closing one alone on a line under the long quote.
+    :global(blockquote svg) {
+      inline-size: 1.5rem;
+      block-size: 1.5rem;
+    }
+
+    &.short :global(blockquote) {
+      font-size: var(--font-size-2);
+      line-height: 1.35;
+    }
+
+    :global(.attribution-role) {
+      color: var(--color-neutral-700);
+    }
+  }
+
+  .proof {
+    margin-block: var(--space-l);
+
+    .container {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-xs) var(--space-l);
+    }
+  }
+
+  .proof-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2xs) var(--space-m);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    a {
+      color: var(--foreground-color);
+      font-weight: 700;
+      text-decoration: underline;
+      text-decoration-color: var(--color-accent-400);
+      text-decoration-thickness: 3px;
+      text-underline-offset: 0.25em;
+
+      &:where(:hover, :focus-visible) {
+        color: var(--link-hover-color);
+      }
+    }
+  }
+
+  // The first project gets the width; the others share the column beside it.
+  .showcase {
+    display: grid;
+    gap: var(--space-l) var(--space-m);
+
+    @media (min-width: 64rem) {
+      grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+      grid-template-rows: repeat(2, auto);
+      gap: var(--space-l);
+
+      .featured {
+        grid-row: 1 / span 2;
+
+        // Takes whatever height the two cards beside it need, so the columns end together.
+        :global(.project-image) {
+          flex: 1 1 auto;
+          min-block-size: 18rem;
+        }
+      }
+
+    }
+
+    // Beside the featured card on a wide screen, and in a single column on a phone, the other
+    // two are short rows; in the two-column step between they are tall cards in a pair.
+    @media (max-width: 39.99rem), (min-width: 64rem) {
+      .project:not(.featured) {
+        flex-direction: row;
+        align-items: center;
+
+        :global(.project-image) {
+          flex: 0 0 44%;
+          inline-size: 44%;
+        }
+      }
+    }
+
+    @media (min-width: 40rem) and (max-width: 63.99rem) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+
+      .featured {
+        grid-column: 1 / -1;
+      }
+    }
+  }
+
+  .project {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-s);
+
+    // A project image is 3:2 or 4:3 and fills its frame; an illustration without a ground
+    // keeps its whole shape (ContentImage sets `contain` on those).
+    :global(.project-image) {
+      border-radius: var(--radius-l);
+      inline-size: 100%;
+      block-size: auto;
+      object-fit: cover;
+    }
+
+    .project-body {
+      flex: 1;
+    }
+
+    // The same stretched-link pattern as the audience cards.
+    .project-title a {
+      color: inherit;
+      text-decoration: none;
+
+      &::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+      }
+
+      &:focus-visible {
+        outline: 3px solid var(--outline-color);
+        outline-offset: 4px;
+        border-radius: var(--radius-s);
+      }
+    }
+
+    &:hover .project-title a {
+      color: var(--link-hover-color);
+      text-decoration: underline;
+      text-decoration-thickness: 2px;
+      text-underline-offset: 0.2em;
+    }
+
+    .project-title {
+      margin-block: 0 var(--space-2xs);
+    }
+
+    p {
+      margin: 0;
+    }
+
+    .clamp {
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    &.featured {
+      .project-body p {
+        max-inline-size: 60ch;
+        font-size: var(--font-size-0);
+      }
+    }
+  }
+
+  .strip {
+    background-color: var(--color-primary-450);
+    padding-block: var(--space-xl);
+    color: #fff;
+  }
+
+  .strip-inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-m) var(--space-xl);
+  }
+
+  .strip-text {
+    flex: 1 1 24rem;
+    margin: 0;
+    max-inline-size: 40ch;
+    font-size: var(--font-size-2);
+    font-weight: 700;
+    line-height: 1.25;
+    text-wrap: balance;
+  }
+
+  .about-head {
+    align-items: flex-start;
+  }
+
+  .about-grid {
+    display: grid;
+    gap: var(--space-l) var(--space-xl);
+    margin-block-start: var(--space-l);
+
+    @media (min-width: 40rem) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    @media (min-width: 80rem) {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: var(--space-l);
+    }
+  }
+
+  .about-block {
+    border-block-start: 4px solid var(--color-accent-400);
+    padding-block-start: var(--space-s);
+
+    p {
+      margin: 0;
+      font-size: var(--font-size--1);
+      line-height: 1.55;
+    }
+
+    @media (min-width: 40rem) {
+      p {
+        font-size: var(--font-size-0);
+      }
+    }
+
+    @media (min-width: 80rem) {
+      p {
+        font-size: var(--font-size--1);
+      }
+    }
+  }
+
+  .journal-list {
+    display: grid;
+    gap: var(--space-m);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    @media (min-width: 48rem) {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-l);
+    }
+  }
+
+  .post {
+    position: relative;
+    display: grid;
+    grid-template-columns: 7rem minmax(0, 1fr);
+    gap: var(--space-s);
+    align-items: start;
+
+    @media (min-width: 48rem) {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    time {
+      color: light-dark(var(--color-neutral-700), var(--color-neutral-400));
+      font-size: var(--font-size--1);
+    }
+
+    // Several covers are cut-outs that ContentImage shows whole, so the frame, not the file,
+    // sets the height and the three titles start on one line.
+    .thumb {
+      overflow: hidden;
+      border-radius: var(--radius-m);
+      background-color: light-dark(var(--color-primary-100), oklch(from var(--brand-primary) 30% c h));
+      aspect-ratio: 3 / 2;
+    }
+
+    :global(.post-image) {
+      display: block;
+      inline-size: 100%;
+      block-size: 100%;
+      object-fit: cover;
+    }
+
+    .post-title {
+      margin-block: var(--space-4xs) 0;
+    }
+
+    .post-title a {
+      color: inherit;
+      text-decoration: none;
+
+      &::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+      }
+
+      &:focus-visible {
+        outline: 3px solid var(--outline-color);
+        outline-offset: 4px;
+        border-radius: var(--radius-s);
+      }
+    }
+
+    &:hover .post-title a {
+      color: var(--link-hover-color);
+      text-decoration: underline;
+      text-underline-offset: 0.2em;
+    }
   }
 </style>

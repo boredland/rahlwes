@@ -171,7 +171,7 @@ const analyticsToken = import.meta.env.PUBLIC_CF_BEACON_TOKEN
       const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
 
       if (!supportsTimeline && !reduced) {
-        const targets = [...document.querySelectorAll<HTMLElement>('.teaser, .image-card, .illustration, .media-text')]
+        const targets = [...document.querySelectorAll<HTMLElement>('.teaser, .image-card, .illustration, .media-text, .reveal')]
         const pending = targets.filter((el) => el.getBoundingClientRect().top > innerHeight)
         const observer = new IntersectionObserver(
           (entries) => {
