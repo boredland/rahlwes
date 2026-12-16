@@ -1,5 +1,4 @@
 ---
-import { Link } from 'accessible-astro-components'
 import ContentImage from '@components/ContentImage.astro'
 
 interface Props {
@@ -7,44 +6,162 @@ interface Props {
   text: string
   ctaLabel: string
   ctaHref: string
+  secondaryLabel?: string
+  secondaryHref?: string
   src?: string | null
   alt?: string
+  /** A cut-out drawing laid over the portrait's corner; decorative, so it carries no alt text. */
+  accent?: string
 }
 
-const { heading, text, ctaLabel, ctaHref, src, alt = '' }: Props = Astro.props
+const { heading, text, ctaLabel, ctaHref, secondaryLabel, secondaryHref, src, alt = '', accent }: Props = Astro.props
 ---
 
-<section class="hero my-16 md:my-24">
+<section class="hero">
   <div class="container">
     <div class="grid grid-cols-1 items-center gap-12 lg:grid-cols-[1.1fr_1fr] lg:gap-24">
-      <div class="flex flex-col items-start gap-8">
+      <div class="copy flex flex-col items-start gap-8">
         <h1 class="text-balance">{heading}</h1>
         <p class="intro">{text}</p>
-        <Link href={ctaHref} isButton type="primary" animateOnHover animationType="boop">
-          {ctaLabel}
-        </Link>
+        <div class="actions">
+          <a class="btn btn-primary" href={ctaHref}>{ctaLabel}</a>
+          {
+            secondaryLabel && secondaryHref && (
+              <a class="btn btn-secondary" href={secondaryHref}>
+                {secondaryLabel}
+              </a>
+            )
+          }
+        </div>
       </div>
-      <ContentImage
-        class="portrait"
-        src={src}
-        alt={alt}
-        widths={[400, 700, 900]}
-        sizes="(min-width: 1024px) 40vw, 90vw"
-        loading="eager"
-      />
+      <div class="frame">
+        <ContentImage
+          class="portrait"
+          src={src}
+          alt={alt}
+          widths={[400, 700, 900]}
+          sizes="(min-width: 1024px) 40vw, 90vw"
+          loading="eager"
+        />
+        {
+          accent && (
+            <div class="accent" aria-hidden="true">
+              <ContentImage src={accent} alt="" widths={[160, 280, 400]} sizes="(min-width: 64rem) 14rem, 9rem" />
+            </div>
+          )
+        }
+      </div>
     </div>
   </div>
 </section>
 
 <style lang="scss">
+  .hero {
+    // The blue wash runs behind the whole section so the portrait sits on a colour
+    // rather than on the bare page, and fades out before the audience cards start.
+    padding-block: var(--space-xl);
+    background: linear-gradient(
+      to bottom,
+      light-dark(var(--color-primary-100), oklch(from var(--brand-primary) 24% c h)) 0%,
+      transparent 100%
+    );
+
+    @media (min-width: 64rem) {
+      padding-block: var(--space-2xl);
+    }
+  }
+
+  h1 {
+    font-size: clamp(2.4rem, 1.6rem + 4vw, 4.6rem);
+    line-height: 1.05;
+  }
+
   .intro {
     max-inline-size: 46ch;
     font-size: var(--font-size-1);
   }
 
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-s);
+  }
+
+  // The offset orange block is the same pairing the service cards use, so the portrait
+  // and the cards below read as one system.
+  .frame {
+    position: relative;
+    isolation: isolate;
+    max-inline-size: 30rem;
+    justify-self: center;
+    inline-size: 100%;
+    margin-block-end: 1rem;
+
+    &::before {
+      content: '';
+      position: absolute;
+      z-index: -1;
+      inset: 1.25rem -1rem -1rem 1.25rem;
+      border-radius: var(--radius-l);
+      background-color: var(--color-accent-400);
+    }
+
+    @media (min-width: 64rem) {
+      justify-self: end;
+    }
+  }
+
   :global(.portrait) {
+    display: block;
     border-radius: var(--radius-l);
     inline-size: 100%;
     block-size: auto;
+  }
+
+  .accent {
+    position: absolute;
+    inset-block-end: -2rem;
+    inset-inline-start: -3rem;
+    inline-size: clamp(7rem, 30%, 11rem);
+    pointer-events: none;
+
+    :global(img) {
+      display: block;
+      inline-size: 100%;
+      block-size: auto;
+    }
+
+    // Off the 390px viewport the pencil would hang past the gutter.
+    @media (max-width: 47.99rem) {
+      inset-inline-start: -0.75rem;
+      inset-block-end: -1.5rem;
+      inline-size: 5.5rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .copy > *,
+    .frame {
+      animation: rise 0.7s var(--ease-smooth-out) both;
+    }
+
+    .copy > :nth-child(2) {
+      animation-delay: 0.08s;
+    }
+
+    .copy > :nth-child(3) {
+      animation-delay: 0.16s;
+    }
+
+    .frame {
+      animation-delay: 0.12s;
+    }
+
+    @keyframes rise {
+      from {
+        opacity: 0;
+        transform: translateY(var(--distance-medium));
+      }
+    }
   }
 </style>
