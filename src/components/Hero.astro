@@ -1,7 +1,10 @@
 ---
 import ContentImage from '@components/ContentImage.astro'
+import { MOTTO, MOTTO_DURATION } from '@components/hero-motto'
+import type { Locale } from '@i18n/config'
 
 interface Props {
+  locale: Locale
   heading: string
   text: string
   ctaLabel: string
@@ -14,17 +17,21 @@ interface Props {
   accent?: string
 }
 
-const { heading, text, ctaLabel, ctaHref, secondaryLabel, secondaryHref, src, alt = '', accent }: Props = Astro.props
+const { locale, heading, text, ctaLabel, ctaHref, secondaryLabel, secondaryHref, src, alt = '', accent }: Props = Astro.props
 
 // The pencil's path is measured on this one drawing (its tip sits at 87.7% / 83.3% of the
-// canvas); another accent gets no outline rather than a pencil that misses the line.
-// The outline was traced from the portrait (person cut out with rembg's u2net_human_seg,
-// closed, grown by 12 px, simplified to 44 points, joined as a Catmull-Rom curve) in the
-// portrait's own 100 x 150 units. A new portrait needs a new trace.
+// canvas); another accent gets no motto rather than a pencil that misses the line. The motto
+// is placed on the floor of this portrait, under her sandals; a new portrait needs a new place
+// (scripts/build-hero-motto.py).
 const PENCIL = '/uploads/museen-recherchen.webp'
 const writes = accent === PENCIL
+const motto = MOTTO[locale]
+// Generated per language and emitted only for the page's own: the pencil visits every point of
+// the letters, so its keyframes are long.
+const pencilCss = `@media (prefers-reduced-motion: no-preference){.hero .accent.writes{animation:pencil ${MOTTO_DURATION}s 1s linear both}${motto.keyframes}}`
 ---
 
+{writes && <style is:inline set:html={pencilCss} />}
 <section class="hero">
   <div class="container">
     <div class="grid grid-cols-1 items-center gap-12 lg:grid-cols-[1.1fr_1fr] lg:gap-24">
@@ -54,7 +61,9 @@ const writes = accent === PENCIL
         {
           writes && (
             <svg class="scribble" viewBox="0 0 100 150" aria-hidden="true" focusable="false">
-              <path pathLength="1" d="M49.1 134.6C48.4 134.2 47.2 133.7 47.2 132.6C47.2 131.5 49.5 129 49 127.9C48.5 126.9 45.2 126.7 44.2 126.1C43.2 125.5 43.2 127.2 43.1 124.3C43 121.4 43.7 114.2 43.5 108.8C43.4 103.4 42.7 96.1 42.3 92C41.8 87.9 40.8 87.6 40.8 84.4C40.8 81.2 42.3 75.2 42 72.8C41.7 70.4 39.7 71.3 39 70.2C38.3 69.1 37.3 69.3 38.1 66.5C38.9 63.6 42.4 55.8 43.9 53.3C45.3 50.7 46.3 52.6 46.7 51.2C47.1 49.8 46.1 47.1 46.3 45.1C46.5 43.1 47.3 40.6 47.9 39.2C48.4 37.8 49 37.5 49.7 36.9C50.4 36.4 51 35.9 52 35.9C53 35.8 54.6 36 55.7 36.5C56.7 36.9 57.4 37.5 58.2 38.5C59 39.6 59.9 40.8 60.5 42.8C61.2 44.8 61.5 48.9 62.3 50.5C63.1 52.1 64.7 51.6 65.4 52.3C66.1 53 66.2 52.7 66.3 54.6C66.5 56.5 66.7 61.2 66.5 63.7C66.2 66.2 65 68.2 64.9 69.6C64.9 71 65.9 71.2 66 72.1C66.1 72.9 65.4 72.3 65.6 74.7C65.8 77 67.5 83.6 67.3 86C67.1 88.4 65 86.2 64.5 88.9C63.9 91.7 64.1 99.7 64.1 102.5C64.1 105.4 64.1 104.3 64.5 106.1C65 107.8 66.1 109.5 66.7 112.9C67.3 116.4 67.9 123.4 68.1 126.6C68.4 129.8 67.9 130.5 68.1 132.2C68.2 133.9 69.1 135.6 69.1 136.9C69 138.1 68.3 139.2 67.6 139.9C66.9 140.5 65.7 140.7 64.9 140.8C64 140.9 63 140.7 62.3 140.4C61.7 140.1 61.2 140.6 61.1 139.2C61.1 137.8 61.8 133.6 61.9 132.3C61.9 130.9 62.4 131.5 61.5 131.2C60.5 130.9 57.6 130.1 56.3 130.6C55 131.1 54.5 133.4 53.7 134.1C52.8 134.8 51.9 134.7 51.1 134.8C50.4 134.9 49.7 135 49.1 134.6Z" />
+              {motto.paths.map((path) => (
+                <path pathLength="1" d={path.d} style={`--start:${path.start}s;--length:${path.length}s`} />
+              ))}
             </svg>
           )
         }
@@ -161,8 +170,7 @@ const writes = accent === PENCIL
     container-type: inline-size;
   }
 
-  // With reduced motion the outline stands finished and the pencil rests: drawn round her, it
-  // reads as a deliberate frame rather than a mark on the photo.
+  // With reduced motion the motto stands written and the pencil rests.
   .scribble {
     position: absolute;
     inset: 0;
@@ -175,10 +183,12 @@ const writes = accent === PENCIL
       fill: none;
       // The pencil's own orange, sampled from the drawing.
       stroke: #ed6e19;
-      stroke-width: 1.3;
+      stroke-width: 0.9;
       stroke-linecap: round;
       stroke-linejoin: round;
-      stroke-dasharray: 1;
+      // A gap longer than the stroke: with a gap of 1, offset 1 leaves a zero-length dash at
+      // the end, which a round cap paints as a dot before the letter is written.
+      stroke-dasharray: 1 2;
       stroke-dashoffset: 0;
     }
   }
@@ -201,300 +211,18 @@ const writes = accent === PENCIL
       animation-delay: 0.12s;
     }
 
-    // Runs once, after the frame has settled: the pencil lifts, moves to her left foot, draws
-    // the outline round her at an even pace (pencil and stroke share the keyframe times, and
-    // the waypoints are spaced by arc length, so the tip stays on the growing line), lifts and
-    // returns. Only transforms and a dash offset move, so nothing reflows and the portrait's
-    // paint is not held back.
+    // Runs once, after the frame has settled: the pencil lifts, moves to the floor and writes
+    // the motto, lifts and returns (its keyframes are in pencilCss). Each stroke's ink runs in
+    // the window the pencil spends on it, linear like the pencil, whose points are spaced by arc
+    // length, so the tip stays on the growing line. Only transforms and a dash offset move, so
+    // nothing reflows and the portrait's paint is not held back.
     .scribble path {
-      animation: outline 5s 1s linear both;
+      animation: ink var(--length) calc(1s + var(--start)) linear both;
     }
 
-    .accent.writes {
-      animation: pencil 5s 1s both;
-    }
-
-    @keyframes outline {
-      0%,
-      11% {
+    @keyframes ink {
+      from {
         stroke-dashoffset: 1;
-      }
-
-      67%,
-      100% {
-        stroke-dashoffset: 0;
-      }
-    }
-
-    @keyframes pencil {
-      0% {
-        translate: 0 0;
-        rotate: 0deg;
-        animation-timing-function: var(--ease-smooth-out);
-      }
-
-      5% {
-        translate: -1cqi -4cqi;
-        rotate: -8deg;
-        animation-timing-function: ease-in-out;
-      }
-
-      11% {
-        translate: 25.97cqi -11.4cqi;
-        rotate: 0deg;
-        animation-timing-function: linear;
-      }
-
-      12.17% {
-        translate: 25.12cqi -15.64cqi;
-        animation-timing-function: linear;
-      }
-
-      13.33% {
-        translate: 23.44cqi -19.2cqi;
-        animation-timing-function: linear;
-      }
-
-      14.5% {
-        translate: 19.96cqi -21.91cqi;
-        animation-timing-function: linear;
-      }
-
-      15.67% {
-        translate: 20.14cqi -27.2cqi;
-        animation-timing-function: linear;
-      }
-
-      16.83% {
-        translate: 20.39cqi -32.57cqi;
-        animation-timing-function: linear;
-      }
-
-      18% {
-        translate: 20.41cqi -38.02cqi;
-        animation-timing-function: linear;
-      }
-
-      19.17% {
-        translate: 20.13cqi -43.35cqi;
-        animation-timing-function: linear;
-      }
-
-      20.33% {
-        translate: 19.69cqi -48.75cqi;
-        animation-timing-function: linear;
-      }
-
-      21.5% {
-        translate: 19.17cqi -54cqi;
-        animation-timing-function: linear;
-      }
-
-      22.67% {
-        translate: 17.98cqi -59.19cqi;
-        animation-timing-function: linear;
-      }
-
-      23.83% {
-        translate: 17.93cqi -64.56cqi;
-        animation-timing-function: linear;
-      }
-
-      25% {
-        translate: 18.72cqi -69.89cqi;
-        animation-timing-function: linear;
-      }
-
-      26.17% {
-        translate: 17.9cqi -74.83cqi;
-        animation-timing-function: linear;
-      }
-
-      27.33% {
-        translate: 14.73cqi -78.51cqi;
-        animation-timing-function: linear;
-      }
-
-      28.5% {
-        translate: 16.49cqi -83.59cqi;
-        animation-timing-function: linear;
-      }
-
-      29.67% {
-        translate: 18.69cqi -88.56cqi;
-        animation-timing-function: linear;
-      }
-
-      30.83% {
-        translate: 21.06cqi -93.21cqi;
-        animation-timing-function: linear;
-      }
-
-      32% {
-        translate: 23.56cqi -97.01cqi;
-        animation-timing-function: linear;
-      }
-
-      33.17% {
-        translate: 23.45cqi -102.32cqi;
-        animation-timing-function: linear;
-      }
-
-      34.33% {
-        translate: 25.05cqi -107.41cqi;
-        animation-timing-function: linear;
-      }
-
-      35.5% {
-        translate: 29.39cqi -110.15cqi;
-        animation-timing-function: linear;
-      }
-
-      36.67% {
-        translate: 34.32cqi -108.37cqi;
-        animation-timing-function: linear;
-      }
-
-      37.83% {
-        translate: 37.18cqi -103.88cqi;
-        animation-timing-function: linear;
-      }
-
-      39% {
-        translate: 38.36cqi -98.6cqi;
-        animation-timing-function: linear;
-      }
-
-      40.17% {
-        translate: 40.78cqi -94.26cqi;
-        animation-timing-function: linear;
-      }
-
-      41.33% {
-        translate: 43.32cqi -90.22cqi;
-        animation-timing-function: linear;
-      }
-
-      42.5% {
-        translate: 43.47cqi -84.84cqi;
-        animation-timing-function: linear;
-      }
-
-      43.67% {
-        translate: 42.75cqi -79.57cqi;
-        animation-timing-function: linear;
-      }
-
-      44.83% {
-        translate: 42.59cqi -74.59cqi;
-        animation-timing-function: linear;
-      }
-
-      46% {
-        translate: 42.79cqi -69.38cqi;
-        animation-timing-function: linear;
-      }
-
-      47.17% {
-        translate: 43.77cqi -64.08cqi;
-        animation-timing-function: linear;
-      }
-
-      48.33% {
-        translate: 43.72cqi -58.93cqi;
-        animation-timing-function: linear;
-      }
-
-      49.5% {
-        translate: 41.13cqi -55cqi;
-        animation-timing-function: linear;
-      }
-
-      50.67% {
-        translate: 40.96cqi -49.66cqi;
-        animation-timing-function: linear;
-      }
-
-      51.83% {
-        translate: 40.96cqi -44.25cqi;
-        animation-timing-function: linear;
-      }
-
-      53% {
-        translate: 41.71cqi -39.04cqi;
-        animation-timing-function: linear;
-      }
-
-      54.17% {
-        translate: 43.39cqi -33.95cqi;
-        animation-timing-function: linear;
-      }
-
-      55.33% {
-        translate: 44.17cqi -28.62cqi;
-        animation-timing-function: linear;
-      }
-
-      56.5% {
-        translate: 44.71cqi -23.27cqi;
-        animation-timing-function: linear;
-      }
-
-      57.67% {
-        translate: 45.1cqi -17.96cqi;
-        animation-timing-function: linear;
-      }
-
-      58.83% {
-        translate: 45.17cqi -12.63cqi;
-        animation-timing-function: linear;
-      }
-
-      60% {
-        translate: 45.48cqi -7.43cqi;
-        animation-timing-function: linear;
-      }
-
-      61.17% {
-        translate: 40.98cqi -5.19cqi;
-        animation-timing-function: linear;
-      }
-
-      62.33% {
-        translate: 38.12cqi -8.42cqi;
-        animation-timing-function: linear;
-      }
-
-      63.5% {
-        translate: 38.77cqi -13.73cqi;
-        animation-timing-function: linear;
-      }
-
-      64.67% {
-        translate: 34.63cqi -15.54cqi;
-        animation-timing-function: linear;
-      }
-
-      65.83% {
-        translate: 30.93cqi -12.34cqi;
-        animation-timing-function: linear;
-      }
-
-      67% {
-        translate: 25.97cqi -11.4cqi;
-        rotate: 0deg;
-        animation-timing-function: var(--ease-smooth-out);
-      }
-
-      74% {
-        translate: 27.97cqi -17.4cqi;
-        rotate: 10deg;
-        animation-timing-function: ease-in-out;
-      }
-
-      100% {
-        translate: 0 0;
-        rotate: 0deg;
       }
     }
 
