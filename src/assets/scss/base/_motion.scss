@@ -15,7 +15,8 @@
     .teaser,
     .image-card,
     .illustration,
-    .media-text {
+    .media-text,
+    .reveal {
       animation: rise-in linear both;
       animation-timeline: view();
       // Starts as the block's top edge enters and finishes with 60% of its height

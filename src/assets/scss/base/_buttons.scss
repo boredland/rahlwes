@@ -1,0 +1,72 @@
+// Link-styled buttons for the landing page. The form's submit uses the same orange, so a
+// call to action looks the same wherever it sits. accent-600 and not the base orange:
+// white on #f17018 is 3.0:1, on accent-600 it is 5.2:1.
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2xs);
+  border: 2px solid transparent;
+  border-radius: var(--radius-s);
+  padding: var(--space-2xs) var(--space-m);
+  min-block-size: var(--target-size-max);
+  font-size: var(--font-size-0);
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+  text-decoration: none;
+  transition:
+    translate var(--duration-fast) var(--ease-smooth-out),
+    background-color var(--duration-quick) ease-out,
+    border-color var(--duration-quick) ease-out,
+    color var(--duration-quick) ease-out;
+
+  &:where(:hover, :focus-visible) {
+    translate: 0 -2px;
+  }
+
+  &:focus-visible {
+    outline: 3px solid var(--outline-color);
+    outline-offset: 3px;
+  }
+}
+
+.btn-primary {
+  border-color: var(--color-accent-600);
+  background-color: var(--color-accent-600);
+  color: #fff;
+
+  &:where(:hover, :focus-visible) {
+    background-color: oklch(from var(--color-accent-600) calc(l - 0.06) c h);
+    border-color: oklch(from var(--color-accent-600) calc(l - 0.06) c h);
+    color: #fff;
+  }
+}
+
+.btn-secondary {
+  border-color: currentcolor;
+  color: var(--link-color);
+
+  &:where(:hover, :focus-visible) {
+    background-color: light-dark(var(--color-primary-100), oklch(from var(--brand-primary) 30% c h));
+    color: var(--link-color);
+  }
+}
+
+// For the blue call-to-action strip, where the orange button would sit orange on blue.
+.btn-light {
+  border-color: #fff;
+  background-color: #fff;
+  color: var(--color-neutral-900);
+
+  &:where(:hover, :focus-visible) {
+    background-color: var(--color-neutral-200);
+    color: var(--color-neutral-900);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn:where(:hover, :focus-visible) {
+    translate: none;
+  }
+}
