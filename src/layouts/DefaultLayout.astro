@@ -96,6 +96,8 @@ const analyticsToken = import.meta.env.PUBLIC_CF_BEACON_TOKEN
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    {/* Read by scripts/wait-live.mjs to confirm a push has reached the site. */}
+    <meta name="build" content={import.meta.env.BUILD_COMMIT} />
 
     {/* The .ico comes first and the SVG after it, the order that makes browsers which read
         SVG choose it while crawlers and older browsers still find the .ico. */}

@@ -1,5 +1,6 @@
 import { defineConfig, fontProviders } from 'astro/config'
 import { fileURLToPath } from 'url'
+import { execSync } from 'node:child_process'
 import cloudflare from '@astrojs/cloudflare'
 import icon from 'astro-icon'
 import mdx from '@astrojs/mdx'
@@ -11,7 +12,25 @@ import { legacyRedirects } from './src/redirects.ts'
 import { contentDates } from './src/sitemap-lastmod.ts'
 import { queueConsumer } from './src/newsletter/integration.ts'
 
+/**
+ * The commit a build was made from, written into every page as <meta name="build">, so
+ * `npm run live` can tell when a push is actually on the site rather than guessing from the
+ * clock. Workers Builds names the commit in WORKERS_CI_COMMIT_SHA; a local build asks git.
+ * Read here, in Node, because the prerender runs in workerd, which cannot run git.
+ */
+function buildCommit() {
+  if (process.env.WORKERS_CI_COMMIT_SHA) return process.env.WORKERS_CI_COMMIT_SHA
+  try {
+    return execSync('git rev-parse HEAD', { encoding: 'utf8' }).trim()
+  } catch {
+    return 'unknown'
+  }
+}
+
 const viteConfig = {
+  define: {
+    'import.meta.env.BUILD_COMMIT': JSON.stringify(buildCommit()),
+  },
   css: {
     preprocessorOptions: {
       scss: {

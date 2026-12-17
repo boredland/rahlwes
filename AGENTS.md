@@ -302,6 +302,12 @@ Human translations already in the repo beat machine output: when restructuring a
   push, or run `npm run deploy`. A new variable the build needs must be added in both places,
   `.env` for local builds and here for Cloudflare's. A live measurement taken right after a
   push may still be the previous version: read it first (`wrangler deployments list`).
+- **A push is not a release.** Every page names the commit it was built from in
+  `<meta name="build">` (`WORKERS_CI_COMMIT_SHA` on Cloudflare's build, `git rev-parse HEAD`
+  locally, see `astro.config.mjs`). `npm run live -- <path> [--text "…"]` waits until the site
+  serves the pushed commit (or a later one) and the text is on the page; nothing counts as online
+  before it exits 0. A failed Workers Build leaves the old version up and only shows as a timeout
+  there.
 - **Response headers live in two places.** Prerendered pages come straight from Workers Assets,
   which reads `public/_headers` and never runs the Worker; the admin, the API and `/media/*` come
   from the Worker, which ignores `_headers`. `src/security-headers.ts` is the list the Worker

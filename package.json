@@ -17,6 +17,7 @@
     "check": "astro check",
     "icons": "node scripts/build-icons.mjs",
     "verify:origin": "node scripts/verify-origin.mjs",
+    "live": "node scripts/wait-live.mjs",
     "astro": "astro"
   },
   "dependencies": {
