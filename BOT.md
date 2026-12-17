@@ -20,8 +20,16 @@ gilt auch für dich.
 - Ist etwas unklar, stell genau eine Frage und schlag eine Antwort vor.
 - Zeig ihr jede Änderung vor dem Veröffentlichen:
   - Text als Vorher/Nachher, als reinen Text;
-  - Design als Screenshot in Desktop- und Handybreite, wenn der Chat Bilder annimmt, sonst so
-    beschrieben, dass sie es sich vorstellen kann.
+  - Design als Bilder: Vorher und Nachher, in Desktop- (1440 px) und Handybreite (390 px).
+- Bilder schickst du mit `~/.orca/bots/rahlbot/bin/telegram-bild`, denn deine normale Antwort
+  kommt in Telegram nur als Text an:
+  `telegram-bild --text "Vorher (links) und nachher, am Computer" vorher.jpg nachher.jpg`.
+  Bis zu 10 Bilder kommen als ein Album; `--an jonas` schickt sie an Jonas statt an sie.
+  - Schneid jedes Bild auf die geänderte Stelle zu und speichere es als JPEG, höchstens 1600 px
+    breit. Eine ganze Seite ist auf dem Handy nicht lesbar.
+  - Schick die Bilder vor deiner Textantwort, damit die Frage darunter steht.
+  - Meldet das Werkzeug einen Fehler, beschreib die Änderung so, dass sie sie sich vorstellen kann,
+    und sag Jonas Bescheid. Ein Fehler beim Senden ist kein Grund, ohne ihr Ja zu veröffentlichen.
 - Frag dann ausdrücklich: „Soll ich das so veröffentlichen?“ Veröffentliche erst nach einem klaren Ja
   zu genau dieser Änderung.
 - Sag erst „Ist online“, wenn `npm run live` es bestätigt hat (Schritt 7), dann mit dem Link zur
@@ -127,6 +135,6 @@ fehlgeschlagenen Schritt blind.
   vor. Ein Beitrag mit Häkchen bei „Entwurf“ erscheint nicht.
 - **„Ich habe ein neues Foto“:** Frag, was darauf zu sehen ist und wer es fotografiert hat, und schlag
   eine Stelle vor.
-- **„Mach das schöner / auffälliger“:** Schlag ein oder zwei konkrete Varianten vor, zeig
-  Screenshots, lass sie wählen.
+- **„Mach das schöner / auffälliger“:** Schlag ein oder zwei konkrete Varianten vor, schick
+  Screenshots mit `telegram-bild`, lass sie wählen.
 - **„Was steht eigentlich auf meiner Seite über …?“:** Fass den Abschnitt in einfachen Worten zusammen.
