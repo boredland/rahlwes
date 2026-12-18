@@ -16,8 +16,8 @@ import type { ArchiveAdapter, ProviderInfo } from './types'
  *
  * To add a provider: implement an `ArchiveAdapter` in `adapters/` (or a `LinkOutBuilder`
  * for a deep-link-only source), then list it below. The fan-out, the search endpoint, the
- * sources endpoint and the search UI all read from here, so nothing else needs touching
- * and the UI cannot drift from what the server queries.
+ * sources endpoint and the `archivsuche` skill all read from here, so nothing else needs
+ * touching and the choice offered cannot drift from what the server queries.
  *
  * Order is the display and interleave order.
  */
@@ -35,11 +35,11 @@ export const recordProviders: ArchiveAdapter[] = [
 
 export const linkOutProviders: LinkOutBuilder[] = linkOutBuilders
 
-/** Catalog metadata, safe to hand to the client island as props. */
+/** Catalog metadata, safe to hand out by the sources endpoint. */
 export const providerCatalog: ProviderInfo[] = [
   ...recordProviders.map((a) => ({ id: a.id, label: a.label, kind: a.role })),
   ...linkOutProviders.map((b) => ({ id: b.id, label: b.label, kind: 'linkout' as const })),
 ]
 
-/** Record/authority sources the user can toggle in the search UI. */
+/** Record/authority sources a search can be narrowed to. */
 export const selectableSources: ProviderInfo[] = providerCatalog.filter((p) => p.kind !== 'linkout')

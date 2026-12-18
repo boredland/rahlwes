@@ -51,7 +51,6 @@ the same URLs work against `http://localhost:4321`.
 | Dispatch | [/admin/newsletter/](https://next.rahlwes.eu/admin/newsletter/) | Send a newsletter marked *Bereit zum Versand* |
 | Mail preview | [/admin/preview?locale=de&slug=…](https://next.rahlwes.eu/admin/preview?locale=de&slug=example) | Renders one newsletter body as bare HTML |
 | Ausschreibungen | [/admin/cfps/](https://next.rahlwes.eu/admin/cfps/) | Collected calls (Stipendien, Preise, Residenzen, Aufträge) + digest recipients |
-| Archivsuche | [/admin/search/](https://next.rahlwes.eu/admin/search/) | Ankai's archive search, behind this site's login |
 | Admin-Übersicht | [/admin/](https://next.rahlwes.eu/admin/) | Links to all admin interfaces |
 
 The endpoints behind those pages, for when something needs poking by hand:
@@ -236,9 +235,9 @@ listed under [Admin surfaces](#admin-surfaces).
 
 ## Archive search
 
-`/admin/search/` searches the German and European archive systems that matter for
-research in the name of victims of National Socialism: one query fans out across EHRI,
-Arolsen, Kalliope, the Shoah-Memorial Frankfurt, the Jüdisches Museum collection,
+The archive search (`/api/admin/ankai/search`) searches the German and European archive
+systems that matter for research in the name of victims of National Socialism: one query
+fans out across EHRI, Arolsen, Kalliope, the Shoah-Memorial Frankfurt, the Jüdisches Museum collection,
 Arcinsys, the DDB and an ingested copy of the Bundesarchiv Gedenkbuch, with deep links to
 Yad Vashem, Matricula and NARA.
 
@@ -255,11 +254,14 @@ Keystatic guard replaces.
 | Fan-out, relevance ranking, parsers | `src/ankai/lib/` |
 | Provider catalog — the one place a source is registered | `src/ankai/providers.ts` |
 | Endpoints | `src/pages/api/admin/ankai/` |
-| UI | `src/pages/admin/search.astro` + `src/components/ArchiveSearch.tsx` |
+| Client | the `archivsuche` skill, `.claude/skills/archivsuche/` (there is no search page) |
 
 Adding a source is still a one-file change: implement an `ArchiveAdapter` and list it in
-`providers.ts`. The fan-out, the sources endpoint and the search UI all read from that
-catalog, so the toggles cannot drift from what the server queries.
+`providers.ts`. The fan-out and the sources endpoint both read from that catalog, so the
+skill's source choice cannot drift from what the server queries.
+
+The search page (`/admin/search/`) was removed on 2026-12-18 in favour of that skill: an
+agent asks the same endpoints with the owner's `gh auth token` as the Keystatic cookie.
 
 **Loading the Gedenkbuch.** The Bundesarchiv Gedenkbuch is the one source held locally
 rather than queried live: it is a stateful JSF app with no machine-readable URL, and its
