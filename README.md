@@ -105,6 +105,23 @@ Routing mirrors that: `src/pages/*` serves German, `src/pages/[locale]/*` serves
 the translated locales via `getStaticPaths`. A locale missing a home entry falls
 back to German rather than 404-ing.
 
+### Journal feed
+
+`/journal/rss.xml` and `/en/journal/rss.xml` are RSS 2.0 for the published
+(non-draft) journal entries of that language: title, link, date and the excerpt
+(or the SEO description when the excerpt is empty), no full text and no images.
+Every page links its language's feed with `<link rel="alternate">`. The routes
+are rendered by the Worker (`prerender = false`) because Workers Assets would
+serve a static `.xml` as `application/xml`.
+
+The Squarespace addresses keep working: `/journal?format=rss` and
+`/journal-en?format=rss` are answered in place by `serveLegacyFeed` in
+`src/worker.ts`. Both paths are in `assets.run_worker_first` in `wrangler.jsonc`,
+or Workers Assets would redirect them before the Worker sees the query; any other
+request for them is handed back to Assets. The seven articles that were in the old
+feeds keep their Squarespace guids (`LEGACY_GUIDS` in `src/journal-feed.ts`), so
+existing subscribers do not see them again as new.
+
 ## Newsletter
 
 Self-hosted, no third-party mailing platform. Editorial instructions are in

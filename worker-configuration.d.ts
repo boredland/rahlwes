@@ -11,6 +11,7 @@ interface __BaseEnv_Env {
 	NEWSLETTER_QUEUE: Queue;
 	CONTACT_LIMIT: RateLimit;
 	NEWSLETTER_LIMIT: RateLimit;
+	ASSETS: Fetcher;
 	FETCH_PROXY_URL: "https://fetch-proxy.jonas-strassel.de/";
 	GATEWAY_TIMEOUT_MS: "15000";
 	DEEPLX_URL: string;

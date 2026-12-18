@@ -53,7 +53,7 @@ Status values: TODO | IN PROGRESS | DONE | BLOCKED (with one-line reason) | REJE
 2. Apply migration `0007` to the remote D1 database (plan 003).
 3. Confirm permission to host the Nachgefragt trailer and its captions with Historisches Museum Frankfurt (plan 006; applies to the video that is already on staging too).
 4. DNS, Squarespace retirement, the Worker route for `rahlwes.eu` (plan 007 lists them).
-5. Decide whether the old RSS feed (`/journal?format=rss`) may disappear at cutover. Plan 007 records the answer in the checklist; building a feed or a query-string redirect is a **separate plan** (it needs `@astrojs/rss`, a branch in `src/worker.ts` and `run_worker_first` for `/journal*`, because `/journal/` is prerendered).
+5. ~~Decide whether the old RSS feed (`/journal?format=rss`) may disappear at cutover.~~ Done 2026-12-18: the feed was built (without `@astrojs/rss`, see `src/journal-feed.ts`), and the old address is answered in `src/worker.ts` with `run_worker_first` for `/journal` and `/journal-en` only. See *Journal feed* in the README and step 23 in `docs/CUTOVER.md`.
 
 ## Findings considered and rejected
 

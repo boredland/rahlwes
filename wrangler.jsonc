@@ -2,7 +2,7 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "rahlwes",
   "compatibility_date": "2026-08-26",
-  // `main` and `assets` are intentionally absent: the Astro Cloudflare adapter
+  // `main` and `assets.directory` are intentionally absent: the Astro Cloudflare adapter
   // generates those into dist/server/wrangler.json at build time, and setting them
   // here makes the build fail before dist exists.
   //
@@ -74,6 +74,11 @@
   // that one request with Error 1102 instead of quietly billing CPU until someone
   // notices — Workers bills CPU time, so an infinite loop is a bill, not just a hang.
   "limits": { "cpu_ms": 5000 },
+
+  // Only `binding` and `run_worker_first`: the adapter fills in the directory at build time.
+  // The two paths are the Squarespace journal feeds (`?format=rss`), which Workers Assets would
+  // otherwise answer with a redirect before the Worker sees the query; see serveLegacyFeed.
+  "assets": { "binding": "ASSETS", "run_worker_first": ["/journal", "/journal-en"] },
 
   "observability": { "enabled": true }
 }

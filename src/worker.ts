@@ -10,6 +10,7 @@ import { publishedLocale } from './i18n/config'
 import { isToken } from './newsletter/tokens'
 import { reconcileBounces } from './newsletter/suppressions'
 import { withSecurityHeaders } from './security-headers'
+import { legacyFeedLocale, LEGACY_FEED_PATHS } from './journal-feed'
 
 /** What `/api/admin/newsletter/dispatch` puts on the queue, one message per recipient. */
 export type SendMessage = {
@@ -235,10 +236,32 @@ function withoutGermanPrefix(request: Request): Request {
   return new Request(url, request)
 }
 
+/**
+ * Squarespace published the journal feed at `/journal?format=rss` (and the English one at
+ * `/journal-en?format=rss`), and that is the address existing subscribers poll. It is answered in
+ * place with the new feed rather than redirected, so a reader that does not follow redirects keeps
+ * working. The paths reach the Worker only through `run_worker_first`; any other request for them
+ * goes back to Workers Assets, which redirects as it would have without the Worker.
+ */
+async function serveLegacyFeed(request: Request, env: Env, context: ExecutionContext): Promise<Response | null> {
+  const url = new URL(request.url)
+  if (!LEGACY_FEED_PATHS[url.pathname]) return null
+  if (request.method !== 'GET' && request.method !== 'HEAD') return env.ASSETS.fetch(request)
+
+  const locale = legacyFeedLocale(url)
+  if (!locale) return env.ASSETS.fetch(request)
+
+  const feed = new URL(locale === 'de' ? '/journal/rss.xml' : `/${locale}/journal/rss.xml`, url)
+  return astro.fetch(new Request(feed, request), env, context)
+}
+
 export default {
   async fetch(original: Request, env: Env, context: ExecutionContext): Promise<Response> {
     const request = withoutGermanPrefix(original)
-    const handled = (await handleOneClickUnsubscribe(request, env)) ?? (await serveMedia(request, env))
+    const handled =
+      (await handleOneClickUnsubscribe(request, env)) ??
+      (await serveMedia(request, env)) ??
+      (await serveLegacyFeed(request, env, context))
     return withSecurityHeaders(handled ?? (await astro.fetch(request, env, context)))
   },
 

@@ -27,7 +27,6 @@ Stand der Prüfung: 2026-12-08, gegen die echte Lage gelesen (Cloudflare-API, DN
 | 4 Web-Analytics-Token | entscheiden, dann ich | Siehe Schritt 4 |
 | 11a DNS-Einträge löschen | ich, nach deiner Freigabe | Schaltet die Seite um, nicht rückholbar ohne Schritt R |
 | 15, 16 Search Console, Bing | Anka | Eigenes Konto, Domain-Bestätigung |
-| 19 RSS | Anka | Entscheidung |
 
 ## Vor dem Umschalten (alles noch auf next.rahlwes.eu)
 
@@ -79,7 +78,7 @@ Wenn Schritt 17 rot bleibt oder die Seite nicht erreichbar ist, **in dieser Reih
 20. Bing Webmaster Tools: Sitemap einreichen (Copilot antwortet aus Bings Index).
 21. Mit einer eigenen Adresse (nicht `@example.com`) den Newsletter abonnieren und prüfen, dass der Bestätigungslink auf `rahlwes.eu` zeigt (`SITE_ORIGIN`).
 22. README und REDAKTION.md: `next.rahlwes.eu` durch `rahlwes.eu` ersetzen; ebenso `.env.example` (Zeilen 11–12) und die User-Agent-Texte in `src/ankai/lib/http.ts` (Zeile 3) und `scripts/scrape-cfps.mjs` (Zeile 17).
-23. RSS-Abonnenten der alten Seite verlieren den Feed (`/journal?format=rss` liefert danach HTML, heute auf der alten Seite `application/rss+xml`). Entscheidung der Betreiberin: keine RSS-Ausgabe.
+23. RSS: **erledigt, nichts zu tun.** Die neue Seite beantwortet die alten Feed-Adressen `/journal?format=rss` und `/journal-en?format=rss` selbst mit `application/rss+xml` (`serveLegacyFeed` in `src/worker.ts`, über `run_worker_first`), dazu die neuen `/journal/rss.xml` und `/en/journal/rss.xml`. Die Beiträge der alten Feeds (sechs deutsche, ein englischer) behalten ihre Squarespace-GUIDs, Abonnenten bekommen sie also nicht doppelt. Nach dem Umschalten prüfen: `curl -sI 'https://rahlwes.eu/journal?format=rss' | grep -i content-type` zeigt `application/rss+xml`. Auf Jonas' Auftrag gebaut (2026-12-18); die frühere Notiz „keine RSS-Ausgabe“ gilt nicht mehr.
 24. `docs/dns-backup-rahlwes.eu.json` und `scripts/restore-squarespace-dns.mjs` behalten, bis die Squarespace-Seite nicht mehr gebraucht wird. Danach löschen: Die Sicherung enthält die Squarespace-Adressen, die dann veraltet sind.
 
 Quellen für die Reihenfolge in Schritt 16: Cloudflare-Doku „Custom Domains" („You cannot create a Custom
