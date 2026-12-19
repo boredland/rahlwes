@@ -1,6 +1,5 @@
 import { arcinsysAdapter } from './adapters/arcinsys'
 import { arolsenAdapter } from './adapters/arolsen'
-import { ddbAdapter } from './adapters/ddb'
 import { ehriAdapter } from './adapters/ehri'
 import { jmfCollectionAdapter } from './adapters/jmf-collection'
 import { kalliopeAdapter } from './adapters/kalliope'
@@ -23,7 +22,6 @@ import type { ArchiveAdapter, ProviderInfo } from './types'
  */
 export const recordProviders: ArchiveAdapter[] = [
   ehriAdapter,
-  ddbAdapter,
   arcinsysAdapter,
   createD1Adapter('gedenkbuch', 'Bundesarchiv Gedenkbuch'),
   shoahFrankfurtAdapter,

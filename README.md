@@ -255,8 +255,8 @@ listed under [Admin surfaces](#admin-surfaces).
 The archive search (`/api/admin/ankai/search`) searches the German and European archive
 systems that matter for research in the name of victims of National Socialism: one query
 fans out across EHRI, Arolsen, Kalliope, the Shoah-Memorial Frankfurt, the Jüdisches Museum collection,
-Arcinsys, the DDB and an ingested copy of the Bundesarchiv Gedenkbuch, with deep links to
-Yad Vashem, Matricula and NARA.
+Arcinsys, Yad Vashem and an ingested copy of the Bundesarchiv Gedenkbuch, with deep links to
+Matricula and NARA. The Deutsche Digitale Bibliothek was dropped on 2026-12-19.
 
 This was Ankai, a standalone HonoX worker on `search.rahlwes.eu`. It moved here in full
 and that worker and its repository were deleted on 2026-08-30; this is now the only copy.
@@ -272,6 +272,7 @@ Keystatic guard replaces.
 | Provider catalog — the one place a source is registered | `src/ankai/providers.ts` |
 | Endpoints | `src/pages/api/admin/ankai/` |
 | Client | the `archivsuche` skill, `.claude/skills/archivsuche/` (there is no search page) |
+| Saved searches | the `suchabo` skill, `.claude/skills/suchabo/` (weekly check for new hits) |
 
 Adding a source is still a one-file change: implement an `ArchiveAdapter` and list it in
 `providers.ts`. The fan-out and the sources endpoint both read from that catalog, so the
@@ -316,10 +317,24 @@ push access to the content repo rather than the shared password Ankai used. That
 standalone worker used, so nothing had to be migrated. They are prefixed because a bare
 `DB` or `CACHE` would read as this site's own.
 
-**Optional upstream secrets.** `DDB_API_KEY` enables the DDB adapter; `FETCH_PROXY_TOKEN`
-(with `FETCH_PROXY_URL`) enables Arcinsys and Yad Vashem. Without them those sources
-report `stale` and every other source still answers — a missing key degrades one adapter,
-never the request.
+**Optional upstream secret.** `FETCH_PROXY_TOKEN` (with `FETCH_PROXY_URL`, a plain var in
+`wrangler.jsonc`) enables Arcinsys and Yad Vashem. Without it those two report
+`not-configured` and every other source still answers.
+
+**Per-source state.** Every source in `perSource` carries a `state`: `ok` and `no-hits` are
+answers; `not-configured` (a secret is missing), `unreachable` (error, timeout, or a page we
+no longer parse) and `empty` (the local Gedenkbuch copy has no rows) mean the source said
+nothing. Adapters signal the last three by throwing `SourceUnavailable`
+(`src/ankai/lib/unavailable.ts`), never by returning an empty list: until 2026-12-19 a
+missing token, Arolsen's outage and the never-loaded Gedenkbuch all came back as
+"0 hits", indistinguishable from a person with no records.
+
+**Saved searches.** `.claude/skills/suchabo/search-watch.mjs` stores searches in
+`~/.orca/bots/rahlbot/suchabos/suchabos.json` and, run weekly, reports hits it has not seen
+per search and source (key: source plus id, else source plus link). A source that did not
+answer keeps its previous state, so its new hits surface on the next run that reaches it
+instead of being swallowed. Tested offline in `test/suchabo.test.ts` with a fake search
+script.
 
 **Sensitive data.** These records concern persecuted and named individuals. Only
 finding-aid metadata that the upstreams publish openly is stored; everything else is
@@ -329,7 +344,7 @@ Spruchkammer file → `perpetrator`), never a verdict about a person.
 **Tests.** Two layers, split so ordinary runs stay deterministic while upstream changes
 still get caught.
 
-`npm test` runs 55 offline tests — adapters against a mocked `fetch` with canned upstream
+`npm test` runs the offline tests in `test/ankai/` — adapters against a mocked `fetch` with canned upstream
 shapes, plus the parsers, the fan-out and relevance ranking. No network, so a regression in
 our mapping code fails immediately.
 
@@ -341,7 +356,9 @@ diagnosable break and a search that silently returns nothing.
 
 Throttling is not drift. Arolsen and Arcinsys both rate-limit hard, so those tests skip on
 a timeout or non-200 and only fail on a genuine shape change. Yad Vashem needs the
-fetch-proxy and skips itself without `FETCH_PROXY_TOKEN`.
+fetch-proxy and skips itself without `FETCH_PROXY_TOKEN`. On 2026-12-19 this repository had
+neither the `FETCH_PROXY_TOKEN` secret nor the `FETCH_PROXY_URL` variable the workflow reads,
+so that test has never run in CI.
 
 The `Archivquellen prüfen` workflow runs it daily at 06:00 UTC, so upstream breakage
 surfaces as a failed scheduled run rather than as an empty result page weeks later.

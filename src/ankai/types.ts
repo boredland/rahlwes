@@ -51,7 +51,6 @@ export interface AdapterResult {
   records: ArchiveRecord[]
   total?: number
   cursor?: string
-  degraded?: boolean
 }
 
 /**
@@ -70,7 +69,6 @@ export interface Ctx {
 export interface AnkaiEnv {
   ANKAI_DB: D1Database
   ANKAI_CACHE: KVNamespace
-  DDB_API_KEY?: string
   EHRI_TOKEN?: string
   GATEWAY_TIMEOUT_MS?: string
   FETCH_PROXY_URL?: string
@@ -92,12 +90,21 @@ export interface LinkOut {
   note?: string
 }
 
+/**
+ * What a source did with one query. Only `ok` and `no-hits` are answers; the other three
+ * mean the source said nothing, and a client must not read that as "nothing found".
+ * - `not-configured`: a secret the adapter needs is missing on the Worker.
+ * - `unreachable`: the archive failed, timed out or answered in a shape we no longer parse.
+ * - `empty`: a locally held copy has no entries at all (the Gedenkbuch before its import).
+ */
+export type SourceState = 'ok' | 'no-hits' | 'not-configured' | 'unreachable' | 'empty'
+
 export interface PerSourceStatus {
   ok: boolean
+  state: SourceState
   total?: number
   returned?: number
   cursor?: string
-  stale?: boolean
   error?: string
 }
 

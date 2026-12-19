@@ -1,7 +1,7 @@
 import type { ArchiveRecord, PersonQuery } from "../types";
 
 /**
- * Cross-source relevance scoring. Upstreams (EHRI Solr, Arolsen phonetic, DDB cursor, …)
+ * Cross-source relevance scoring. Upstreams (EHRI Solr, Arolsen phonetic, Kalliope SRU, …)
  * don't expose comparable relevance scores, so we can't merge on theirs. Instead we score
  * each *normalized* record uniformly, giving one scale every source shares.
  *

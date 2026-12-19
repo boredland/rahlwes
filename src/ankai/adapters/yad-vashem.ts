@@ -1,4 +1,5 @@
-import { proxyConfigured, proxySession } from "../lib/fetch-proxy";
+import { proxySession, requireProxy } from "../lib/fetch-proxy";
+import { SourceUnavailable } from "../lib/unavailable";
 import { excerpt } from "../lib/text";
 import type { AdapterResult, ArchiveAdapter, ArchiveRecord, Ctx, PersonQuery } from "../types";
 
@@ -14,8 +15,13 @@ const SITE = "https://collections.yadvashem.org";
  * fetch nor a single proxied request works. We drive it through the fetch-proxy's session
  * mode (both calls in one browser context, shared cookie jar, non-blocked IP):
  *   1. BuidSpesificResultsQuery?tabName=victim — registers the name query in the session.
- *   2. GetDataResultsQuery?...&cardType=namesCard&tabName=other — reads the filtered results.
- * (Verified live: surname "Rosenzweig" returns real name cards, not the unfiltered default.)
+ *   2. GetDataResultsQuery?...&cardType=namesCard&tabName=victim — reads it back.
+ * The tab must match: the site registers one query per tab (victim, submitter, other) and
+ * reads each with its own name. Reading `tabName=other` after building `victim`, as this
+ * adapter did until 2026-12-19, returns the same 7 default cards for every name.
+ * The site has separate first- and last-name fields, and a full name in the last-name
+ * field finds nothing ("Anne Frank": 0, first "Anne" + last "Frank": 118), so the last
+ * word goes to the surname and the rest to the given name.
  */
 export const yadVashemAdapter: ArchiveAdapter = {
   id: "yadvashem",
@@ -24,13 +30,12 @@ export const yadVashemAdapter: ArchiveAdapter = {
 
   async search(q: PersonQuery, ctx: Ctx): Promise<AdapterResult> {
     if (!q.name) return { records: [] };
-    if (!proxyConfigured(ctx.env)) return { records: [], degraded: true };
+    requireProxy(ctx.env);
 
-    // The site splits the typed name across first/last; we don't know which is which, so
-    // put the whole term in the last-name/maiden field (yvSynonym also catches first names).
+    const { first, last } = splitName(q.name);
     const build = [
-      { fieldsNames: ["first_name_search_en"], valueToSearch: "", searchType: "yvSynonym", useLang: false, queryOperator: 1 },
-      { fieldsNames: ["last_name_search_en", "maiden_name_search_en"], valueToSearch: q.name, searchType: "yvSynonym", useLang: false, queryOperator: 1 },
+      { fieldsNames: ["first_name_search_en"], valueToSearch: first, searchType: "yvSynonym", useLang: false, queryOperator: 1 },
+      { fieldsNames: ["last_name_search_en", "maiden_name_search_en"], valueToSearch: last, searchType: "yvSynonym", useLang: false, queryOperator: 1 },
       { fieldsNames: ["place_birth_search_en", "place_war_search_en", "place_death_search_en", "place_permanent_search_en"], valueToSearch: "", searchType: "yvSynonym", useLang: false, queryOperator: 1 },
     ];
     const readBody = {
@@ -47,7 +52,7 @@ export const yadVashemAdapter: ArchiveAdapter = {
       [
         { url: `${API}/BuidSpesificResultsQuery?tabName=victim`, method: "POST", body: build },
         {
-          url: `${API}/GetDataResultsQuery?valueToSearch=null&pageNumber=${page}&pageSize=${q.limit}&lang=en&cardType=namesCard&tabName=other`,
+          url: `${API}/GetDataResultsQuery?valueToSearch=null&pageNumber=${page}&pageSize=${q.limit}&lang=en&cardType=namesCard&tabName=victim`,
           method: "POST",
           body: readBody,
         },
@@ -55,13 +60,23 @@ export const yadVashemAdapter: ArchiveAdapter = {
       ctx.signal,
     );
 
-    const cards = result?.cards ?? [];
+    if (!result || !Array.isArray(result.cards)) {
+      throw new SourceUnavailable("unreachable", "Yad Vashem answered without a card list (protocol changed?)");
+    }
+    const cards = result.cards;
     const records = cards.map((c) => toRecord(c));
-    const total = result?.count;
+    const total = result.count;
     const cursor = total !== undefined && offset + records.length < total ? String(offset + q.limit) : undefined;
     return { records, total, cursor };
   },
 };
+
+/** "Anne Frank" → first "Anne", last "Frank"; a single word is taken as the surname. */
+export function splitName(name: string): { first: string; last: string } {
+  const words = name.trim().split(/\s+/);
+  const last = words.pop() ?? "";
+  return { first: words.join(" "), last };
+}
 
 interface YadVashemCard {
   id: string | number;

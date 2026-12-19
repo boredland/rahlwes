@@ -2,12 +2,13 @@ import { afterEach, describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { arcinsysAdapter } from "../../src/ankai/adapters/arcinsys";
 import { arolsenAdapter } from "../../src/ankai/adapters/arolsen";
-import { ddbAdapter } from "../../src/ankai/adapters/ddb";
 import { ehriAdapter } from "../../src/ankai/adapters/ehri";
 import { kalliopeAdapter } from "../../src/ankai/adapters/kalliope";
 import { shoahFrankfurtAdapter } from "../../src/ankai/adapters/shoah-frankfurt";
 import { yadVashemAdapter } from "../../src/ankai/adapters/yad-vashem";
+import { createD1Adapter } from "../../src/ankai/adapters/local-d1";
 import { expandNameVariants } from "../../src/ankai/lib/gnd";
+import { SourceUnavailable } from "../../src/ankai/lib/unavailable";
 import type { Ctx, AnkaiEnv } from "../../src/ankai/types";
 import { installMockFetch, memoryKv, noSignal, type MockFetch } from "./helpers/mock-fetch";
 
@@ -86,62 +87,12 @@ describe("EHRI adapter", () => {
   });
 });
 
-describe("DDB adapter", () => {
-  it("degrades (no throw) when no API key is configured", async () => {
-    const res = await ddbAdapter.search({ name: "Frankfurt", limit: 5 }, ctx());
-    expect(res.records).toHaveLength(0);
-    expect(res.degraded).toBe(true);
-  });
-
-  it("restricts to the archive sector, uses cursorMark, and maps docs", async () => {
-    mock = installMockFetch([
-      {
-        match: "/search",
-        body: {
-          numberOfResults: 3,
-          nextCursorMark: "MARK2",
-          results: [{ docs: [{ id: "XYZ", label: "Entschädigungsakte", type: "mediatype_002", provider: "HHStA" }] }],
-        },
-      },
-    ]);
-    const res = await ddbAdapter.search({ name: "Fleisch", limit: 20 }, ctx({ DDB_API_KEY: "k" }));
-    const url = mock.calls[0]!.url;
-    expect(url).toContain("sector_fct=sec_02");
-    expect(url).toContain("cursorMark=*"); // first page sentinel
-    expect(url).toContain("oauth_consumer_key=k");
-    expect(res.total).toBe(3);
-    expect(res.cursor).toBe("MARK2");
-    expect(res.records[0]).toMatchObject({ source: "ddb", sourceId: "XYZ", title: "Entschädigungsakte", holdingInstitution: "HHStA" });
-  });
-
-  it("stops paging when the cursorMark stops advancing", async () => {
-    mock = installMockFetch([{ match: "/search", body: { numberOfResults: 1, nextCursorMark: "SAME", results: [{ docs: [{ id: "A" }] }] } }]);
-    const res = await ddbAdapter.search({ name: "x", limit: 20, cursor: "SAME" }, ctx({ DDB_API_KEY: "k" }));
-    expect(res.cursor).toBeUndefined();
-  });
-
-  it("never puts the API key into an error when DDB answers with an error status", async () => {
-    mock = installMockFetch([{ match: "/search", status: 429, body: { error: "slow down" } }]);
-    const error = await ddbAdapter
-      .search({ name: "Frankfurt", limit: 5 }, ctx({ DDB_API_KEY: "test-key-123" }))
-      .catch((e: unknown) => e as Error);
-    expect(error).toBeInstanceOf(Error);
-    expect((error as Error).message).toMatch(/HTTP 429/);
-    expect((error as Error).message).not.toContain("test-key-123");
-  });
-
-  it("still sends the key to DDB", async () => {
-    mock = installMockFetch([{ match: "/search", body: { numberOfResults: 0, results: [] } }]);
-    await ddbAdapter.search({ name: "Frankfurt", limit: 5 }, ctx({ DDB_API_KEY: "test-key-123" }));
-    expect(mock.calls[0]!.url).toContain("oauth_consumer_key=test-key-123");
-  });
-
-  it("keeps the host and path in the error so a failing source can still be diagnosed", async () => {
-    mock = installMockFetch([{ match: "/search", status: 500, body: "boom" }]);
-    const error = await ddbAdapter
-      .search({ name: "Frankfurt", limit: 5 }, ctx({ DDB_API_KEY: "test-key-123" }))
-      .catch((e: unknown) => e as Error);
-    expect((error as Error).message).toMatch(/api\.deutsche-digitale-bibliothek\.de\/search/);
+describe("upstream error messages", () => {
+  it("keep host and path but drop the query string, where a key could travel", async () => {
+    mock = installMockFetch([{ match: "/api/v1/search", status: 500, body: "boom" }]);
+    const error = await ehriAdapter.search({ name: "Frankfurt", limit: 5 }, ctx()).catch((e: unknown) => e as Error);
+    expect((error as Error).message).toMatch(/portal\.ehri-project\.eu\/api\/v1\/search -> HTTP 500/);
+    expect((error as Error).message).not.toContain("Frankfurt");
   });
 });
 
@@ -212,11 +163,41 @@ describe("Arolsen adapter (undocumented ITS-WS.asmx protocol)", () => {
     expect(res.records[0]!.accessNote).toMatch(/Sensitive/);
   });
 
-  it("degrades when the query build fails", async () => {
+  it("reports unreachable, not an empty list, when the query build fails", async () => {
     mock = installMockFetch([{ match: "BuildQueryGlobalForAngular", body: { d: false } }]);
+    await expect(arolsenAdapter.search({ name: "x", limit: 20 }, ctx())).rejects.toMatchObject({ state: "unreachable" });
+  });
+
+  it("names the HTTP status when the backend is down (503 on 2026-12-18)", async () => {
+    mock = installMockFetch([{ match: "BuildQueryGlobalForAngular", status: 503, body: "The service is unavailable." }]);
+    const error = await arolsenAdapter.search({ name: "x", limit: 20 }, ctx()).catch((e: unknown) => e);
+    expect(error).toBeInstanceOf(SourceUnavailable);
+    expect((error as SourceUnavailable).state).toBe("unreachable");
+    expect((error as Error).message).toMatch(/HTTP 503 \(archive down or in maintenance\)/);
+  });
+
+  it("reports unreachable when a 200 answer is a maintenance page instead of JSON", async () => {
+    mock = installMockFetch([
+      { match: "BuildQueryGlobalForAngular", body: "<html>Wartung</html>", headers: { "content-type": "text/html" } },
+    ]);
+    await expect(arolsenAdapter.search({ name: "x", limit: 20 }, ctx())).rejects.toThrow(/not JSON/);
+  });
+
+  it("reports unreachable when the person list is missing, but answers an empty list as no hits", async () => {
+    mock = installMockFetch([
+      { match: "BuildQueryGlobalForAngular", body: { d: true } },
+      { match: "GetPersonList", body: { d: null } },
+    ]);
+    await expect(arolsenAdapter.search({ name: "x", limit: 20 }, ctx())).rejects.toMatchObject({ state: "unreachable" });
+    mock.restore();
+
+    mock = installMockFetch([
+      { match: "BuildQueryGlobalForAngular", body: { d: true } },
+      { match: "GetPersonList", body: { d: [] } },
+    ]);
     const res = await arolsenAdapter.search({ name: "x", limit: 20 }, ctx());
     expect(res.records).toHaveLength(0);
-    expect(res.degraded).toBe(true);
+    expect(res.total).toBe(0);
   });
 
   it("re-ranks the phonetic dump: surfaces real matches, drops noise", async () => {
@@ -262,10 +243,31 @@ describe("Arcinsys adapter (on-demand via fetch-proxy render)", () => {
     expect(res.records.some((r) => r.sourceId === "4267937")).toBe(true);
   });
 
-  it("degrades (no throw) when the proxy is not configured", async () => {
-    const res = await arcinsysAdapter.search({ name: "x", limit: 5 }, ctx());
-    expect(res.records).toHaveLength(0);
-    expect(res.degraded).toBe(true);
+  it("reports not-configured, naming the missing secret, when the proxy token is absent", async () => {
+    const error = await arcinsysAdapter
+      .search({ name: "x", limit: 5 }, ctx({ FETCH_PROXY_URL: "https://proxy.example/" }))
+      .catch((e: unknown) => e);
+    expect(error).toMatchObject({ state: "not-configured" });
+    expect((error as Error).message).toBe("FETCH_PROXY_TOKEN not set on the Worker");
+  });
+
+  it("reads the total from the table footer, not from the rendered first page", async () => {
+    mock = installMockFetch([{ match: "proxy.example", body: resultsHtml, headers: { "content-type": "text/html" } }]);
+    const res = await arcinsysAdapter.search({ name: "rene weiss", limit: 50 }, ctx(proxyEnv));
+    expect(res.total).toBe(25); // "1 bis 10 von 25 Einträgen"
+  });
+
+  it("answers no hits when Arcinsys says so, and unreachable for any other page", async () => {
+    const noHits = `<div class="errorsAndMessagesBox"><ul class="actionMessage"><li>Your search produced no results.</li></ul></div>`;
+    mock = installMockFetch([{ match: "proxy.example", body: noHits, headers: { "content-type": "text/html" } }]);
+    const res = await arcinsysAdapter.search({ name: "xqzv", limit: 5 }, ctx({ ...proxyEnv, ANKAI_CACHE: memoryKv() }));
+    expect(res).toEqual({ records: [], total: 0 });
+    mock.restore();
+
+    mock = installMockFetch([{ match: "proxy.example", body: "<html>Access denied</html>", headers: { "content-type": "text/html" } }]);
+    await expect(
+      arcinsysAdapter.search({ name: "xqzv", limit: 5 }, ctx({ ...proxyEnv, ANKAI_CACHE: memoryKv() })),
+    ).rejects.toMatchObject({ state: "unreachable" });
   });
 
   it("serves a repeated query from KV without re-hitting the proxy", async () => {
@@ -368,6 +370,9 @@ describe("Yad Vashem adapter (session proxy)", () => {
     expect(steps).toHaveLength(2);
     expect(steps[0]!.url).toContain("BuidSpesificResultsQuery");
     expect(steps[1]!.url).toContain("GetDataResultsQuery");
+    // Build and read must name the same tab; reading "other" returned 7 default cards for any name.
+    expect(steps[0]!.url).toContain("tabName=victim");
+    expect(steps[1]!.url).toContain("tabName=victim");
     expect(JSON.stringify(steps[0]!.body)).toContain("Margulis");
 
     expect(res.total).toBe(50);
@@ -382,10 +387,22 @@ describe("Yad Vashem adapter (session proxy)", () => {
     expect(res.records[0]!.preview).toContain("murdered");
   });
 
-  it("degrades (no throw) when the proxy is not configured", async () => {
-    const res = await yadVashemAdapter.search({ name: "x", limit: 5 }, ctx());
-    expect(res.records).toHaveLength(0);
-    expect(res.degraded).toBe(true);
+  it("reports not-configured when the proxy is not configured", async () => {
+    await expect(yadVashemAdapter.search({ name: "x", limit: 5 }, ctx())).rejects.toMatchObject({ state: "not-configured" });
+  });
+
+  it("splits the name into given name and surname, as the site's own form does", async () => {
+    mock = installMockFetch([{ match: "proxy.example", body: { count: 0, cards: [] } }]);
+    await yadVashemAdapter.search({ name: "Anne Frank", limit: 5 }, ctx(env));
+    const steps = JSON.parse(mock.calls[0]!.body!) as { body: { fieldsNames: string[]; valueToSearch: string }[] }[];
+    const field = (name: string) => steps[0]!.body.find((f) => f.fieldsNames.includes(name))!.valueToSearch;
+    expect(field("first_name_search_en")).toBe("Anne");
+    expect(field("last_name_search_en")).toBe("Frank");
+  });
+
+  it("reports unreachable when the answer has no card list", async () => {
+    mock = installMockFetch([{ match: "proxy.example", body: { message: "error" } }]);
+    await expect(yadVashemAdapter.search({ name: "x", limit: 5 }, ctx(env))).rejects.toMatchObject({ state: "unreachable" });
   });
 });
 
@@ -405,5 +422,28 @@ describe("GND name expansion", () => {
     expect(variants).toContain("Lévy, Max");
     expect(new Set(variants).size).toBe(variants.length); // deduped
     expect(variants).not.toContain("ignore me"); // 670 not a name field
+  });
+});
+
+describe("local D1 copy (Gedenkbuch)", () => {
+  // Just enough of D1 for the adapter: a batch of (count, page) and the "holds anything?" probe.
+  const fakeDb = (count: number, held: boolean) => {
+    const statement = { bind: () => statement, first: async () => (held ? { 1: 1 } : null) };
+    return {
+      prepare: () => statement,
+      batch: async () => [{ results: [{ n: count }] }, { results: [] }],
+    } as unknown as D1Database;
+  };
+  const gedenkbuch = createD1Adapter("gedenkbuch", "Bundesarchiv Gedenkbuch");
+
+  it("reports an empty copy as empty, not as no hits", async () => {
+    await expect(gedenkbuch.search({ name: "Ehrlich", limit: 5 }, ctx({ ANKAI_DB: fakeDb(0, false) }))).rejects.toMatchObject({
+      state: "empty",
+    });
+  });
+
+  it("answers no hits when the copy holds entries but none match", async () => {
+    const res = await gedenkbuch.search({ name: "Ehrlich", limit: 5 }, ctx({ ANKAI_DB: fakeDb(0, true) }));
+    expect(res).toMatchObject({ records: [], total: 0 });
   });
 });

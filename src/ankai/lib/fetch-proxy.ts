@@ -1,4 +1,5 @@
 import type { AnkaiEnv } from "../types";
+import { SourceUnavailable } from "./unavailable";
 
 /**
  * Client for our fetch-proxy (github.com/boredland/fetch-proxy). Some upstreams block
@@ -22,6 +23,13 @@ export interface ProxyOptions {
 
 export function proxyConfigured(env: AnkaiEnv): boolean {
   return !!(env.FETCH_PROXY_URL && env.FETCH_PROXY_TOKEN);
+}
+
+/** For an adapter that cannot work without the proxy: names the missing setting. */
+export function requireProxy(env: AnkaiEnv): void {
+  if (proxyConfigured(env)) return;
+  const missing = [!env.FETCH_PROXY_URL && "FETCH_PROXY_URL", !env.FETCH_PROXY_TOKEN && "FETCH_PROXY_TOKEN"].filter(Boolean);
+  throw new SourceUnavailable("not-configured", `${missing.join(" and ")} not set on the Worker`);
 }
 
 /** Fetch a URL through the proxy and return the response body as text. Throws if unconfigured. */

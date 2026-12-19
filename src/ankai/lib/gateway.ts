@@ -1,4 +1,5 @@
 import { rankAcrossSources } from "./relevance";
+import { SourceUnavailable } from "./unavailable";
 import type {
   AdapterResult,
   ArchiveAdapter,
@@ -51,10 +52,16 @@ export async function fanOut(
   const nextCursors: Record<string, string> = {};
 
   const searchable = deps.adapters.filter((a) => a.role !== "linkout");
+  // An abort surfaces as "The operation was aborted", which does not say that the archive
+  // simply did not answer in time.
+  const timedOut = new Set<string>();
   const settled = await Promise.allSettled(
     searchable.map((adapter) => {
       const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), deps.timeoutMs);
+      const timer = setTimeout(() => {
+        timedOut.add(adapter.id);
+        controller.abort();
+      }, deps.timeoutMs);
       const ctx: Ctx = { env, signal: controller.signal };
       const scoped: PersonQuery = { ...query, cursor: cursors[adapter.id] };
       return adapter
@@ -73,19 +80,22 @@ export async function fanOut(
       const [, result] = outcome.value;
       perSource[adapter.id] = {
         ok: true,
+        state: result.records.length || result.total ? "ok" : "no-hits",
         total: result.total,
         returned: result.records.length,
         cursor: result.cursor,
-        stale: result.degraded,
       };
       if (result.cursor) nextCursors[adapter.id] = result.cursor;
       byAdapter.push({ records: result.records });
     } else {
       const reason = outcome.reason;
-      perSource[adapter.id] = {
-        ok: false,
-        error: reason instanceof Error ? reason.message : String(reason),
-      };
+      perSource[adapter.id] = timedOut.has(adapter.id)
+        ? { ok: false, state: "unreachable", error: `no answer within ${deps.timeoutMs / 1000} s` }
+        : {
+            ok: false,
+            state: reason instanceof SourceUnavailable ? reason.state : "unreachable",
+            error: reason instanceof Error ? reason.message : String(reason),
+          };
       byAdapter.push({ records: [] });
     }
   }

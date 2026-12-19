@@ -147,5 +147,7 @@ describe.skipIf(!enabled || !proxyEnv.FETCH_PROXY_URL || !proxyEnv.FETCH_PROXY_T
     expect(r.source).toBe("yadvashem");
     expect(r.personName).toBeTruthy();
     expect(r.landingUrl).toContain("/names/");
+    // The query must actually filter: a mismatched tab returned the same 7 cards for any name.
+    expect(res.records.some((x) => /rosen/i.test(x.personName ?? ""))).toBe(true);
   });
 });

@@ -1,4 +1,5 @@
 import { USER_AGENT } from "../lib/http";
+import { SourceUnavailable } from "../lib/unavailable";
 import type { AdapterResult, ArchiveAdapter, ArchiveRecord, Ctx, PersonQuery } from "../types";
 
 const FRONTEND = "https://collections.arolsen-archives.org/";
@@ -17,6 +18,11 @@ const WS = "https://collections-server.arolsen-archives.org/ITS-WS.asmx";
  *   2. POST BuildQueryGlobalForAngular {uniqueId,lang,archiveIds,strSearch,synSearch} -> {"d":true}
  *   3. POST GetPersonList {uniqueId,lang,rowNum,orderBy,orderType} -> {"d":[{DescId,LastName,...}]}
  * All calls must carry the same uniqueId + cookies to land on the same session.
+ *
+ * Every way this can fail throws `SourceUnavailable`, never an empty list: on 2026-12-18
+ * the frontend answered 503 ("The service is unavailable") and the backend did not answer
+ * at all, and an empty list would have read as "Arolsen has nothing on this person".
+ * A hung backend is cut off by the gateway's timeout.
  */
 export const arolsenAdapter: ArchiveAdapter = {
   id: "arolsen",
@@ -38,21 +44,27 @@ export const arolsenAdapter: ArchiveAdapter = {
     // BuildQuery creates the server-side session; its Set-Cookie (ASP.NET_SessionId + the
     // TS load-balancer cookie) MUST be replayed on GetPersonList or the query state is lost
     // and the list comes back empty. Workers expose response cookies via getSetCookie().
-    const build = await callWsRaw(
+    const build = await callWs<boolean>(
       "BuildQueryGlobalForAngular",
       { uniqueId, lang: "en", archiveIds: [], strSearch: q.name, synSearch: true },
       baseHeaders,
       ctx.signal,
     );
-    if (build.data !== true) return { records: [], degraded: true };
+    if (build.data !== true) {
+      throw new SourceUnavailable("unreachable", "Arolsen did not accept the query (BuildQueryGlobalForAngular returned no true; protocol changed?)");
+    }
 
     const headers = build.cookie ? { ...baseHeaders, cookie: build.cookie } : baseHeaders;
-    const rows = await callWs<ArolsenPerson[]>(
+    const list = await callWs<ArolsenPerson[]>(
       "GetPersonList",
       { uniqueId, lang: "en", rowNum: 0, orderBy: "LastName", orderType: "asc" },
       headers,
       ctx.signal,
     );
+    if (!Array.isArray(list.data)) {
+      throw new SourceUnavailable("unreachable", "Arolsen GetPersonList returned no list (session lost or protocol changed?)");
+    }
+    const rows = list.data;
 
     // Arolsen's phonetic search returns a large (~1000), alphabetically-sorted fuzzy block
     // where the actual matches for the query are scattered and buried under soundalikes.
@@ -61,7 +73,7 @@ export const arolsenAdapter: ArchiveAdapter = {
     // phonetic dump size.
     const tokens = (q.name.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? []).filter((t) => t.length >= 2);
     const seen = new Set<string>();
-    const ranked = (rows ?? [])
+    const ranked = rows
       .filter((p) => {
         // Collapse exact duplicate document records (same DescId) the backend repeats.
         const key = p.DescId ?? String(p.ObjId ?? "");
@@ -132,24 +144,10 @@ interface ArolsenPerson {
   Signature?: string;
 }
 
-interface WsRawResult<T> {
+interface WsResult<T> {
   data: T | null;
+  /** The session cookies the response set, for replay on the next call. */
   cookie?: string;
-}
-
-/** Like callWs, but also returns the session cookies the response set, for replay. */
-async function callWsRaw<T>(
-  method: string,
-  body: Record<string, unknown>,
-  headers: Record<string, string>,
-  signal: AbortSignal,
-): Promise<WsRawResult<T>> {
-  const res = await fetch(`${WS}/${method}`, { method: "POST", headers, body: JSON.stringify(body), signal });
-  if (!res.ok) throw new Error(`arolsen ${method} -> HTTP ${res.status}`);
-  const setCookies = res.headers.getSetCookie();
-  const cookie = setCookies.length ? setCookies.map((c) => c.split(";")[0]!.trim()).join("; ") : undefined;
-  const json = (await res.json()) as { d?: T };
-  return { data: json.d ?? null, cookie };
 }
 
 async function callWs<T>(
@@ -157,16 +155,21 @@ async function callWs<T>(
   body: Record<string, unknown>,
   headers: Record<string, string>,
   signal: AbortSignal,
-): Promise<T | null> {
-  const res = await fetch(`${WS}/${method}`, {
-    method: "POST",
-    headers,
-    body: JSON.stringify(body),
-    signal,
-  });
-  if (!res.ok) throw new Error(`arolsen ${method} -> HTTP ${res.status}`);
-  const json = (await res.json()) as { d?: T };
-  return json.d ?? null;
+): Promise<WsResult<T>> {
+  const res = await fetch(`${WS}/${method}`, { method: "POST", headers, body: JSON.stringify(body), signal });
+  if (!res.ok) {
+    const hint = res.status >= 500 ? " (archive down or in maintenance)" : "";
+    throw new SourceUnavailable("unreachable", `Arolsen ${method}: HTTP ${res.status}${hint}`);
+  }
+  let json: { d?: T };
+  try {
+    json = (await res.json()) as { d?: T };
+  } catch {
+    throw new SourceUnavailable("unreachable", `Arolsen ${method}: answer is not JSON (maintenance page?)`);
+  }
+  const setCookies = res.headers.getSetCookie();
+  const cookie = setCookies.length ? setCookies.map((c) => c.split(";")[0]!.trim()).join("; ") : undefined;
+  return { data: json.d ?? null, cookie };
 }
 
 function toRecord(p: ArolsenPerson): ArchiveRecord {
@@ -181,7 +184,9 @@ function toRecord(p: ArolsenPerson): ArchiveRecord {
   ].filter(Boolean);
   return {
     source: "arolsen",
-    sourceId: descId || String(p.ObjId ?? crypto.randomUUID()),
+    // Stable across searches, so a saved search (the `suchabo` skill) does not see the same
+    // row as new every week; a random id did exactly that.
+    sourceId: descId || (p.ObjId !== undefined ? String(p.ObjId) : [p.LastName, p.FirstName, p.Dob].map((v) => v?.trim() ?? "").join("|")),
     personName: full || undefined,
     role: "victim",
     birth: p.Dob || p.PlaceBirth ? { date: p.Dob || undefined, place: p.PlaceBirth || undefined } : undefined,

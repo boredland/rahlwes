@@ -321,6 +321,21 @@ Human translations already in the repo beat machine output: when restructuring a
   (`cloudflareinsights.com/cdn-cgi/rum`, "No Access-Control-Allow-Origin"), with the security
   headers on and with them stripped, so they are not the cause. Not investigated further.
 
+## Archive search: a source that did not answer is not "nothing found"
+
+Each source in a search response has a `state` (see *Per-source state* in the README). An
+adapter that cannot answer throws `SourceUnavailable` with `not-configured`, `unreachable` or
+`empty`; it never returns an empty list for that. A new adapter follows the same rule. Found
+on 2026-12-18: DDB, Arcinsys and Yad Vashem lacked their secrets, Arolsen was down (503) and
+the Gedenkbuch copy had never been loaded, and all of it read as "0 hits".
+
+- Yad Vashem's two calls must use the same `tabName` (`victim`). Reading `other` after
+  building `victim` returned the same 7 cards for every name. Verify an upstream fix with
+  two different names, not one.
+- The `suchabo` skill keeps the old state of a source that did not answer, so its new hits
+  come out on the next good run. Do not "simplify" that into treating a failure as no change.
+- The Deutsche Digitale Bibliothek was removed on 2026-12-19 by the owner's decision.
+
 ## Newsletter consent is not a detail
 
 The opt-in box on the contact forms must stay separate from the contact consent and

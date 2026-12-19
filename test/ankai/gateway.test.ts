@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { decodeCursor, encodeCursor, fanOut, type FanOutDeps } from "../../src/ankai/lib/gateway";
+import { SourceUnavailable } from "../../src/ankai/lib/unavailable";
 import type { AdapterResult, ArchiveAdapter, ArchiveRecord, Ctx, AnkaiEnv, PersonQuery } from "../../src/ankai/types";
 
 const env = {} as AnkaiEnv;
@@ -73,6 +74,31 @@ describe("fanOut", () => {
     expect(res.perSource.ok!.ok).toBe(true);
     expect(res.perSource.bad!.ok).toBe(false);
     expect(res.perSource.bad!.error).toBe("boom");
+    expect(res.perSource.bad!.state).toBe("unreachable");
+  });
+
+  it("tells an answer without hits apart from a source that could not answer", async () => {
+    const none = stubAdapter("none", { records: [], total: 0 });
+    const unset: ArchiveAdapter = {
+      id: "unset",
+      label: "unset",
+      role: "records",
+      search: async () => {
+        throw new SourceUnavailable("not-configured", "FETCH_PROXY_TOKEN not set on the Worker");
+      },
+    };
+    const empty: ArchiveAdapter = {
+      id: "empty",
+      label: "empty",
+      role: "records",
+      search: async () => {
+        throw new SourceUnavailable("empty", "no entries");
+      },
+    };
+    const res = await fanOut(baseQuery, env, deps([none, unset, empty]));
+    expect(res.perSource.none).toMatchObject({ ok: true, state: "no-hits" });
+    expect(res.perSource.unset).toMatchObject({ ok: false, state: "not-configured", error: "FETCH_PROXY_TOKEN not set on the Worker" });
+    expect(res.perSource.empty).toMatchObject({ ok: false, state: "empty" });
   });
 
   it("times out a hanging source but still returns others", async () => {
@@ -80,6 +106,9 @@ describe("fanOut", () => {
     const res = await fanOut(baseQuery, env, deps([ok, hangingAdapter("slow")], 30));
     expect(res.perSource.ok!.ok).toBe(true);
     expect(res.perSource.slow!.ok).toBe(false);
+    expect(res.perSource.slow!.state).toBe("unreachable");
+    expect(res.perSource.slow!.error).toBe("no answer within 0.03 s");
+    expect(res.perSource.ok!.state).toBe("ok");
   });
 
   it("packs and unpacks per-source cursors, scoping each adapter to its own", async () => {

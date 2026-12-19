@@ -107,6 +107,24 @@ if (values.json) {
   process.exit(0)
 }
 
+// Only "ok" and "no-hits" are answers. Everything else must read as a failure, never as
+// "nothing found"; `state` is missing on a server from before 2026-12-19, so fall back to ok.
+function sourceLine(s) {
+  const why = s.error ? ` (${oneLine(s.error)})` : ''
+  switch (s.state ?? (s.ok ? 'ok' : 'unreachable')) {
+    case 'ok':
+      return `${s.total ?? s.returned ?? 0} Treffer`
+    case 'no-hits':
+      return 'durchsucht, keine Treffer'
+    case 'not-configured':
+      return `NICHT EINGERICHTET${why}`
+    case 'empty':
+      return `LEER, die lokale Kopie enthält keine Einträge${why}`
+    default:
+      return `NICHT ERREICHBAR${why}`
+  }
+}
+
 const label = Object.fromEntries(catalog.map((s) => [s.id, s.label]))
 const oneLine = (text) => text.replace(/\s+/g, ' ').trim()
 
@@ -114,9 +132,14 @@ console.log(`# Archivsuche: ${data.query.name}${data.query.keywords ? ` (+ ${dat
 if (data.query.nameVariants?.length > 1) console.log(`Namensvarianten: ${data.query.nameVariants.join(', ')}\n`)
 
 console.log('## Quellen\n')
+const failed = []
 for (const [id, s] of Object.entries(data.perSource)) {
-  const state = s.ok ? `${s.total ?? s.returned ?? 0} Treffer` : `Fehler${s.error ? `: ${oneLine(s.error)}` : ''}`
-  console.log(`- ${label[id] ?? id}: ${state}${s.stale ? ' (Zwischenspeicher, veraltet)' : ''}`)
+  const line = sourceLine(s)
+  if (!s.ok) failed.push(label[id] ?? id)
+  console.log(`- ${label[id] ?? id}: ${line}`)
+}
+if (failed.length) {
+  console.log(`\n**Nicht durchsucht: ${failed.join(', ')}.** Für diese Quellen heißt das Ergebnis nicht „nichts gefunden“.`)
 }
 
 console.log(`\n## Treffer (${data.results.length})\n`)

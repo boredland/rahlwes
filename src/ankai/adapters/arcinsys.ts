@@ -1,7 +1,8 @@
 import { parseArcinsysDetail } from "../lib/arcinsys-parse";
 import { parseArcinsysResults } from "../lib/arcinsys-results";
-import { proxyConfigured, proxyFetchText } from "../lib/fetch-proxy";
+import { proxyConfigured, proxyFetchText, requireProxy } from "../lib/fetch-proxy";
 import { UPSTREAM_CACHE_TTL } from "../lib/http";
+import { SourceUnavailable } from "../lib/unavailable";
 import type { AdapterResult, ArchiveAdapter, ArchiveRecord, Ctx, PersonQuery } from "../types";
 
 /**
@@ -28,7 +29,7 @@ export const arcinsysAdapter: ArchiveAdapter = {
     const term = (q.name ?? "").trim();
     if (!term) return { records: [] };
     // The flow needs a real browser on a clean IP; without the proxy we can't reach it.
-    if (!proxyConfigured(ctx.env)) return { records: [], degraded: true };
+    requireProxy(ctx.env);
 
     const search = new URL(`${INSTANCE_ORIGIN}/arcinsys/simpleSearch_search.action`);
     search.searchParams.set("filter.searchTerm", term);
@@ -41,8 +42,18 @@ export const arcinsysAdapter: ArchiveAdapter = {
       signal: ctx.signal,
     });
 
+    // Checked live on 2026-12-19: a search with hits renders the `searchResultList` table,
+    // one without stays on the search form with an `actionMessage` ("…produced no results").
+    // Anything else is a block page or a new layout, and must not pass for "no hits".
+    if (!html.includes('id="searchResultList"')) {
+      if (html.includes('class="actionMessage"')) return { records: [], total: 0 };
+      throw new SourceUnavailable("unreachable", "Arcinsys returned neither a result list nor a message (blocked or layout changed)");
+    }
     const all = parseArcinsysResults(html, INSTANCE_ORIGIN);
-    return { records: all.slice(0, q.limit), total: all.length };
+    // Only the first page of the table is rendered; its footer has the real count.
+    const info = /(?:of|von)\s+([\d.,]+)\s+(?:entries|Einträgen)/.exec(html);
+    const total = info ? Number(info[1]!.replace(/[.,]/g, "")) : all.length;
+    return { records: all.slice(0, q.limit), total: Math.max(total, all.length) };
   },
 
   // Fetch a single record's full detail page (rich fields: person, life dates, Bestand).

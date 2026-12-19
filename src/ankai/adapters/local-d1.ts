@@ -1,3 +1,4 @@
+import { SourceUnavailable } from "../lib/unavailable";
 import type { AdapterResult, ArchiveAdapter, ArchiveRecord, Ctx, PersonQuery } from "../types";
 
 interface RecordRow {
@@ -18,8 +19,9 @@ interface RecordRow {
 }
 
 /**
- * Adapter over locally harvested/ingested records in D1 (FTS5). One factory serves both
- * Arcinsys (harvested) and Gedenkbuch (ingested): same table, filtered by `source`.
+ * Adapter over locally ingested records in D1 (FTS5), filtered by `source`. Only the
+ * Gedenkbuch uses it now; the 791 `arcinsys` rows still in the table are left from a
+ * harvest before Arcinsys was queried live, and nothing reads them.
  * Querying D1 keeps request latency low and leaves the upstreams untouched at request time.
  */
 export function createD1Adapter(source: string, label: string): ArchiveAdapter {
@@ -50,6 +52,12 @@ export function createD1Adapter(source: string, label: string): ArchiveAdapter {
 
       const records = (rs!.results as RecordRow[]).map((row) => toRecord(row));
       const total = (countRow!.results[0] as { n: number } | undefined)?.n ?? records.length;
+      // No hit in an empty copy is not "no hit in the archive". The Gedenkbuch was empty
+      // on 2026-12-18 because no CSV had ever been loaded, and looked like "0 results".
+      if (total === 0) {
+        const held = await ctx.env.ANKAI_DB.prepare("SELECT 1 FROM records WHERE source = ? LIMIT 1").bind(source).first();
+        if (!held) throw new SourceUnavailable("empty", `the local copy of ${label} holds no entries (CSV import missing)`);
+      }
       const next = offset + records.length;
       return { records, total, cursor: next < total ? String(next) : undefined };
     },

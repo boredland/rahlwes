@@ -1,6 +1,6 @@
 ---
 name: archivsuche
-description: "Durchsucht die Archivsuche der Website (EHRI, DDB/Archivportal-D, Arcinsys, Bundesarchiv Gedenkbuch, Shoah-Memorial Frankfurt, Yad Vashem, Jüdisches Museum Frankfurt, Kalliope, Arolsen) nach einer Person und gibt Treffer mit Links aus. Trigger: Archivsuche, Archivrecherche, Quellen suchen, in den Archiven nachsehen, Findmittel zu einer Person, Gedenkbuch, Arolsen, Yad Vashem; English: archive search, search the archives for a person."
+description: "Durchsucht die Archivsuche der Website (EHRI, Arcinsys, Bundesarchiv Gedenkbuch, Shoah-Memorial Frankfurt, Yad Vashem, Jüdisches Museum Frankfurt, Kalliope, Arolsen) nach einer Person und gibt Treffer mit Links aus. Trigger: Archivsuche, Archivrecherche, Quellen suchen, in den Archiven nachsehen, Findmittel zu einer Person, Gedenkbuch, Arolsen, Yad Vashem; English: archive search, search the archives for a person."
 ---
 
 # Archivsuche
@@ -30,17 +30,28 @@ Endpunkte per HTTP ab und gibt Markdown mit Links aus.
    ihn), `--json` (rohe Antwort), `--base http://localhost:4321` für `npm run dev`.
    `--keywords` filtert nicht, es sortiert nur.
 
-3. Treffer weitergeben: Name als Link, Quelle, Bestand und Signatur. Die Quellenzeilen
-   zeigen, welche Quelle ausgefallen ist („Fehler“) oder aus dem Zwischenspeicher kam
-   („veraltet“); sag das dazu, statt „nichts gefunden“ zu melden. Unter „Selbst weitersuchen“
-   stehen Matricula und NARA, die nur verlinkt, nicht durchsucht werden.
+3. Treffer weitergeben: Name als Link, Quelle, Bestand und Signatur. Unter „Selbst
+   weitersuchen“ stehen Matricula und NARA, die nur verlinkt, nicht durchsucht werden.
+
+4. Die Quellenzeilen immer mitlesen. Jede Quelle steht dort mit genau einem Zustand:
+
+   | Zeile | heißt |
+   | --- | --- |
+   | `N Treffer` | durchsucht, mit Treffern |
+   | `durchsucht, keine Treffer` | durchsucht, die Quelle hat nichts dazu |
+   | `NICHT EINGERICHTET (…)` | auf der Website fehlt eine Einstellung, meist ein Schlüssel; Jonas Bescheid geben |
+   | `NICHT ERREICHBAR (…)` | das Archiv ist ausgefallen, hat nicht rechtzeitig geantwortet oder seine Seite geändert |
+   | `LEER (…)` | die lokale Kopie (Gedenkbuch) hat keine Einträge, der CSV-Import fehlt |
+
+   Nur die ersten beiden sind Antworten. Bei den anderen drei sag ausdrücklich, dass diese
+   Quelle **nicht** durchsucht wurde; das Skript schreibt dann „Nicht durchsucht: …“ darunter.
+   Melde das nie als „nichts gefunden“.
 
 ## Quellen (Stand 2026-12)
 
 | ID | Quelle |
 | --- | --- |
 | `ehri` | EHRI Portal |
-| `ddb` | Deutsche Digitale Bibliothek / Archivportal-D |
 | `arcinsys` | Arcinsys (Hessen) |
 | `gedenkbuch` | Bundesarchiv Gedenkbuch (lokale Kopie, nur so aktuell wie der letzte CSV-Import) |
 | `shoah-ffm` | Shoah-Memorial Frankfurt |
@@ -49,7 +60,11 @@ Endpunkte per HTTP ab und gibt Markdown mit Links aus.
 | `kalliope` | Kalliope-Verbund |
 | `arolsen` | Arolsen Archives |
 
-Maßgeblich ist, was `--quellen` liefert.
+Maßgeblich ist, was `--quellen` liefert. Die Deutsche Digitale Bibliothek wurde am
+2026-12-19 entfernt. Arcinsys und Yad Vashem brauchen den fetch-proxy (`FETCH_PROXY_TOKEN`).
+
+Suchen, die regelmäßig wiederholt werden sollen, speichert der Skill
+[suchabo](../suchabo/SKILL.md).
 
 ## Was die Treffer sind
 
