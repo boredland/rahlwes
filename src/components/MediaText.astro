@@ -1,4 +1,5 @@
 ---
+import Illustration from '@components/Illustration.astro'
 import ContentImage from '@components/ContentImage.astro'
 
 /**
@@ -20,20 +21,22 @@ interface Props {
   balance?: 'even' | 'image-narrow'
   /** Who made the picture, set small under it ("Illustration: Pauline Wernig"). */
   credit?: string
+  /** The picture has moving parts (see Illustration.astro). */
+  moving?: boolean
 }
 
-const { src, alt, reverse = false, aspect, balance = 'even', credit } = Astro.props
+const { src, alt, reverse = false, aspect, balance = 'even', credit, moving = false } = Astro.props
 ---
 
 <div class:list={['media-text', { reverse }, balance]}>
   <figure class="media">
-    <ContentImage
-      src={src}
-      alt={alt}
-      aspect={aspect}
-      widths={[320, 480, 720]}
-      sizes="(min-width: 48rem) 26rem, 90vw"
-    />
+    {
+      moving ? (
+        <Illustration src={src} alt={alt} aspect={aspect} embedded />
+      ) : (
+        <ContentImage src={src} alt={alt} aspect={aspect} widths={[320, 480, 720]} sizes="(min-width: 48rem) 26rem, 90vw" />
+      )
+    }
     {credit && <figcaption class="credit">{credit}</figcaption>}
   </figure>
   <div class="text space-content">

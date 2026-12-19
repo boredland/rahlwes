@@ -9,6 +9,8 @@ interface Props {
   src: string
   alt: string
   aspect?: string
+  /** Inside a block beside prose (MediaText): the column's width, not the breakout. */
+  embedded?: boolean
 }
 
 /**
@@ -73,6 +75,13 @@ type Part = {
     | 'earring-left'
     | 'earring-right'
     | 'bow'
+    | 'star-white'
+    | 'star-orange'
+    | 'star-blue'
+    | 'blade-steep'
+    | 'blade-flat'
+    | 'ribbon-left'
+    | 'ribbon-right'
   x: number
   y: number
   w: number
@@ -154,6 +163,23 @@ const LAYERS: Record<
   // The portrait pair. The picture on this page is a plate without earrings and bow, because those
   // two move; the original file stays as it is for the journal covers, which use it as a plain
   // image. The plate keeps the original's alpha everywhere, so it is right on the dark page too.
+  // The ribbon-cutting. The plate has neither blades nor ribbon (the ribbon is redrawn by the two
+  // halves, which meet at x 730, under the blade); at rest the parts equal the drawing within 16
+  // pixels over 40 of 255 on white, dark grey and black. The stars are grown copies over the unchanged
+  // picture, like the spark, so they need nothing removed from the plate.
+  'biografie-stiften.webp': {
+    viewBox: '0 0 1200 884',
+    plate: '/uploads/biografie-stiften-platte.webp',
+    parts: [
+      { src: '/uploads/biografie-stiften-band-links.webp', kind: 'ribbon-left', x: 556, y: 394, w: 176, h: 92 },
+      { src: '/uploads/biografie-stiften-band-rechts.webp', kind: 'ribbon-right', x: 730, y: 393, w: 175, h: 93 },
+      { src: '/uploads/biografie-stiften-klinge-flach.webp', kind: 'blade-flat', x: 686, y: 471, w: 145, h: 80 },
+      { src: '/uploads/biografie-stiften-klinge-steil.webp', kind: 'blade-steep', x: 674, y: 403, w: 113, h: 138 },
+      { src: '/uploads/biografie-stiften-stern-weiss.webp', kind: 'star-white', x: 744, y: 575, w: 125, h: 119 },
+      { src: '/uploads/biografie-stiften-stern-orange.webp', kind: 'star-orange', x: 984, y: 563, w: 155, h: 152 },
+      { src: '/uploads/biografie-stiften-stern-blau.webp', kind: 'star-blue', x: 1003, y: 762, w: 90, h: 84 },
+    ],
+  },
   'schwieriges-erbe.png': {
     viewBox: '0 0 750 750',
     plate: '/uploads/schwieriges-erbe-platte.webp',
@@ -171,7 +197,7 @@ const LAYERS: Record<
   },
 }
 
-const { src, alt, aspect } = Astro.props
+const { src, alt, aspect, embedded = false } = Astro.props
 const key = src.replace(/^\/uploads\//, '')
 const glow = GLOW[key]
 const layers = LAYERS[key]
@@ -179,13 +205,13 @@ const [, , vbW, vbH] = layers ? layers.viewBox.split(' ').map(Number) : [0, 0, 1
 const pct = (n: number, of: number) => `${((n / of) * 100).toFixed(3)}%`
 ---
 
-<figure class="illustration" data-has-layers={layers ? '' : undefined}>
+<figure class:list={['illustration', { embedded }]} data-has-layers={layers ? '' : undefined}>
   <ContentImage
     src={layers?.plate ?? src}
     alt={alt}
     aspect={aspect}
-    widths={[480, 768, 1024, 1280]}
-    sizes="(min-width: 60rem) 52rem, (min-width: 34rem) 92vw, 17rem"
+    widths={embedded ? [320, 480, 720] : [480, 768, 1024, 1280]}
+    sizes={embedded ? '(min-width: 48rem) 26rem, 90vw' : '(min-width: 60rem) 52rem, (min-width: 34rem) 92vw, 17rem'}
   />
   {
     glow && (
@@ -348,6 +374,12 @@ const pct = (n: number, of: number) => `${((n / of) * 100).toFixed(3)}%`
     }
   }
 
+  // Beside prose the figure is the column's width, not the breakout.
+  .illustration.embedded {
+    inline-size: 100%;
+    margin: 0;
+  }
+
   .illustration :global(img) {
     border-radius: var(--radius-l);
     inline-size: 100%;
@@ -471,6 +503,35 @@ const pct = (n: number, of: number) => `${((n / of) * 100).toFixed(3)}%`
     transform-origin: 65.91% 58.18%;
   }
 
+  // Blades turn about the screw, the halves of the ribbon about the balls on the posts.
+  .part-blade-steep {
+    transform-origin: 2.39% 104.6%;
+  }
+
+  .part-blade-flat {
+    transform-origin: -6.4% 95.4%;
+  }
+
+  .part-ribbon-left {
+    transform-origin: 6.5% -25%;
+  }
+
+  .part-ribbon-right {
+    transform-origin: 95.2% -23.7%;
+  }
+
+  .part-star-white {
+    transform-origin: 49.63% 49.3%;
+  }
+
+  .part-star-orange {
+    transform-origin: 47.71% 51.14%;
+  }
+
+  .part-star-blue {
+    transform-origin: 51.89% 49.97%;
+  }
+
   .part-bubble {
     // The foot of the tail, where it meets the phone's edge, in the part's own box.
     transform-origin: 5.53% 99.16%;
@@ -546,6 +607,54 @@ const pct = (n: number, of: number) => `${((n / of) * 100).toFixed(3)}%`
         animation: bubble-talk linear both;
         animation-timeline: view();
         animation-range: cover 40% cover 52%;
+      }
+
+      // The scissors snip twice, the ribbon parts and droops, then everything goes back, so the ends
+      // of the range are the picture's own pose. The stars flash one after another like flashbulbs.
+      .part-blade-steep,
+      .part-blade-flat,
+      .part-ribbon-left,
+      .part-ribbon-right {
+        animation-timeline: view();
+        animation-range: cover 28% cover 62%;
+        animation-timing-function: ease-in-out;
+        animation-fill-mode: both;
+      }
+
+      .part-blade-steep {
+        animation-name: snip-steep;
+      }
+
+      .part-blade-flat {
+        animation-name: snip-flat;
+      }
+
+      .part-ribbon-left {
+        animation-name: droop-left;
+      }
+
+      .part-ribbon-right {
+        animation-name: droop-right;
+      }
+
+      .part-star-white,
+      .part-star-orange,
+      .part-star-blue {
+        --pop: 1.35;
+        animation: star-pop linear both;
+        animation-timeline: view();
+      }
+
+      .part-star-white {
+        animation-range: cover 30% cover 42%;
+      }
+
+      .part-star-orange {
+        animation-range: cover 40% cover 52%;
+      }
+
+      .part-star-blue {
+        animation-range: cover 50% cover 62%;
       }
 
       .part-spark {
@@ -679,6 +788,72 @@ const pct = (n: number, of: number) => `${((n / of) * 100).toFixed(3)}%`
     }
     50% {
       transform: scale(var(--talk));
+    }
+  }
+
+  // Both blades close to the same line (13 degrees each) twice, then stay shut while the ribbon
+  // gives way and open again at the end. The hub stays in the plate.
+  @keyframes snip-steep {
+    0%,
+    100% {
+      transform: rotate(0);
+    }
+    14%,
+    36%,
+    70% {
+      transform: rotate(13deg);
+    }
+    24% {
+      transform: rotate(4deg);
+    }
+  }
+
+  @keyframes snip-flat {
+    0%,
+    100% {
+      transform: rotate(0);
+    }
+    14%,
+    36%,
+    70% {
+      transform: rotate(-13deg);
+    }
+    24% {
+      transform: rotate(-4deg);
+    }
+  }
+
+  @keyframes droop-left {
+    0%,
+    36%,
+    100% {
+      transform: rotate(0);
+    }
+    55%,
+    70% {
+      transform: rotate(9deg);
+    }
+  }
+
+  @keyframes droop-right {
+    0%,
+    36%,
+    100% {
+      transform: rotate(0);
+    }
+    55%,
+    70% {
+      transform: rotate(-9deg);
+    }
+  }
+
+  @keyframes star-pop {
+    0%,
+    100% {
+      transform: scale(1);
+    }
+    50% {
+      transform: scale(var(--pop));
     }
   }
 </style>
