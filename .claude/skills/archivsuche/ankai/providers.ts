@@ -10,6 +10,7 @@ import { digibaeckAdapter } from './adapters/digibaeck.ts'
 import { nliAdapter } from './adapters/nli.ts'
 import { imjAdapter } from './adapters/imj.ts'
 import { internetArchiveAdapter, internetArchiveFullTextAdapter } from './adapters/internet-archive.ts'
+import { nsdapKarteiAdapter } from './adapters/nsdap-kartei.ts'
 import { linkOutBuilders } from './adapters/linkouts.ts'
 import { createLocalAdapter } from './adapters/local.ts'
 import type { LinkOutBuilder } from './lib/gateway.ts'
@@ -45,13 +46,20 @@ export const recordProviders: ArchiveAdapter[] = [
   imjAdapter,
   internetArchiveAdapter,
   internetArchiveFullTextAdapter,
+  // Only when a search names it (`onRequestOnly`).
+  nsdapKarteiAdapter,
 ]
 
 export const linkOutProviders: LinkOutBuilder[] = linkOutBuilders
 
 /** Catalog metadata, safe to hand out by the sources endpoint. */
 export const providerCatalog: ProviderInfo[] = [
-  ...recordProviders.map((a) => ({ id: a.id, label: a.label, kind: a.role })),
+  ...recordProviders.map((a) => ({
+    id: a.id,
+    label: a.label,
+    kind: a.role,
+    ...(a.onRequestOnly ? { onRequestOnly: true } : {}),
+  })),
   ...linkOutProviders.map((b) => ({ id: b.id, label: b.label, kind: 'linkout' as const })),
 ]
 

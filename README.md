@@ -394,6 +394,11 @@ credentials, and changes nothing on the site.
   apart, and fields are only ever read from one card. Fields from NARA's text are guesses
   marked `[?]`. `bild` fetches the TIFF, crops it to the card with sharp and saves a JPEG
   for the bot to read itself.
+- **In the archive search.** The search itself is `suche.mjs` (`createKartei`), used by the
+  CLI and by the archive search's `nsdap-kartei` adapter. That source is `onRequestOnly`: it
+  joins a search only when `--sources` names it or `--kartei` is given, never a search over
+  all sources and never a saved search that does not list it, because of its run time, the
+  number of NARA requests and the sensitivity of a membership card.
 - **Origin.** The approach comes from the private nzs project. Its transcription API (D1) is
   offline, and its Gemma/Mistral OCR needs keys this skill does not use.
 - **Tests.** `test/nsdap-kartei.test.ts` runs offline against real NARA OCR text in

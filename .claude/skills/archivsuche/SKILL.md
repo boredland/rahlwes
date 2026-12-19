@@ -89,6 +89,7 @@ suchen trotzdem.
 | `imj` | Israel Museum, Jerusalem: Sammlung (über FlareSolverr; nur Titel und Link) |
 | `internetarchive` | Internet Archive, Katalogangaben (Titel, Urheber, Schlagwort) |
 | `ia-volltext` | Internet Archive, Volltext gescannter Texte (OCR; oft langsam) |
+| `nsdap-kartei` | NSDAP-Mitgliederkartei der NARA, **nur auf Wunsch** (siehe unten) |
 
 Unter „Selbst weitersuchen“ steht außerdem der Katalog der Frankfurter Museumsbibliotheken
 (Bibliotheken u. a. des Jüdischen und des Historischen Museums). Maßgeblich ist, was `--quellen` liefert. Die Deutsche Digitale Bibliothek wurde am
@@ -113,6 +114,23 @@ Suchen, die regelmäßig wiederholt werden sollen, speichert der Skill
   `node .claude/skills/archivsuche/search.mjs wayback <adresse>` listet ihre Kopien.
 - **Jüdisches Museum Frankfurt:** die Sammlung (`jmf-collection`); die Bibliothek steht im
   Katalog der Frankfurter Museumsbibliotheken (Link unter „Selbst weitersuchen“).
+
+## NSDAP-Mitgliederkartei (nur auf Wunsch)
+
+Die Quelle `nsdap-kartei` läuft **nie** bei einer Suche ohne Auswahl, auch nicht in einem
+Suchabo ohne sie. Nur wenn Ann-Kathrin ausdrücklich nach der NSDAP-Kartei fragt:
+`--sources nsdap-kartei` (allein oder mit anderen) oder `--kartei` (alle üblichen Quellen
+plus Kartei). Sie liest 20 bis 80 Seiten bei der NARA und braucht bis zu einer Minute
+(eigenes Zeitlimit 180 s).
+
+- Treffer sind **OCR-Lesungen historischer Karteikarten, keine Belege für eine Person.**
+  Gleiche Namen sind häufig, bei häufigen Namen (Müller, Schmidt, Meyer) ist die Suche
+  unsicher und unvollständig. Die Felder sind aus ungeordnetem Text geraten (`[?]`).
+- Die Quellenzeile nennt, was fehlt: eine Kartei nicht gelesen, nur teilweise gelesen,
+  oder Karten mit anders gelesenem Vornamen.
+- Vor dem Weitergeben die Karte selbst lesen und die Regeln des Skills
+  [nsdap-kartei](../nsdap-kartei/SKILL.md) befolgen (`kartei.mjs bild`, Sicherheit nennen,
+  nur an Ann-Kathrin).
 
 ## Hebräisch (National Library of Israel)
 

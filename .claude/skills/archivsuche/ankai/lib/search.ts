@@ -58,7 +58,10 @@ export async function runSearch(params: SearchParams, env: AnkaiEnv): Promise<Se
   // Only record sources are filtered by the toggle set; link-outs are always offered,
   // since a researcher narrowing the indexed sources still benefits from external links.
   const selected = params.sources ? new Set(params.sources.split(",").map((s) => s.trim())) : null;
-  const active = selected ? recordProviders.filter((a) => selected.has(a.id)) : recordProviders;
+  // A source that runs only on request never joins a search over everything.
+  const active = selected
+    ? recordProviders.filter((a) => selected.has(a.id))
+    : recordProviders.filter((a) => !a.onRequestOnly);
 
   return fanOut(query, env, { adapters: active, linkOutBuilders: linkOutProviders, timeoutMs });
 }

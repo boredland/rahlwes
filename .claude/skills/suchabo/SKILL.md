@@ -29,6 +29,9 @@ node $S pruefen --name "Fleisch" # nur eine
 - Ohne `--quellen` werden alle Quellen durchsucht, auch solche, die später dazukommen. Die IDs
   liefert `node .claude/skills/archivsuche/search.mjs --quellen`; unbekannte lehnt
   `speichern` ab.
+- Die NSDAP-Kartei (`nsdap-kartei`) läuft in einem Suchabo nur, wenn sie in `--quellen`
+  steht. Speichere sie nur, wenn Ann-Kathrin das ausdrücklich so möchte; „alle Quellen“
+  heißt ohne sie.
 - `--keywords`, `--geburt`, `--tod` filtern nicht, sie schärfen nur die Sortierung.
 
 ## Wie „pruefen“ vergleicht

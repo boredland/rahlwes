@@ -84,6 +84,16 @@ node $K bild MFKL-H0165 36                # Kartenbild als JPEG, Pfad wird ausge
 - „NICHT DURCHSUCHT“ heißt, NARA hat nicht geantwortet. Das ist kein „nichts gefunden“.
 - NARA ist von hier nur über IPv4 erreichbar; das Skript erzwingt das.
 
+## In der Archivsuche
+
+Die Suche steht in `suche.mjs` und wird auch von der Archivsuche benutzt, als Quelle
+`nsdap-kartei`, die **nur auf Wunsch** läuft:
+`node .claude/skills/archivsuche/search.mjs "Gustav Herrchen" --sources nsdap-kartei` oder
+`--kartei` zusätzlich zu den üblichen Quellen. Bei einer Suche ohne Auswahl und in Suchabos
+ohne sie läuft sie nie. Die Archivsuche zeigt nur Karten mit passendem Vornamen; die anderen,
+das Kartenbild und die Seiten gibt es hier mit `suche`, `bild` und `seite`. Es gelten die
+Regeln oben.
+
 ## Daten auf diesem Rechner
 
 `~/.orca/bots/rahlbot/nsdap-kartei/` (oder `$NSDAP_KARTEI_DATEN`): In `cache.json` stehen die

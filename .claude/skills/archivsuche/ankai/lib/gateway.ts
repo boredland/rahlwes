@@ -61,7 +61,7 @@ export async function fanOut(
       const timer = setTimeout(() => {
         timedOut.add(adapter.id);
         controller.abort();
-      }, deps.timeoutMs);
+      }, Math.max(deps.timeoutMs, adapter.minTimeoutMs ?? 0));
       const ctx: Ctx = { env, signal: controller.signal };
       const scoped: PersonQuery = { ...query, cursor: cursors[adapter.id] };
       return adapter
@@ -85,13 +85,14 @@ export async function fanOut(
         returned: result.records.length,
         cursor: result.cursor,
         route: result.route,
+        note: result.note,
       };
       if (result.cursor) nextCursors[adapter.id] = result.cursor;
       byAdapter.push({ records: result.records });
     } else {
       const reason = outcome.reason;
       perSource[adapter.id] = timedOut.has(adapter.id)
-        ? { ok: false, state: "unreachable", error: `no answer within ${deps.timeoutMs / 1000} s` }
+        ? { ok: false, state: "unreachable", error: `no answer within ${Math.max(deps.timeoutMs, adapter.minTimeoutMs ?? 0) / 1000} s` }
         : {
             ok: false,
             state: reason instanceof SourceUnavailable ? reason.state : "unreachable",

@@ -25,6 +25,8 @@ Optionen:
                            Ohne: das Skript rät einfache Schreibweisen
   --mediatyp texts         Internet Archive nur: texts, image, audio, movies
   --je-quelle              Treffer nach Quelle gruppiert statt gemeinsam sortiert
+  --kartei                 zusätzlich die NSDAP-Kartei durchsuchen (läuft sonst nie mit;
+                           gleich wie nsdap-kartei in --sources)
   --json                   rohe Antwort statt Markdown
   --daten <ordner>         Standard: $ARCHIVSUCHE_DATEN oder ~/.orca/bots/rahlbot/archivsuche`
 
@@ -44,6 +46,7 @@ const { values, positionals } = parseArgs({
     hebraeisch: { type: 'string' },
     mediatyp: { type: 'string' },
     'je-quelle': { type: 'boolean' },
+    kartei: { type: 'boolean' },
     daten: { type: 'string' },
     help: { type: 'boolean', short: 'h' },
   },
@@ -58,7 +61,7 @@ const sources = catalog()
 
 if (values.quellen) {
   if (values.json) console.log(JSON.stringify(sources, null, 2))
-  else for (const s of sources) console.log(`- \`${s.id}\` ${s.label}`)
+  else for (const s of sources) console.log(`- \`${s.id}\` ${s.label}${s.onRequestOnly ? ' — läuft nur mit --sources ' + s.id + ' oder --kartei' : ''}`)
   process.exit(0)
 }
 
@@ -104,7 +107,11 @@ if (values.mediatyp && !mediaTypes.includes(values.mediatyp)) {
 }
 
 const known = new Set(sources.filter((s) => s.kind !== 'linkout').map((s) => s.id))
-const chosen = values.sources?.split(',').map((s) => s.trim()).filter(Boolean)
+let chosen = values.sources?.split(',').map((s) => s.trim()).filter(Boolean)
+// --kartei adds the membership file to what would run anyway; it never runs unasked.
+if (values.kartei) {
+  chosen = [...new Set([...(chosen ?? sources.filter((s) => s.kind !== 'linkout' && !s.onRequestOnly).map((s) => s.id)), 'nsdap-kartei'])]
+}
 const unknown = chosen?.filter((id) => !known.has(id)) ?? []
 if (unknown.length) {
   console.error(`Unbekannte Quelle(n): ${unknown.join(', ')}. Verfügbar: ${[...known].join(', ')}`)
@@ -142,9 +149,9 @@ function sourceLine(s) {
   const why = s.error ? ` (${oneLine(s.error)})` : ''
   switch (s.state ?? (s.ok ? 'ok' : 'unreachable')) {
     case 'ok':
-      return `${s.total ?? s.returned ?? 0} Treffer${s.route && s.route !== 'direkt' ? ` (über ${s.route})` : ''}`
+      return `${s.total ?? s.returned ?? 0} Treffer${s.route && s.route !== 'direkt' ? ` (über ${s.route})` : ''}${s.note ? `; ${oneLine(s.note)}` : ''}`
     case 'no-hits':
-      return 'durchsucht, keine Treffer'
+      return `durchsucht, keine Treffer${s.note ? `; ${oneLine(s.note)}` : ''}`
     case 'not-configured':
       return `NICHT EINGERICHTET${why}`
     case 'empty':
@@ -158,7 +165,7 @@ const label = Object.fromEntries(sources.map((s) => [s.id, s.label]))
 const oneLine = (text) => text.replace(/\s+/g, ' ').trim()
 
 console.log(`# Archivsuche: ${data.query.name}${data.query.keywords ? ` (+ ${data.query.keywords})` : ''}\n`)
-if (data.query.hebrewNames?.length) {
+if (data.query.hebrewNames?.length && data.perSource.nli) {
   console.log(
     data.query.hebrewGiven
       ? `Hebräisch gesucht als: ${data.query.hebrewNames.join(', ')}\n`

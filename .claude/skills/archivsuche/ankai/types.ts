@@ -64,6 +64,8 @@ export interface AdapterResult {
   cursor?: string
   /** How a web-flow source got through, when not directly (see `lib/transport.ts`). */
   route?: string
+  /** Something the caller must know about a partial answer (one part failed, read cut short). */
+  note?: string
 }
 
 /** What an adapter is handed: its settings and the signal that ends it at the timeout. */
@@ -105,6 +107,14 @@ export interface ArchiveAdapter {
   label: string
   role: 'records' | 'authority' | 'linkout'
   search(q: PersonQuery, ctx: Ctx): Promise<AdapterResult>
+  /**
+   * Runs only when a search names it in `sources`, never in a search over all sources (nor in
+   * a saved search without it): for a source that is slow, makes many requests or holds
+   * sensitive data (the NSDAP membership file).
+   */
+  onRequestOnly?: boolean
+  /** Milliseconds this source needs at least; a shorter overall timeout is raised for it. */
+  minTimeoutMs?: number
   getRecord?(id: string, ctx: Ctx): Promise<ArchiveRecord | null>
 }
 
@@ -131,6 +141,7 @@ export interface PerSourceStatus {
   returned?: number
   cursor?: string
   route?: string
+  note?: string
   error?: string
 }
 
@@ -146,4 +157,6 @@ export interface ProviderInfo {
   id: string
   label: string
   kind: 'records' | 'authority' | 'linkout'
+  /** See `ArchiveAdapter.onRequestOnly`. */
+  onRequestOnly?: boolean
 }
