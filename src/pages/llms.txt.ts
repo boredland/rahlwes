@@ -24,7 +24,7 @@ const summary = (entry: Entry) =>
   oneLine(entry.data.seo.description || ('excerpt' in entry.data ? entry.data.excerpt : '') || ('intro' in entry.data ? entry.data.intro : ''))
 
 /** The pages that sell a service come first; the rest go under "Info". */
-const serviceSlugs = ['archivrecherche', 'familienforschung', 'fuer-museen']
+const serviceSlugs = ['archivrecherche', 'biografieforschung', 'familienforschung', 'fuer-museen']
 
 /** Legal texts carry no description of their own and nothing an answer would quote. */
 const legalSlugs = ['impressum', 'datenschutz']

@@ -18,13 +18,15 @@ interface Props {
   aspect?: string
   /** Narrower image column, for square illustrations beside longer text. */
   balance?: 'even' | 'image-narrow'
+  /** Who made the picture, set small under it ("Illustration: Pauline Wernig"). */
+  credit?: string
 }
 
-const { src, alt, reverse = false, aspect, balance = 'even' } = Astro.props
+const { src, alt, reverse = false, aspect, balance = 'even', credit } = Astro.props
 ---
 
 <div class:list={['media-text', { reverse }, balance]}>
-  <div class="media">
+  <figure class="media">
     <ContentImage
       src={src}
       alt={alt}
@@ -32,7 +34,8 @@ const { src, alt, reverse = false, aspect, balance = 'even' } = Astro.props
       widths={[320, 480, 720]}
       sizes="(min-width: 48rem) 26rem, 90vw"
     />
-  </div>
+    {credit && <figcaption class="credit">{credit}</figcaption>}
+  </figure>
   <div class="text space-content">
     <slot />
   </div>
@@ -65,12 +68,27 @@ const { src, alt, reverse = false, aspect, balance = 'even' } = Astro.props
         grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
       }
 
+      // The tracks follow the image to the right, or the text gets the smaller share. Not for
+      // `image-narrow`: the podcast block on Über mich is laid out on the unswapped tracks.
+      &.reverse.even {
+        grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+      }
+
       // Source order stays image-then-text so the reading order is unchanged for
       // screen readers and on mobile; only the visual column swaps.
       &.reverse .media {
         order: 2;
       }
     }
+  }
+
+  .media {
+    margin: 0;
+  }
+
+  .credit {
+    margin-block-start: var(--space-2xs);
+    font-size: var(--font-size--1);
   }
 
   .media :global(img) {

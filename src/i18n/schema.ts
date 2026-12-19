@@ -31,6 +31,7 @@ export function personSchema(locale: Locale, site: URL | undefined) {
       'Geschichtswissenschaft',
       'Provenienzforschung',
       'Objektgeschichte',
+      'Biografieforschung',
       'Familienforschung',
       'Ausstellungskonzeption',
       'Digitale Kulturvermittlung',
