@@ -109,7 +109,7 @@
 #h2(tr[Kontakt][Contact])
 #grid(columns: (auto, 1fr), column-gutter: 5mm, row-gutter: 1.4mm,
   text(fill: muted)[#tr[E-Mail][Email]], text(weight: "bold")[letstalk\@rahlwes.eu],
-  text(fill: muted)[#tr[Telefon][Phone]], [+49 693 487 6377],
+  text(fill: muted)[#tr[Telefon][Phone]], [+49 69 3487 6377],
   text(fill: muted)[#tr[Web][Web]], [rahlwes.eu],
   text(fill: muted)[LinkedIn], [linkedin.com/in/ann-kathrin-rahlwes-a7359126b],
   text(fill: muted)[Instagram], [\@historahlwes],

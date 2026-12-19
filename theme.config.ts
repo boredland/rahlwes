@@ -32,7 +32,7 @@ export default defineThemeConfig({
     business: ['https://www.linkedin.com/company/rahlwes', 'https://www.b-f-k.de/mg/rahlwes.php'],
   },
   business: {
-    telephone: '+49 693 487 6377',
+    telephone: '+49 69 3487 6377',
     streetAddress: 'Martin-Luther-Straße 34',
     postalCode: '60389',
   },

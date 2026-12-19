@@ -79,7 +79,7 @@
       set par(leading: 0.7em)
       block(spacing: 0pt)[Martin-Luther-Straße 34 \ 60389 Frankfurt am Main]
       v(2.2mm)
-      block(spacing: 0pt)[+49 693 487 6377 \ #text(weight: "bold")[letstalk\@rahlwes.eu] \ rahlwes.eu]
+      block(spacing: 0pt)[+49 69 3487 6377 \ #text(weight: "bold")[letstalk\@rahlwes.eu] \ rahlwes.eu]
     })
     // The mark in white, top right: the one place the logo repeats.
     place(top + right, dx: -margin, dy: margin, image("build/rahlwes-zeichen-weiss.svg", height: 13mm))
