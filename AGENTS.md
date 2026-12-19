@@ -261,12 +261,14 @@ measure what visitors actually see:
 - `biografie-mitgestalten` (fourth block of Biografieforschung, `MediaText moving`): the placard is waved about the end of its
   stick (7 degrees right, 3 left, settling; past 3 to the left its corner leaves the picture), the megaphone's lines go out in three
   waves (grow to 1.3 and fade, come back small), and the earrings swing with the `earring-swing` keyframes of `schwieriges-erbe`,
-  standing still below 544 px like those. The plate (`biografie-mitgestalten-platte.webp`, lossless, 386 KB against the original's
-  98 KB lossy) has no placard, stick, lines or earrings: the squared paper behind them was copied from whole 35 px grid periods along
+  standing still below 544 px like those. The plate (`biografie-mitgestalten-platte.webp`) has no placard, stick, lines or earrings: the squared paper behind them was copied from whole 35 px grid periods along
   the same row, the paper's left edge is a fitted straight line (0.3 px off), and the face and neck under the earrings a fitted edge
-  over the grid. The stick runs on under the hand, which is a static layer above it. The lines are dark on transparent and nearly
-  vanish in dark mode, as they do in the original. Rest recomposite: 0 pixels over 40 of 255 on white and dark grey, 3 on black.
-  Photographed at 1440 in light and dark, at 390 in dark.
+  over the grid. The stick runs on under the hand, which is a static layer above it. The lines are black on transparent and vanished on
+  the dark page, in the original too; the plate has none, so the part alone gets `filter: invert(1)` under `.darkmode`.
+  Rest recomposite: 0 pixels over 40 of 255 on white and dark grey, 3 on black. Photographed at 1440 in light and dark, at 390 in dark.
+  This plate is lossy (quality 95, 108 KB against 377 KB lossless and the original's 98 KB), unlike the rule above: measured, it
+  differs from the lossless plate by 0 pixels over 40 (alpha-weighted, alpha unchanged), the same as the original re-encoded at
+  95. Measure before following either way; visitors get Astro's resized copies (7 to 71 KB) in any case.
 ## Dates in the sitemap come from `updatedAt`, never from git
 
 `src/sitemap-lastmod.ts` gives a page its `<lastmod>` from the entry's `updatedAt`, else its

@@ -576,6 +576,12 @@ const pct = (n: number, of: number) => `${((n / of) * 100).toFixed(3)}%`
     transform-origin: 50.56% 47%;
   }
 
+  // The megaphone's lines are black on a transparent ground and vanished on the dark page, in the
+  // original as well. The plate no longer has them, so lightening this one part is enough.
+  :global(.darkmode) .part-shout :global(img) {
+    filter: invert(1);
+  }
+
   // The placard turns about the end of its stick in the fist, the megaphone's lines grow from its
   // mouth, the drop earrings hang from the top of their box.
   .part-sign {
