@@ -258,6 +258,15 @@ measure what visitors actually see:
   The front hand's thumb and fingers (`-hand.webp`, the grey component plus 2 px, orange ring pixels dropped) lie over it, static.
   Rest recomposite: 263 pixels over 40 of 255 on white, dark grey and black. Defringing the figure's rim (nearest interior colour,
   estimated alpha) made it worse (691) and was dropped; the pale rim is the original's. Photographed at 1440 and 390, light and dark.
+- `biografie-mitgestalten` (fourth block of Biografieforschung, `MediaText moving`): the placard is waved about the end of its
+  stick (7 degrees right, 3 left, settling; past 3 to the left its corner leaves the picture), the megaphone's lines go out in three
+  waves (grow to 1.3 and fade, come back small), and the earrings swing with the `earring-swing` keyframes of `schwieriges-erbe`,
+  standing still below 544 px like those. The plate (`biografie-mitgestalten-platte.webp`, lossless, 386 KB against the original's
+  98 KB lossy) has no placard, stick, lines or earrings: the squared paper behind them was copied from whole 35 px grid periods along
+  the same row, the paper's left edge is a fitted straight line (0.3 px off), and the face and neck under the earrings a fitted edge
+  over the grid. The stick runs on under the hand, which is a static layer above it. The lines are dark on transparent and nearly
+  vanish in dark mode, as they do in the original. Rest recomposite: 0 pixels over 40 of 255 on white and dark grey, 3 on black.
+  Photographed at 1440 in light and dark, at 390 in dark.
 ## Dates in the sitemap come from `updatedAt`, never from git
 
 `src/sitemap-lastmod.ts` gives a page its `<lastmod>` from the entry's `updatedAt`, else its
