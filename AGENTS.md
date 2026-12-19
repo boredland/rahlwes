@@ -238,7 +238,16 @@ measure what visitors actually see:
   The ribbon under the steep blade was reconstructed by a polynomial fit of its edges. At rest the parts equal the drawing within
   16 pixels over 40 of 255 on white, dark grey and black. The stars are grown copies over the unchanged picture (1.35; the white one
   at 1.45 covered the camera), one after another. All of it runs on phones too, photographed at 1440 and 390 in light and dark.
-
+- `biografie-aufbauen` (first block of Biografieforschung): the smoke discs hand their pattern on down the chain and the stamp
+  rocks (9, 7, 4 degrees, settling) about the middle of its base. Each disc is cut whole from the original (the watercolour runs on
+  across the overlaps, so every part of a disc has real pixels). The plate keeps the clouds; each disc is a window, clipped to a
+  circle a hair inside its outline, that fades in its right-hand neighbour's picture and then the next one's, and out again, the
+  right disc (over the chimney) first and each one to its left 10% of the scroll later. A first version turned the discs
+  instead (a disc turned about its centre keeps its outline); the owner preferred the hand-over (2026-12-19). Moving the discs
+  themselves was not tried: it needs the grid behind them rebuilt, thin lines on a texture. The stamp needed a plate
+  (`biografie-aufbauen-platte.webp`, lossless): table colour under it and the dark ellipse refilled from a fit of the visible
+  edge (centre 794.4/1034.6, 98.7 x 21.6). Rest recomposite: 21 pixels over 40 of 255 on white, 13 on dark grey, 27 on black.
+  The stamp range starts at 50%: at 43% on a 2160 px window it was tilted at load.
 ## Dates in the sitemap come from `updatedAt`, never from git
 
 `src/sitemap-lastmod.ts` gives a page its `<lastmod>` from the entry's `updatedAt`, else its

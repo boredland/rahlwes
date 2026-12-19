@@ -75,6 +75,12 @@ type Part = {
     | 'earring-left'
     | 'earring-right'
     | 'bow'
+    | 'cloud-left'
+    | 'cloud-mid'
+    | 'cloud-right'
+    | 'cloud-a'
+    | 'cloud-b'
+    | 'stamp'
     | 'star-white'
     | 'star-orange'
     | 'star-blue'
@@ -167,6 +173,55 @@ const LAYERS: Record<
   // halves, which meet at x 730, under the blade); at rest the parts equal the drawing within 16
   // pixels over 40 of 255 on white, dark grey and black. The stars are grown copies over the unchanged
   // picture, like the spark, so they need nothing removed from the plate.
+  // The smoke: three discs, each cut whole from the picture (the watercolour runs on across the
+  // overlaps, so the original's own pixels fill every part of a disc). The plate keeps the clouds; each
+  // disc is a window that fades in the pattern of its right-hand neighbour and then the one after it,
+  // and back to its own, so the smoke seems to be handed on down the chain towards the left. The two
+  // layers inside a window are the other two discs' pictures, which sit on the same box and outline.
+  // The stamp is cut out and the plate refills the table and the dark ellipse under it.
+  'biografie-aufbauen.webp': {
+    viewBox: '0 0 1200 1200',
+    plate: '/uploads/biografie-aufbauen-platte.webp',
+    parts: [
+      {
+        src: '/uploads/biografie-aufbauen-wolke-links.webp',
+        kind: 'cloud-left',
+        x: 40,
+        y: 264,
+        w: 168,
+        h: 168,
+        inner: [
+          { src: '/uploads/biografie-aufbauen-wolke-mitte.webp', kind: 'cloud-a', x: 40, y: 264, w: 168, h: 168 },
+          { src: '/uploads/biografie-aufbauen-wolke-rechts.webp', kind: 'cloud-b', x: 40, y: 264, w: 168, h: 168 },
+        ],
+      },
+      {
+        src: '/uploads/biografie-aufbauen-wolke-mitte.webp',
+        kind: 'cloud-mid',
+        x: 181,
+        y: 264,
+        w: 168,
+        h: 168,
+        inner: [
+          { src: '/uploads/biografie-aufbauen-wolke-rechts.webp', kind: 'cloud-a', x: 181, y: 264, w: 168, h: 168 },
+          { src: '/uploads/biografie-aufbauen-wolke-links.webp', kind: 'cloud-b', x: 181, y: 264, w: 168, h: 168 },
+        ],
+      },
+      {
+        src: '/uploads/biografie-aufbauen-wolke-rechts.webp',
+        kind: 'cloud-right',
+        x: 324,
+        y: 264,
+        w: 168,
+        h: 168,
+        inner: [
+          { src: '/uploads/biografie-aufbauen-wolke-links.webp', kind: 'cloud-a', x: 324, y: 264, w: 168, h: 168 },
+          { src: '/uploads/biografie-aufbauen-wolke-mitte.webp', kind: 'cloud-b', x: 324, y: 264, w: 168, h: 168 },
+        ],
+      },
+      { src: '/uploads/biografie-aufbauen-stempel.webp', kind: 'stamp', x: 730, y: 875, w: 131, h: 163 },
+    ],
+  },
   'biografie-stiften.webp': {
     viewBox: '0 0 1200 884',
     plate: '/uploads/biografie-stiften-platte.webp',
@@ -520,6 +575,24 @@ const pct = (n: number, of: number) => `${((n / of) * 100).toFixed(3)}%`
     transform-origin: 95.2% -23.7%;
   }
 
+  // Each window is the disc's own outline, a hair inside it: the rim stays the plate's, and a layer
+  // that slides in can never show past the disc. The percentage is of the 168 px box.
+  .part-cloud-left,
+  .part-cloud-mid,
+  .part-cloud-right {
+    clip-path: circle(47.9% at 50.3% 50.3%);
+  }
+
+  .part-cloud-a,
+  .part-cloud-b {
+    opacity: 0;
+  }
+
+  // The stamp rocks on the middle of its base.
+  .part-stamp {
+    transform-origin: 49.16% 97.55%;
+  }
+
   .part-star-white {
     transform-origin: 49.63% 49.3%;
   }
@@ -635,6 +708,45 @@ const pct = (n: number, of: number) => `${((n / of) * 100).toFixed(3)}%`
 
       .part-ribbon-right {
         animation-name: droop-right;
+      }
+
+      // The chimney is under the right disc, so the smoke starts there and each window to its left
+      // follows 10% of the scroll later.
+      .part-cloud-right {
+        --from: 10%;
+        --to: 70%;
+      }
+
+      .part-cloud-mid {
+        --from: 20%;
+        --to: 80%;
+      }
+
+      .part-cloud-left {
+        --from: 30%;
+        --to: 90%;
+      }
+
+      .part-cloud-a,
+      .part-cloud-b {
+        animation-timeline: view();
+        animation-range: cover var(--from) cover var(--to);
+        animation-timing-function: ease-in-out;
+        animation-fill-mode: both;
+      }
+
+      .part-cloud-a {
+        animation-name: cloud-in-a;
+      }
+
+      .part-cloud-b {
+        animation-name: cloud-in-b;
+      }
+
+      .part-stamp {
+        animation: stamp-rock linear both;
+        animation-timeline: view();
+        animation-range: cover 50% cover 76%;
       }
 
       .part-star-white,
@@ -872,6 +984,66 @@ const pct = (n: number, of: number) => `${((n / of) * 100).toFixed(3)}%`
     }
     50% {
       transform: scale(var(--pop));
+    }
+  }
+
+  // The other discs' patterns come in from the right and go out together, so the ends of the range are
+  // the picture's own clouds. The second layer lies over the first.
+  @keyframes cloud-in-a {
+    0%,
+    8% {
+      opacity: 0;
+      transform: translateX(18%);
+    }
+    28%,
+    70% {
+      opacity: 1;
+      transform: translateX(0);
+    }
+    90%,
+    100% {
+      opacity: 0;
+      transform: translateX(0);
+    }
+  }
+
+  @keyframes cloud-in-b {
+    0%,
+    38% {
+      opacity: 0;
+      transform: translateX(18%);
+    }
+    58%,
+    70% {
+      opacity: 1;
+      transform: translateX(0);
+    }
+    90%,
+    100% {
+      opacity: 0;
+      transform: translateX(0);
+    }
+  }
+
+  // Rocks about the middle of its base and settles, so the ends of the range are the picture's own pose.
+  // The range starts at 50% because the figure stands 1076 px down: on a 2160 px window it is already at
+  // 43% at load, and an earlier start left the stamp tilted before the first scroll.
+  @keyframes stamp-rock {
+    0%,
+    100% {
+      transform: rotate(0);
+    }
+    18% {
+      transform: rotate(-9deg);
+    }
+    40% {
+      transform: rotate(7deg);
+    }
+    60% {
+      transform: rotate(-4deg);
+    }
+    80% {
+      transform: rotate(1.5deg);
     }
   }
 </style>
