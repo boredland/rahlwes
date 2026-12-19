@@ -234,7 +234,7 @@ measure what visitors actually see:
 - `biografie-stiften` (Biografieforschung, beside prose through `MediaText moving`, which renders `Illustration embedded` at the
   column's width) has scissors, ribbon and three stars. The plate (`biografie-stiften-platte.webp`, a separate file: the original stays
   for any other use) has neither blades nor ribbon; the blades turn about the screw (13 degrees each, two snips, then shut), the two
-  ribbon halves about the balls on the posts (9 degrees, drooping after the second snip), and all return at the end of the range.
+  ribbon halves about the balls on the posts (38 degrees, falling down along the posts after the second snip), and all return at the end of the range.
   The ribbon under the steep blade was reconstructed by a polynomial fit of its edges. At rest the parts equal the drawing within
   16 pixels over 40 of 255 on white, dark grey and black. The stars are grown copies over the unchanged picture (1.35; the white one
   at 1.45 covered the camera), one after another. All of it runs on phones too, photographed at 1440 and 390 in light and dark.

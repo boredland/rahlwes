@@ -616,7 +616,7 @@ const pct = (n: number, of: number) => `${((n / of) * 100).toFixed(3)}%`
       .part-ribbon-left,
       .part-ribbon-right {
         animation-timeline: view();
-        animation-range: cover 28% cover 62%;
+        animation-range: cover 28% cover 70%;
         animation-timing-function: ease-in-out;
         animation-fill-mode: both;
       }
@@ -829,9 +829,18 @@ const pct = (n: number, of: number) => `${((n / of) * 100).toFixed(3)}%`
     100% {
       transform: rotate(0);
     }
-    55%,
-    70% {
-      transform: rotate(9deg);
+    36% {
+      animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.6);
+    }
+    58% {
+      transform: rotate(38deg);
+    }
+    66% {
+      transform: rotate(33deg);
+    }
+    74%,
+    90% {
+      transform: rotate(36deg);
     }
   }
 
@@ -841,9 +850,18 @@ const pct = (n: number, of: number) => `${((n / of) * 100).toFixed(3)}%`
     100% {
       transform: rotate(0);
     }
-    55%,
-    70% {
-      transform: rotate(-9deg);
+    36% {
+      animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.6);
+    }
+    58% {
+      transform: rotate(-38deg);
+    }
+    66% {
+      transform: rotate(-33deg);
+    }
+    74%,
+    90% {
+      transform: rotate(-36deg);
     }
   }
 
