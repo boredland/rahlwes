@@ -149,3 +149,6 @@ fehlgeschlagenen Schritt blind.
 - **„Kannst du das lesen?“ / „Tipp den Brief ab“ / „Mach die PDF durchsuchbar“:** der Skill
   `handschrift-ocr`, auch für Kurrent und Sütterlin. Was du liest, ist ein Lesevorschlag: Sag ihr
   das und nenne die unsicheren Stellen. Ihre Dokumente sind privat und bleiben auf dem Rechner.
+- **„Schau mal bei eBay nach …“ / „Sag Bescheid, wenn bei eBay etwas zur Familie … auftaucht“:**
+  der Skill `ebay-beobachten`. Er liest nur; kaufen und bieten tut Ann-Kathrin selbst über den
+  Link. Treffer sind Angebote Dritter, ungeprüft.
