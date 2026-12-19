@@ -184,6 +184,8 @@ export async function bildSeitenAnhaengen(ziel, bytes, typ, name) {
 /**
  * Führt Eingaben in der angegebenen Reihenfolge zusammen.
  * eingaben: [{ name, bytes, seiten?: "1-3,7" }]. Ergebnis: { doc, lesezeichen, hinweise }.
+ * @param {{ name: string, bytes: Uint8Array, seiten?: string | null }[]} eingaben
+ * @param {{ titel?: string, lesezeichen?: boolean }} [optionen]
  */
 export async function zusammenfuehren(eingaben, { titel, lesezeichen = true } = {}) {
   const ziel = await PDFDocument.create();
@@ -265,8 +267,12 @@ export async function auswahl(doc, indizes, titel) {
   return neu;
 }
 
-/** Teilt nach Bereichen („1-3,4-9“ ergibt zwei Dateien) oder in Stücke zu je N Seiten. */
-export async function teilen(doc, { je, bereiche }) {
+/**
+ * Teilt nach Bereichen („1-3,4-9“ ergibt zwei Dateien) oder in Stücke zu je N Seiten.
+ * @param {{ je?: string | number, bereiche?: string }} optionen
+ */
+export async function teilen(doc, optionen) {
+  const { je, bereiche } = optionen;
   const n = doc.getPageCount();
   let gruppen;
   if (bereiche) gruppen = bereiche.split(",").map((b) => parseSeiten(b, n));
