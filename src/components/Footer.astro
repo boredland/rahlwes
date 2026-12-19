@@ -67,9 +67,19 @@ const currentYear = new Date().getFullYear()
           {
             themeConfig.socials.map((social) => (
               <li>
-                <Link href={social.href} isExternal={!social.href.startsWith('mailto:')}>
+                {/* The library's own new-tab notice is English on every page, so it is hidden and
+                    replaced by one in the page's language. */}
+                <Link href={social.href} isExternal={!social.href.startsWith('mailto:')} hideIcon>
                   <Icon aria-hidden="true" name={social.icon} size="1.25rem" />
-                  {social.label}
+                  {social.href.startsWith('mailto:') ? t('form.email') : social.label}
+                  {
+                    !social.href.startsWith('mailto:') && (
+                      <>
+                        <Icon aria-hidden="true" name="lucide:external-link" size="1em" />
+                        <span class="sr-only">{t('footer.newTab')}</span>
+                      </>
+                    )
+                  }
                 </Link>
               </li>
             ))
@@ -195,11 +205,13 @@ const currentYear = new Date().getFullYear()
   // Room under the links for the figures to stand in: the frame is 28% as tall as it is wide.
   .content {
     position: relative;
-    padding-block: var(--space-2xl) clamp(10rem, 22vw, 20rem);
+    padding-block: var(--space-2xl) clamp(12rem, 22vw, 20rem);
   }
 
+  // Centred, between the two figures of the scene: at the left it ran into the speech bubble.
   .legal {
     margin-block-start: var(--space-xl);
+    text-align: center;
   }
 
   // The hands wave a few times and settle, tied to the scroll like the earrings on the family research page
