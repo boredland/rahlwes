@@ -194,6 +194,35 @@ const pct = (n: number, of: number) => `${((n / of) * 100).toFixed(3)}%`
     // A failed plate must not leave the parts hidden for good.
     plate.addEventListener('error', ready, { once: true })
   }
+
+  // The teapot hops when it is touched: on hover with a mouse, on a tap or click anywhere. It moves
+  // through `translate`, which the browser applies on top of the scroll-driven `transform`, so the
+  // two add up instead of one cancelling the other. It is not a button and takes no focus: the hop
+  // is a small joke in the drawing, not something a keyboard user should have to tab past.
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    for (const pot of document.querySelectorAll<HTMLElement>('.part-teapot')) {
+      let hop: Animation | undefined
+      const jump = () => {
+        if (hop?.playState === 'running') return
+        hop = pot.animate(
+          [
+            { translate: '0 0', easing: 'cubic-bezier(0.2, 0.7, 0.4, 1)' },
+            { translate: '0 -30%', offset: 0.3, easing: 'cubic-bezier(0.6, 0, 0.8, 0.4)' },
+            { translate: '0 0', offset: 0.55, easing: 'cubic-bezier(0.2, 0.7, 0.4, 1)' },
+            { translate: '0 -8%', offset: 0.72, easing: 'cubic-bezier(0.6, 0, 0.8, 0.4)' },
+            { translate: '0 0', offset: 0.86, easing: 'ease-out' },
+            { translate: '0 -2%', offset: 0.93, easing: 'ease-in' },
+            { translate: '0 0' },
+          ],
+          { duration: 700 },
+        )
+      }
+      pot.addEventListener('pointerenter', (e) => {
+        if (e.pointerType === 'mouse') jump()
+      })
+      pot.addEventListener('pointerdown', jump)
+    }
+  }
 </script>
 
 <style lang="scss">
@@ -374,6 +403,12 @@ const pct = (n: number, of: number) => `${((n / of) * 100).toFixed(3)}%`
   .part :global(img) {
     border-radius: 0;
     display: block;
+  }
+
+  // The only part that answers the pointer (see the hop in the script); the others let clicks through.
+  .part-teapot {
+    pointer-events: auto;
+    -webkit-tap-highlight-color: transparent;
   }
 
   .part-note {

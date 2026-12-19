@@ -189,6 +189,11 @@ measure what visitors actually see:
   on white, dark grey and black and comparing with the original catches that; the first check missed
   it because it left the note out. The kept cut: 113 pixels dropped, 3 orange left, 154 over 40 as
   before, 732 over 8 against 722.
+- The teapot also hops when touched (mouse hover, tap or click; not focusable, nothing for the
+  keyboard). The script animates `translate`, which composes with the scroll-driven `transform`
+  instead of replacing it, so do not move the scroll lift to `translate` or the hop to `transform`.
+  It is the only part with `pointer-events: auto`, works on phones too (7 px there), and does not
+  run under `prefers-reduced-motion`.
 - `GLOW` takes a stroke `width` per picture. The lines of `museen-verstehen` want 5.5; the cable of
   `museen-vermitteln` keeps 3.2, because its dashes are thinner and a wider light fills the gaps
   between them and spills past. The cable's light is 11% of the line long (was 7%), `span` 47 so it
