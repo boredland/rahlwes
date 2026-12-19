@@ -194,6 +194,13 @@ measure what visitors actually see:
   instead of replacing it, so do not move the scroll lift to `translate` or the hop to `transform`.
   It is the only part with `pointer-events: auto`, works on phones too (7 px there), and does not
   run under `prefers-reduced-motion`.
+- The lid is cut out of the teapot (`museen-vermitteln-deckel.webp`, the `inner` part of the teapot
+  in `LAYERS`), so it rides on the pot's scroll lift and hop and adds its own: seated while the pot
+  rises, then higher and later, landing after the pot. Under it the pot has an invented opening (thin
+  light rim, dark inside), seen only mid-hop. The lid took every pixel of ring and knob, including
+  their antialiased top edge, and the pot is transparent wherever the lid is not opaque, so at rest
+  lid over pot equals the old teapot within 1 of 255 on white, dark grey and black. The lid's
+  keyframes only go up from the seat: a lid that lags the pot from the start sinks into it.
 - `GLOW` takes a stroke `width` per picture. The lines of `museen-verstehen` want 5.5; the cable of
   `museen-vermitteln` keeps 3.2, because its dashes are thinner and a wider light fills the gaps
   between them and spills past. The cable's light is 11% of the line long (was 7%), `span` 47 so it

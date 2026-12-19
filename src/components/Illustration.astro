@@ -58,19 +58,42 @@ const GLOW: Record<string, { viewBox: string; width?: number; halo?: number; lin
  * plinth's orange where the teapot stood). Each part is placed in the plate's own pixels
  * (1000 x 872), so it lands on the same spot at every width.
  */
+type Part = {
+  src: string
+  kind: 'teapot' | 'lid' | 'note' | 'spark' | 'bubble' | 'earring-left' | 'earring-right' | 'bow'
+  x: number
+  y: number
+  w: number
+  h: number
+}
+
 const LAYERS: Record<
   string,
   {
     viewBox: string
     /** Shown instead of the picture when parts are cut out of it. */
     plate?: string
-    parts: { src: string; kind: 'teapot' | 'note' | 'spark' | 'bubble' | 'earring-left' | 'earring-right' | 'bow'; x: number; y: number; w: number; h: number }[]
+    parts: (Part & {
+      /** Parts that ride on this one and move on top of its motion, placed in the plate's pixels too. */
+      inner?: Part[]
+    })[]
   }
 > = {
   'museen-vermitteln.webp': {
     viewBox: '0 0 1000 872',
     parts: [
-      { src: '/uploads/museen-vermitteln-teekanne.webp', kind: 'teapot', x: 733, y: 170, w: 120, h: 72 },
+      // The lid is cut out of the teapot so it can hop on its own. Under it the pot has an opening
+      // (a thin light rim, dark inside) where the drawing had the lid; at rest the lid covers it and
+      // the two together differ from the drawing by at most 1 of 255 on white, dark grey and black.
+      {
+        src: '/uploads/museen-vermitteln-teekanne.webp',
+        kind: 'teapot',
+        x: 733,
+        y: 170,
+        w: 120,
+        h: 72,
+        inner: [{ src: '/uploads/museen-vermitteln-deckel.webp', kind: 'lid', x: 762, y: 170, w: 61, h: 23 }],
+      },
       { src: '/uploads/museen-vermitteln-zettel.webp', kind: 'note', x: 157, y: 204, w: 97, h: 99 },
     ],
   },
@@ -152,6 +175,14 @@ const pct = (n: number, of: number) => `${((n / of) * 100).toFixed(3)}%`
             widths={[160, 320]}
             sizes={`${((part.w / vbW) * 52).toFixed(1)}rem`}
           />
+          {part.inner?.map((sub) => (
+            <span
+              class={`part part-${sub.kind}`}
+              style={`inset-inline-start:${pct(sub.x - part.x, part.w)};inset-block-start:${pct(sub.y - part.y, part.h)};inline-size:${pct(sub.w, part.w)};block-size:${pct(sub.h, part.h)}`}
+            >
+              <ContentImage src={sub.src} alt="" widths={[160, 320]} sizes={`${((sub.w / vbW) * 52).toFixed(1)}rem`} />
+            </span>
+          ))}
         </span>
       ))
   }
@@ -199,11 +230,31 @@ const pct = (n: number, of: number) => `${((n / of) * 100).toFixed(3)}%`
   // through `translate`, which the browser applies on top of the scroll-driven `transform`, so the
   // two add up instead of one cancelling the other. It is not a button and takes no focus: the hop
   // is a small joke in the drawing, not something a keyboard user should have to tab past.
+  //
+  // The lid rides inside the pot and adds its own hop on top: it stays seated while the pot pushes it
+  // up, flies on when the pot slows, peaks about 90 ms after the pot and 1.7 times as high, lands
+  // after the pot and rattles twice. Its keyframes only ever go up from the seat, so it never sinks
+  // into the pot. Percent is of the lid's own height (23 of the 72 px pot).
   if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
     for (const pot of document.querySelectorAll<HTMLElement>('.part-teapot')) {
+      const lid = pot.querySelector<HTMLElement>('.part-lid')
       let hop: Animation | undefined
+      let flight: Animation | undefined
       const jump = () => {
-        if (hop?.playState === 'running') return
+        if (hop?.playState === 'running' || flight?.playState === 'running') return
+        flight = lid?.animate(
+          [
+            { translate: '0 0' },
+            { translate: '0 0', offset: 0.16, easing: 'cubic-bezier(0.3, 0.5, 0.4, 1)' },
+            { translate: '0 -113%', offset: 0.43, easing: 'cubic-bezier(0.6, 0, 0.8, 0.5)' },
+            { translate: '0 0', offset: 0.62, easing: 'cubic-bezier(0.2, 0.7, 0.4, 1)' },
+            { translate: '0 -26%', offset: 0.74, easing: 'cubic-bezier(0.6, 0, 0.8, 0.4)' },
+            { translate: '0 0', offset: 0.84, easing: 'ease-out' },
+            { translate: '0 -6%', offset: 0.92, easing: 'ease-in' },
+            { translate: '0 0' },
+          ],
+          { duration: 760 },
+        )
         hop = pot.animate(
           [
             { translate: '0 0', easing: 'cubic-bezier(0.2, 0.7, 0.4, 1)' },
