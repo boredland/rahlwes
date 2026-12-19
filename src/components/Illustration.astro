@@ -535,12 +535,14 @@ const pct = (n: number, of: number) => `${((n / of) * 100).toFixed(3)}%`
       // Top first, then the bottom one answers. They run on phones too: the top bubble is 80 px
       // wide at 390 px, large enough that its growth reads as growth and not as a flicker.
       .part-bubble-top {
+        --talk: 1.3;
         animation: bubble-talk linear both;
         animation-timeline: view();
         animation-range: cover 30% cover 42%;
       }
 
       .part-bubble-bottom {
+        --talk: 1.2;
         animation: bubble-talk linear both;
         animation-timeline: view();
         animation-range: cover 40% cover 52%;
@@ -666,16 +668,17 @@ const pct = (n: number, of: number) => `${((n / of) * 100).toFixed(3)}%`
     }
   }
 
-  // Photographed at 1.03 to 1.2 in light and dark, at 1440 and 390 px: clean throughout, as the
-  // growth about the tail's root promises. 1.06 went unnoticed; at 1.2 the lower bubble pushes well
-  // over the woman's face. 1.15 is plainly seen and stays inside the blue circle.
+  // Photographed at 1.03 to 1.4 in light and dark, at 1440 and 390 px: no second edge anywhere, as
+  // the growth about the tail's root promises. The limits are the neighbours: the top bubble meets
+  // the circle's upper edge at 1.4, so it stops at 1.3; the lower one covers the woman's forehead
+  // and reaches the man's nose at 1.25 to 1.3, so it stops at 1.2. 1.06 and 1.15 were too quiet.
   @keyframes bubble-talk {
     0%,
     100% {
       transform: scale(1);
     }
     50% {
-      transform: scale(1.15);
+      transform: scale(var(--talk));
     }
   }
 </style>

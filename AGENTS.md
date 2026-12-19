@@ -218,11 +218,13 @@ measure what visitors actually see:
   height, 12 px at 1440, 4 at 390). It was cut from the plate in git, not from the working copy:
   the cut script reads the picture it rewrites, and a second run on the new plate cut nothing.
   The part keeps only pixels that differ from the refilled plate by more than 8, as for the big pot.
-- The speech bubbles of `schwieriges-erbe` take turns growing to 1.15 (1.06 at first, too quiet
-  for the owner; at 1.2 the lower one covers much of the woman's face). They grow about the root of
+- The speech bubbles of `schwieriges-erbe` take turns growing, the top one to 1.3, the lower to 1.2
+  (1.06 and then 1.15 were too quiet for the owner). The limits are the neighbours, not the cut: the
+  top bubble meets the circle's edge at 1.4, the lower covers the woman's forehead and reaches the
+  man's nose from 1.25. They grow about the root of
   their tail, not its tip: about the tip the lower edge moved away and the original's edge showed
   as a second white line from 1.02. About the root both the round part and the tail are convex, so
-  the copy covers the original; photographed clean to 1.2 in light and dark, at 1440 and 390. The
+  the copy covers the original; photographed clean to 1.4 in light and dark, at 1440 and 390. The
   lower bubble touches the woman's bright forehead, so its cut was separated there by an opening
   and the tail tip kept from the unopened mask.
 - `GLOW` takes a stroke `width` per picture. The lines of `museen-verstehen` want 5.5; the cable of
