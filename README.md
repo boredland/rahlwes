@@ -77,6 +77,8 @@ The archive search and the Ausschreibungen are not admin pages any more: both ru
 locally as skills (`.claude/skills/archivsuche/`, `.claude/skills/ausschreibungen/`),
 see [Archive search](#archive-search) and [Ausschreibungen](#ausschreibungen). So does the
 search in the NSDAP membership cards ([NSDAP membership cards](#nsdap-membership-cards)).
+Merging PDFs and transcribing scans are local skills too
+([PDF tools and transcription](#pdf-tools-and-transcription)).
 
 Unauthenticated requests redirect to the GitHub login (pages) or answer `401` (APIs).
 The API routes sit behind Astro's CSRF check, so a manual `curl` needs
@@ -482,6 +484,34 @@ Checked source by source on 2026-12-19 against each site:
   for a scraper).
 - Stadt Köln (Kulturförderung) now lists only one matching page; Köln is not her region,
   and the source stays as it was.
+
+## PDF tools and transcription
+
+Two local skills for documents she receives; neither touches the site.
+
+- **`pdf-zusammenfuehren`** (`.claude/skills/pdf-zusammenfuehren/pdf.mjs`): merge PDFs and
+  scans (JPG/PNG embedded unchanged, TIFF via `mutool convert`) in the order given, with page
+  ranges, one bookmark per source file and a title; split, rotate, remove pages. pdf-lib does
+  the work; `qpdf` tells a password-protected PDF (refused) from one with only permission
+  locks or a damaged xref (opened, and the output says so). Never writes over an existing
+  file without `--ueberschreiben`.
+- **`handschrift-ocr`** (`.claude/skills/handschrift-ocr/ocr.mjs`): a searchable PDF plus
+  `.txt`/`.md` from scans, including Kurrent and other handwriting. The agent reads the page
+  images itself and writes `seite_NNNN.txt`; the script splits pages (`mutool draw`, long
+  edge at most 2000 px), measures ink to flag blank pages (contact sheet to confirm), runs
+  Tesseract as a draft and for line boxes, keeps progress in `plan.json` so a long document
+  can be done in batches and resumed, flags pages with many `[?]`, and builds the PDF: the
+  original pages untouched, an invisible text layer (render mode 3, PT Sans from
+  `brand/fonts/` embedded in full, so umlauts, ß and ſ search and copy correctly) placed
+  per line. It then reads the text back out of the PDF and warns if it differs. Work folders
+  live in `~/.orca/bots/rahlbot/handschrift-ocr/`, never in the repo: the documents are private.
+- **Tools.** `mutool`, `tesseract` (with `deu`, `frk`), `qpdf` come from mise:
+  `mise use -g conda:poppler conda:tesseract conda:qpdf conda:ghostscript conda:mupdf conda:ocrmypdf`.
+  The only npm addition is `@pdf-lib/fontkit` (devDependency) for the Unicode font.
+- **Tests.** `test/pdf-zusammenfuehren.test.ts` and `test/handschrift-ocr.test.ts` build
+  their sample documents in code (no real scans in the repo). The parts that need
+  `mutool`, `qpdf` or `tesseract` skip where those are missing, as on CI; the text layer
+  and its Unicode round trip are tested everywhere.
 
 ## Analytics
 

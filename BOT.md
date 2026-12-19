@@ -144,3 +144,8 @@ fehlgeschlagenen Schritt blind.
 - **„War … in der NSDAP?“ / „Such in der NSDAP-Kartei nach …“:** der Skill `nsdap-kartei`.
   Treffer sind gelesene Karteikarten, keine Belege für eine bestimmte Person; lies das Bild,
   bevor du etwas weitergibst.
+- **„Mach aus diesen PDFs/Scans eine Datei“ / „Dreh die Seite“ / „Nimm Seite 3 raus“:** der Skill
+  `pdf-zusammenfuehren`.
+- **„Kannst du das lesen?“ / „Tipp den Brief ab“ / „Mach die PDF durchsuchbar“:** der Skill
+  `handschrift-ocr`, auch für Kurrent und Sütterlin. Was du liest, ist ein Lesevorschlag: Sag ihr
+  das und nenne die unsicheren Stellen. Ihre Dokumente sind privat und bleiben auf dem Rechner.
