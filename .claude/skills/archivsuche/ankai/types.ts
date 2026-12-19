@@ -1,0 +1,132 @@
+/**
+ * The archive search's domain types. This ran as a Cloudflare Worker (first standalone as
+ * Ankai, then inside the website) and has run locally in Node since 2026-12-19, called by
+ * the `archivsuche` skill; nothing here depends on a Worker binding any more.
+ */
+
+/** Provenance hint derived from the holding collection. Never a verdict about a person. */
+export type RoleHint = 'victim' | 'perpetrator' | 'unknown'
+
+export interface PersonEvent {
+  type: string
+  date?: string
+  place?: string
+}
+
+export interface ArchiveRecord {
+  source: string
+  sourceId: string
+  personName?: string
+  role?: RoleHint
+  birth?: { date?: string; place?: string }
+  death?: { date?: string; place?: string }
+  events?: PersonEvent[]
+  documentType?: string
+  holdingInstitution?: string
+  reference?: string
+  title?: string
+  landingUrl: string
+  /** Short excerpt of the finding text (scope & content). */
+  preview?: string
+  accessNote?: string
+  raw?: unknown
+}
+
+/** Normalized query passed to every adapter. */
+export interface PersonQuery {
+  name?: string
+  keywords?: string
+  birthYear?: number
+  deathYear?: number
+  limit: number
+  cursor?: string
+  nameVariants?: string[]
+}
+
+export interface AdapterResult {
+  records: ArchiveRecord[]
+  total?: number
+  cursor?: string
+  /** How a web-flow source got through, when not directly (see `lib/transport.ts`). */
+  route?: string
+}
+
+/** What an adapter is handed: its settings and the signal that ends it at the timeout. */
+export interface Ctx {
+  env: AnkaiEnv
+  signal: AbortSignal
+}
+
+/** Where a request went once a direct one was blocked (see `lib/transport.ts`). */
+export interface FetchProxy {
+  url: string
+  /** Fetched only when needed, so a search that never hits a block never asks `gh`. */
+  token: () => Promise<string | undefined>
+}
+
+export interface AnkaiEnv {
+  /** The local copy of the Gedenkbuch (`lib/store.ts`). */
+  store: RecordStore
+  EHRI_TOKEN?: string
+  /** FlareSolverr's `/v1` endpoint; tried when a site answers with a challenge. */
+  FLARESOLVERR_URL?: string
+  /** Last resort after FlareSolverr. */
+  fetchProxy?: FetchProxy
+  /** Skip straight to one step of `lib/transport.ts`, for debugging. */
+  forceRoute?: 'FlareSolverr' | 'fetch-proxy'
+}
+
+/** Records held on this machine, searched with SQLite FTS5. */
+export interface RecordStore {
+  /** Number of entries held for one source; 0 means the copy is empty, not "no hits". */
+  count(source: string): number
+  search(source: string, terms: string, limit: number, offset: number): { records: ArchiveRecord[]; total: number }
+}
+
+export interface ArchiveAdapter {
+  id: string
+  label: string
+  role: 'records' | 'authority' | 'linkout'
+  search(q: PersonQuery, ctx: Ctx): Promise<AdapterResult>
+  getRecord?(id: string, ctx: Ctx): Promise<ArchiveRecord | null>
+}
+
+export interface LinkOut {
+  source: string
+  label: string
+  url: string
+  note?: string
+}
+
+/**
+ * What a source did with one query. Only `ok` and `no-hits` are answers; the other three
+ * mean the source said nothing, and a client must not read that as "nothing found".
+ * - `not-configured`: a secret the adapter needs is missing on the Worker.
+ * - `unreachable`: the archive failed, timed out or answered in a shape we no longer parse.
+ * - `empty`: a locally held copy has no entries at all (the Gedenkbuch before its import).
+ */
+export type SourceState = 'ok' | 'no-hits' | 'not-configured' | 'unreachable' | 'empty'
+
+export interface PerSourceStatus {
+  ok: boolean
+  state: SourceState
+  total?: number
+  returned?: number
+  cursor?: string
+  route?: string
+  error?: string
+}
+
+export interface SearchResponse {
+  query: PersonQuery
+  results: ArchiveRecord[]
+  linkouts: LinkOut[]
+  perSource: Record<string, PerSourceStatus>
+}
+
+/** Serializable provider descriptor for the UI and the sources endpoint. */
+export interface ProviderInfo {
+  id: string
+  label: string
+  kind: 'records' | 'authority' | 'linkout'
+}

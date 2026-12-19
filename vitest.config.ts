@@ -13,7 +13,6 @@ export default defineConfig({
   },
   resolve: {
     alias: {
-      '@ankai': fileURLToPath(new URL('./src/ankai', import.meta.url)),
     },
   },
 })

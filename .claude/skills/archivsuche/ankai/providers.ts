@@ -1,0 +1,47 @@
+import { arcinsysAdapter } from './adapters/arcinsys.ts'
+import { arolsenAdapter } from './adapters/arolsen.ts'
+import { ehriAdapter } from './adapters/ehri.ts'
+import { jmfCollectionAdapter } from './adapters/jmf-collection.ts'
+import { kalliopeAdapter } from './adapters/kalliope.ts'
+import { shoahFrankfurtAdapter } from './adapters/shoah-frankfurt.ts'
+import { yadVashemAdapter } from './adapters/yad-vashem.ts'
+import { linkOutBuilders } from './adapters/linkouts.ts'
+import { createLocalAdapter } from './adapters/local.ts'
+import type { LinkOutBuilder } from './lib/gateway.ts'
+import type { ArchiveAdapter, ProviderInfo } from './types.ts'
+
+/**
+ * The single provider catalog — the one place a data source is registered.
+ *
+ * To add a provider: implement an `ArchiveAdapter` in `adapters/` (or a `LinkOutBuilder`
+ * for a deep-link-only source), then list it below. The fan-out and the `archivsuche`
+ * skill's `--quellen` both read from here, so the choice offered cannot drift from what
+ * is queried.
+ *
+ * Order is the display and interleave order.
+ */
+export const recordProviders: ArchiveAdapter[] = [
+  ehriAdapter,
+  arcinsysAdapter,
+  createLocalAdapter(
+    'gedenkbuch',
+    'Bundesarchiv Gedenkbuch',
+    'the local copy holds no entries: import a CSV export with `search.mjs gedenkbuch-import <file>`',
+  ),
+  shoahFrankfurtAdapter,
+  yadVashemAdapter,
+  jmfCollectionAdapter,
+  kalliopeAdapter,
+  arolsenAdapter,
+]
+
+export const linkOutProviders: LinkOutBuilder[] = linkOutBuilders
+
+/** Catalog metadata, safe to hand out by the sources endpoint. */
+export const providerCatalog: ProviderInfo[] = [
+  ...recordProviders.map((a) => ({ id: a.id, label: a.label, kind: a.role })),
+  ...linkOutProviders.map((b) => ({ id: b.id, label: b.label, kind: 'linkout' as const })),
+]
+
+/** Record/authority sources a search can be narrowed to. */
+export const selectableSources: ProviderInfo[] = providerCatalog.filter((p) => p.kind !== 'linkout')

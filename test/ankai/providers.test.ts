@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { linkOutProviders, providerCatalog, recordProviders, selectableSources } from "../../src/ankai/providers";
+import { linkOutProviders, providerCatalog, recordProviders, selectableSources } from "../../.claude/skills/archivsuche/ankai/providers";
 
 /**
  * Architecture guarantees for extensibility. These lock in the "one place to add a provider"

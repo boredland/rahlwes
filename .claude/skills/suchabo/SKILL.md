@@ -5,9 +5,10 @@ description: "Speichert Archivsuchen nach Personen und prüft sie wöchentlich a
 
 # Suchabo
 
-Gespeicherte Suchen über die Archivsuche der Website. Gesucht wird mit dem Skript des Skills
-[archivsuche](../archivsuche/SKILL.md); dessen Regeln zu Token und Treffern gelten hier
-genauso. Lies ihn, wenn du ihn in diesem Gespräch noch nicht gelesen hast.
+Gespeicherte Suchen über die lokale Archivsuche. Gesucht wird mit dem Modul des Skills
+[archivsuche](../archivsuche/SKILL.md) (`archivsuche.mjs`), direkt auf diesem Rechner;
+dessen Regeln zu Zugängen, FlareSolverr und Treffern gelten hier genauso. Lies ihn, wenn
+du ihn in diesem Gespräch noch nicht gelesen hast.
 
 Gespeichert wird in `~/.orca/bots/rahlbot/suchabos/suchabos.json` (mit `--datei` änderbar).
 Nicht unter `memory/`: dort liegen nur Markdown-Notizen.

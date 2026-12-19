@@ -2,23 +2,20 @@
 // Gespeicherte Archivsuchen („Suchabos“): anlegen, entfernen, auflisten und wöchentlich
 // prüfen, ob es neue Treffer gibt.
 //
-// Gesucht wird mit dem Skript des Skills archivsuche (`search.mjs --json`), damit Zugang,
-// Token und Quellenliste an einer Stelle bleiben. Für Tests ersetzt $SUCHABO_SUCHSKRIPT
-// es durch eine Attrappe ohne Netz.
+// Gesucht wird mit dem Modul des Skills archivsuche (`archivsuche.mjs`), das die Archive
+// lokal abfragt, damit Quellen, Zugänge und Zustände an einer Stelle bleiben. Für Tests
+// ersetzt $SUCHABO_SUCHMODUL es durch eine Attrappe ohne Netz.
 //
 // Der Stand wird je Suche und je Quelle gespeichert. Eine Quelle, die nicht geantwortet
 // hat (nicht eingerichtet, nicht erreichbar, leer), behält ihren alten Stand: Sonst gälte
 // ihr Ausfall als „nichts Neues“, und was sie in der Zwischenzeit dazubekommen hat, käme
 // beim nächsten erfolgreichen Lauf nicht mehr als neu heraus.
 
-import { execFile } from 'node:child_process'
 import { mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { dirname, join } from 'node:path'
-import { fileURLToPath } from 'node:url'
-import { parseArgs, promisify } from 'node:util'
-
-const run = promisify(execFile)
+import { fileURLToPath, pathToFileURL } from 'node:url'
+import { parseArgs } from 'node:util'
 
 const usage = `Aufruf:
   node search-watch.mjs liste
@@ -53,9 +50,9 @@ if (values.help || !command) {
 }
 
 const file = values.datei ?? join(homedir(), '.orca/bots/rahlbot/suchabos/suchabos.json')
-const searchScript =
-  process.env.SUCHABO_SUCHSKRIPT ??
-  join(dirname(fileURLToPath(import.meta.url)), '../archivsuche/search.mjs')
+const searchModule =
+  process.env.SUCHABO_SUCHMODUL ??
+  pathToFileURL(join(dirname(fileURLToPath(import.meta.url)), '../archivsuche/archivsuche.mjs')).href
 const PAGE_LIMIT = 100
 const maxPages = Math.max(1, Number(values.seiten ?? 10) || 10)
 
@@ -85,17 +82,10 @@ function save(data) {
   renameSync(`${file}.tmp`, file)
 }
 
-async function searchJson(args) {
-  try {
-    const { stdout } = await run(process.execPath, [searchScript, ...args, '--json'], {
-      maxBuffer: 64 * 1024 * 1024,
-      timeout: 5 * 60 * 1000,
-    })
-    return JSON.parse(stdout)
-  } catch (error) {
-    const detail = (error.stderr || error.message || '').toString().trim().split('\n').pop()
-    throw new Error(detail || 'Suchskript fehlgeschlagen')
-  }
+let archive
+async function archivsuche() {
+  archive ??= await import(searchModule)
+  return archive
 }
 
 /** Quelle plus Id, ersatzweise Quelle plus Link: bleibt über Läufe gleich. */
@@ -115,10 +105,13 @@ function sourcesWithMorePages(cursor) {
 
 /** Alle Seiten einer gespeicherten Suche, mit dem Ergebnis je Quelle. */
 async function runSearch(search) {
-  const base = [search.begriff, '--limit', String(PAGE_LIMIT)]
-  if (search.keywords) base.push('--keywords', search.keywords)
-  if (search.geburtsjahr) base.push('--birth', String(search.geburtsjahr))
-  if (search.sterbejahr) base.push('--death', String(search.sterbejahr))
+  const base = {
+    name: search.begriff,
+    limit: PAGE_LIMIT,
+    keywords: search.keywords ?? undefined,
+    birthYear: search.geburtsjahr ?? undefined,
+    deathYear: search.sterbejahr ?? undefined,
+  }
 
   const hits = new Map()
   const sources = {}
@@ -127,10 +120,7 @@ async function runSearch(search) {
   let pages = 0
   let truncated = false
   do {
-    const args = [...base]
-    if (wanted?.length) args.push('--sources', wanted.join(','))
-    if (cursor) args.push('--cursor', cursor)
-    const data = await searchJson(args)
+    const data = await (await archivsuche()).search({ ...base, sources: wanted?.length ? wanted.join(',') : undefined, cursor })
     pages++
 
     for (const [id, status] of Object.entries(data.perSource ?? {})) {
@@ -193,8 +183,7 @@ function year(value, flag) {
 
 async function catalogLabels() {
   try {
-    const catalog = await searchJson(['--quellen'])
-    return Object.fromEntries(catalog.map((s) => [s.id, s.label]))
+    return Object.fromEntries((await archivsuche()).catalog().map((s) => [s.id, s.label]))
   } catch {
     return {}
   }

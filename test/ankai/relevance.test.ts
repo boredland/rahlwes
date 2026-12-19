@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { keywordTokens, nameTokens, rankAcrossSources, scoreRecord } from "../../src/ankai/lib/relevance";
-import type { ArchiveRecord, PersonQuery } from "../../src/ankai/types";
+import { keywordTokens, nameTokens, rankAcrossSources, scoreRecord } from "../../.claude/skills/archivsuche/ankai/lib/relevance";
+import type { ArchiveRecord, PersonQuery } from "../../.claude/skills/archivsuche/ankai/types";
 
 const rec = (p: Partial<ArchiveRecord>): ArchiveRecord => ({
   source: p.source ?? "x",

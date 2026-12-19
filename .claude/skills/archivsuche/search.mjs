@@ -1,18 +1,15 @@
 #!/usr/bin/env node
-// Fragt die Archivsuche der Website ab (/api/admin/ankai/*) und gibt die Treffer als
-// Markdown mit Links aus.
-//
-// Der Guard in src/middleware.ts lässt nur durch, wer im Cookie
-// `keystatic-gh-access-token` ein GitHub-Token mit Push-Recht auf boredland/rahlwes
-// trägt. Das Token kommt aus `gh auth token` und lebt nur in diesem Prozess: Es wird
-// weder ausgegeben noch gespeichert, und Fehlermeldungen enthalten es nicht.
+// Durchsucht die Archive lokal (Code in ./ankai, über archivsuche.mjs) und gibt die
+// Treffer als Markdown mit Links aus. Bis 2026-12-19 fragte dieses Skript eine API im
+// Worker der Website ab; dort brach das 15-s-Limit jede Suche über den fetch-proxy ab.
 
-import { execFileSync } from 'node:child_process'
 import { parseArgs } from 'node:util'
+import { catalog, environment, importGedenkbuch, search } from './archivsuche.mjs'
 
 const usage = `Aufruf:
   node search.mjs --quellen                       verfügbare Quellen anzeigen
   node search.mjs "<Name>" [Optionen]             suchen
+  node search.mjs gedenkbuch-import <datei.csv>   CSV-Export des Gedenkbuchs einlesen
 
 Optionen:
   --sources ehri,arolsen   nur diese Quellen (IDs aus --quellen); ohne: alle
@@ -21,8 +18,9 @@ Optionen:
   --birth 1901 --death 1942  Lebensdaten, schärfen die Sortierung
   --limit 20               Treffer pro Quelle
   --cursor <c>             nächste Seite (steht unter den Treffern)
+  --timeout 60             Sekunden je Quelle (Standard 60)
   --json                   rohe Antwort statt Markdown
-  --base <url>             Standard: $ARCHIVSUCHE_URL oder https://next.rahlwes.eu`
+  --daten <ordner>         Standard: $ARCHIVSUCHE_DATEN oder ~/.orca/bots/rahlbot/archivsuche`
 
 const { values, positionals } = parseArgs({
   allowPositionals: true,
@@ -35,8 +33,9 @@ const { values, positionals } = parseArgs({
     death: { type: 'string' },
     limit: { type: 'string' },
     cursor: { type: 'string' },
+    timeout: { type: 'string' },
     json: { type: 'boolean' },
-    base: { type: 'string' },
+    daten: { type: 'string' },
     help: { type: 'boolean', short: 'h' },
   },
 })
@@ -46,44 +45,28 @@ if (values.help || (!values.quellen && positionals.length === 0)) {
   process.exit(values.help ? 0 : 2)
 }
 
-const base = (values.base ?? process.env.ARCHIVSUCHE_URL ?? 'https://next.rahlwes.eu').replace(/\/$/, '')
-
-let token
-try {
-  token = execFileSync('gh', ['auth', 'token'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim()
-} catch {
-  token = ''
-}
-if (!token) {
-  console.error('Kein GitHub-Token: `gh auth login` mit einem Konto, das auf boredland/rahlwes pushen darf.')
-  process.exit(1)
-}
-
-async function get(path) {
-  const response = await fetch(base + path, {
-    headers: { cookie: `keystatic-gh-access-token=${token}`, accept: 'application/json' },
-  })
-  if (response.status === 401) {
-    console.error('401: Das Token von `gh` hat kein Push-Recht auf boredland/rahlwes oder ist abgelaufen.')
-    process.exit(1)
-  }
-  if (!response.ok) {
-    const body = await response.json().catch(() => null)
-    console.error(`Fehler ${response.status}: ${body?.message ?? response.statusText}`)
-    process.exit(1)
-  }
-  return response.json()
-}
-
-const { sources: catalog } = await get('/api/admin/ankai/sources')
+const sources = catalog()
 
 if (values.quellen) {
-  if (values.json) console.log(JSON.stringify(catalog, null, 2))
-  else for (const s of catalog) console.log(`- \`${s.id}\` ${s.label}`)
+  if (values.json) console.log(JSON.stringify(sources, null, 2))
+  else for (const s of sources) console.log(`- \`${s.id}\` ${s.label}`)
   process.exit(0)
 }
 
-const known = new Set(catalog.map((s) => s.id))
+const env = environment({ dataDir: values.daten })
+
+if (positionals[0] === 'gedenkbuch-import') {
+  const file = positionals[1]
+  if (!file) {
+    console.error('gedenkbuch-import braucht die CSV-Datei als Argument.')
+    process.exit(2)
+  }
+  const count = importGedenkbuch(file, env)
+  console.log(`${count} Einträge eingelesen; die lokale Kopie hält jetzt ${env.store.count('gedenkbuch')}.`)
+  process.exit(count ? 0 : 1)
+}
+
+const known = new Set(sources.filter((s) => s.kind !== 'linkout').map((s) => s.id))
 const chosen = values.sources?.split(',').map((s) => s.trim()).filter(Boolean)
 const unknown = chosen?.filter((id) => !known.has(id)) ?? []
 if (unknown.length) {
@@ -91,16 +74,21 @@ if (unknown.length) {
   process.exit(2)
 }
 
-const params = new URLSearchParams({ name: positionals.join(' ') })
-if (chosen?.length) params.set('sources', chosen.join(','))
-if (values.keywords) params.set('keywords', values.keywords)
-if (values.expand) params.set('expandNames', 'true')
-if (values.birth) params.set('birthYear', values.birth)
-if (values.death) params.set('deathYear', values.death)
-if (values.limit) params.set('limit', values.limit)
-if (values.cursor) params.set('cursor', values.cursor)
-
-const data = await get(`/api/admin/ankai/search?${params}`)
+const number = (v) => (v === undefined ? undefined : Number(v))
+const data = await search(
+  {
+    name: positionals.join(' '),
+    sources: chosen?.join(','),
+    keywords: values.keywords,
+    expandNames: values.expand,
+    birthYear: number(values.birth),
+    deathYear: number(values.death),
+    limit: number(values.limit),
+    cursor: values.cursor,
+    timeoutMs: values.timeout ? Number(values.timeout) * 1000 : undefined,
+  },
+  env,
+)
 
 if (values.json) {
   console.log(JSON.stringify(data, null, 2))
@@ -108,12 +96,12 @@ if (values.json) {
 }
 
 // Only "ok" and "no-hits" are answers. Everything else must read as a failure, never as
-// "nothing found"; `state` is missing on a server from before 2026-12-19, so fall back to ok.
+// "nothing found".
 function sourceLine(s) {
   const why = s.error ? ` (${oneLine(s.error)})` : ''
   switch (s.state ?? (s.ok ? 'ok' : 'unreachable')) {
     case 'ok':
-      return `${s.total ?? s.returned ?? 0} Treffer`
+      return `${s.total ?? s.returned ?? 0} Treffer${s.route && s.route !== 'direkt' ? ` (über ${s.route})` : ''}`
     case 'no-hits':
       return 'durchsucht, keine Treffer'
     case 'not-configured':
@@ -125,7 +113,7 @@ function sourceLine(s) {
   }
 }
 
-const label = Object.fromEntries(catalog.map((s) => [s.id, s.label]))
+const label = Object.fromEntries(sources.map((s) => [s.id, s.label]))
 const oneLine = (text) => text.replace(/\s+/g, ' ').trim()
 
 console.log(`# Archivsuche: ${data.query.name}${data.query.keywords ? ` (+ ${data.query.keywords})` : ''}\n`)

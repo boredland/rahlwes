@@ -1,12 +1,14 @@
 import { describe, expect, it, vi } from "vitest";
-import { ehriAdapter } from "../../src/ankai/adapters/ehri";
-import { shoahFrankfurtAdapter } from "../../src/ankai/adapters/shoah-frankfurt";
-import { yadVashemAdapter } from "../../src/ankai/adapters/yad-vashem";
-import { jmfCollectionAdapter } from "../../src/ankai/adapters/jmf-collection";
-import { kalliopeAdapter } from "../../src/ankai/adapters/kalliope";
-import { expandNameVariants } from "../../src/ankai/lib/gnd";
-import { parseArcinsysDetail } from "../../src/ankai/lib/arcinsys-parse";
-import type { Ctx, AnkaiEnv } from "../../src/ankai/types";
+import { ehriAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/ehri";
+import { shoahFrankfurtAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/shoah-frankfurt";
+import { yadVashemAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/yad-vashem";
+import { jmfCollectionAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/jmf-collection";
+import { kalliopeAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/kalliope";
+import { expandNameVariants } from "../../.claude/skills/archivsuche/ankai/lib/gnd";
+import { parseArcinsysDetail } from "../../.claude/skills/archivsuche/ankai/lib/arcinsys-parse";
+import { arcinsysAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/arcinsys";
+import { SourceUnavailable } from "../../.claude/skills/archivsuche/ankai/lib/unavailable";
+import type { Ctx, AnkaiEnv } from "../../.claude/skills/archivsuche/ankai/types";
 
 /**
  * Drift detection. These tests hit the REAL upstreams and assert the structural contracts
@@ -135,19 +137,41 @@ d("Jewish Museum Frankfurt collection contract", () => {
   });
 });
 
-// Yad Vashem needs the fetch-proxy (stateful session + datacenter-IP block). Only runs when
-// FETCH_PROXY_URL/TOKEN are in the env alongside DRIFT=1.
-const proxyEnv = { FETCH_PROXY_URL: process.env.FETCH_PROXY_URL, FETCH_PROXY_TOKEN: process.env.FETCH_PROXY_TOKEN } as Partial<AnkaiEnv>;
-describe.skipIf(!enabled || !proxyEnv.FETCH_PROXY_URL || !proxyEnv.FETCH_PROXY_TOKEN)("Yad Vashem session-flow contract", () => {
-  it("returns filtered name cards via the 2-step session proxy", async () => {
-    const res = await yadVashemAdapter.search({ name: "Rosenzweig", limit: 5 }, ctx(proxyEnv));
-    expect(res.total).toBeGreaterThan(0);
-    expect(res.records.length).toBeGreaterThan(0);
-    const r = res.records[0]!;
-    expect(r.source).toBe("yadvashem");
-    expect(r.personName).toBeTruthy();
-    expect(r.landingUrl).toContain("/names/");
-    // The query must actually filter: a mismatched tab returned the same 7 cards for any name.
-    expect(res.records.some((x) => /rosen/i.test(x.personName ?? ""))).toBe(true);
+// Web-flow sources, driven directly as the skill does on its own machine. A datacenter IP
+// (the GitHub runner) may be blocked; a block is not drift, so the test skips on it.
+const local = { FLARESOLVERR_URL: process.env.FLARESOLVERR_URL } as Partial<AnkaiEnv>;
+const blocked = (error: unknown) => error instanceof SourceUnavailable && /blocks the request/.test(error.message);
+
+d("Yad Vashem session-flow contract", () => {
+  it("returns filtered name cards for two different names", async (t) => {
+    try {
+      const rosen = await yadVashemAdapter.search({ name: "Rosenzweig", limit: 5 }, ctx(local));
+      const frank = await yadVashemAdapter.search({ name: "Anne Frank", limit: 5 }, ctx(local));
+      expect(rosen.total).toBeGreaterThan(0);
+      expect(rosen.records[0]!.landingUrl).toContain("/names/");
+      // The query must actually filter: a mismatched tab returned the same 7 cards for any name.
+      expect(rosen.records.some((x) => /rosen/i.test(x.personName ?? ""))).toBe(true);
+      expect(frank.records.some((x) => /frank/i.test(x.personName ?? ""))).toBe(true);
+    } catch (error) {
+      if (blocked(error)) t.skip();
+      throw error;
+    }
+  });
+});
+
+d("Arcinsys result-table contract", () => {
+  it("pages through the JSON rows with a real total", async (t) => {
+    try {
+      const first = await arcinsysAdapter.search({ name: "Paul Ehrlich", limit: 5 }, ctx(local));
+      expect(first.total).toBeGreaterThan(5);
+      expect(first.records).toHaveLength(5);
+      expect(first.cursor).toBe("5");
+      const second = await arcinsysAdapter.search({ name: "Paul Ehrlich", limit: 5, cursor: "5" }, ctx(local));
+      expect(second.records[0]!.sourceId).not.toBe(first.records[0]!.sourceId);
+      expect(first.records[0]!.landingUrl).toContain("detailAction?detailid=");
+    } catch (error) {
+      if (blocked(error)) t.skip();
+      throw error;
+    }
   });
 });

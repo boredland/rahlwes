@@ -7,12 +7,12 @@ import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
 
 /**
- * The `suchabo` skill end to end, without the network: the archive search script is
+ * The `suchabo` skill end to end, without the network: the archive search module is
  * replaced by a fake that answers from a JSON file, and the store lives in a temp dir.
  */
 const run = promisify(execFile);
 const script = fileURLToPath(new URL("../.claude/skills/suchabo/search-watch.mjs", import.meta.url));
-const fake = fileURLToPath(new URL("./fixtures/suchabo-fake-search.mjs", import.meta.url));
+const fake = new URL("./fixtures/suchabo-fake-archivsuche.mjs", import.meta.url).href;
 
 let dir: string;
 let store: string;
@@ -56,7 +56,7 @@ const page = (perSource: Record<string, unknown>, results: unknown[], cursor?: s
 async function watch(...args: string[]): Promise<{ out: string; code: number }> {
   try {
     const { stdout } = await run(process.execPath, [script, ...args, "--datei", store], {
-      env: { ...process.env, SUCHABO_SUCHSKRIPT: fake, FAKE_ANTWORTEN: answersFile, FAKE_PROTOKOLL: log },
+      env: { ...process.env, SUCHABO_SUCHMODUL: fake, FAKE_ANTWORTEN: answersFile, FAKE_PROTOKOLL: log },
     });
     return { out: stdout, code: 0 };
   } catch (error) {
@@ -70,8 +70,7 @@ const calls = () =>
     .trim()
     .split("\n")
     .filter(Boolean)
-    .map((l) => JSON.parse(l) as string[])
-    .filter((a) => !a.includes("--quellen"));
+    .map((l) => JSON.parse(l) as { sources?: string; cursor?: string });
 
 const ok = (total: number) => ({ ok: true, state: total ? "ok" : "no-hits", total, returned: total });
 
@@ -165,7 +164,7 @@ describe("suchabo", () => {
     const out = (await watch("pruefen")).out;
     expect(out).toMatch(/EHRI Portal: Ausgangsstand gesetzt, 3 Treffer/);
     const [, second] = calls();
-    expect(second).toEqual(expect.arrayContaining(["--cursor", more, "--sources", "ehri"]));
+    expect(second).toMatchObject({ cursor: more, sources: "ehri", limit: 100 });
 
     writeFileSync(log, "");
     const capped = (await watch("pruefen", "--seiten", "1")).out;

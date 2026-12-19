@@ -1,16 +1,17 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { arcinsysAdapter } from "../../src/ankai/adapters/arcinsys";
-import { arolsenAdapter } from "../../src/ankai/adapters/arolsen";
-import { ehriAdapter } from "../../src/ankai/adapters/ehri";
-import { kalliopeAdapter } from "../../src/ankai/adapters/kalliope";
-import { shoahFrankfurtAdapter } from "../../src/ankai/adapters/shoah-frankfurt";
-import { yadVashemAdapter } from "../../src/ankai/adapters/yad-vashem";
-import { createD1Adapter } from "../../src/ankai/adapters/local-d1";
-import { expandNameVariants } from "../../src/ankai/lib/gnd";
-import { SourceUnavailable } from "../../src/ankai/lib/unavailable";
-import type { Ctx, AnkaiEnv } from "../../src/ankai/types";
-import { installMockFetch, memoryKv, noSignal, type MockFetch } from "./helpers/mock-fetch";
+import { arcinsysAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/arcinsys";
+import { arolsenAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/arolsen";
+import { ehriAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/ehri";
+import { kalliopeAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/kalliope";
+import { shoahFrankfurtAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/shoah-frankfurt";
+import { yadVashemAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/yad-vashem";
+import { createLocalAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/local";
+import { SqliteStore } from "../../.claude/skills/archivsuche/ankai/lib/store";
+import { gedenkbuchRows } from "../../.claude/skills/archivsuche/ankai/lib/gedenkbuch";
+import { expandNameVariants } from "../../.claude/skills/archivsuche/ankai/lib/gnd";
+import { SourceUnavailable } from "../../.claude/skills/archivsuche/ankai/lib/unavailable";
+import type { Ctx, AnkaiEnv } from "../../.claude/skills/archivsuche/ankai/types";
+import { installMockFetch, noSignal, type MockFetch, type MockRoute } from "./helpers/mock-fetch";
 
 let mock: MockFetch | undefined;
 afterEach(() => mock?.restore());
@@ -48,7 +49,6 @@ describe("EHRI adapter", () => {
     const res = await ehriAdapter.search({ name: "Buchenwald", limit: 20 }, ctx());
     expect(res.total).toBe(42);
     expect(res.cursor).toBe("3");
-    expect(mock.calls[0]!.cf).toEqual({ cacheTtl: 3600, cacheEverything: true }); // idempotent GET is edge-cached
     expect(res.records[0]).toMatchObject({
       source: "ehri",
       sourceId: "de-002463-abc",
@@ -224,58 +224,110 @@ describe("Arolsen adapter (undocumented ITS-WS.asmx protocol)", () => {
   });
 });
 
-describe("Arcinsys adapter (on-demand via fetch-proxy render)", () => {
-  const resultsHtml = readFileSync(new URL("./fixtures/arcinsys-results.html", import.meta.url).pathname, "utf8");
-  const proxyEnv = { FETCH_PROXY_URL: "https://proxy.example/", FETCH_PROXY_TOKEN: "t", ANKAI_CACHE: memoryKv() } as Partial<AnkaiEnv>;
+describe("Arcinsys adapter (its own JSON result table)", () => {
+  const resultPage = `<html><head><meta name="_csrf" content="tok-1" /></head><body>Trefferliste</body></html>`;
+  const routes = (rows: unknown): MockRoute[] => [
+    {
+      match: "simpleSearch_search.action",
+      status: 302,
+      body: "",
+      headers: { location: "/arcinsys/search_showSearchResult.action?executionId=EX1", "set-cookie": "JSESSIONID=j1; Path=/" },
+    },
+    { match: "search_showSearchResult.action", body: resultPage, headers: { "content-type": "text/html" } },
+    { match: "search_getFacetTreeJson.action", body: [{ id: "r0_0_876", text: "Alle Treffer (876)" }] },
+    { match: "search_doSearch.action", body: rows },
+  ];
 
-  it("renders the search URL through the proxy and parses hits", async () => {
-    mock = installMockFetch([{ match: "proxy.example", body: resultsHtml, headers: { "content-type": "text/html" } }]);
-    const res = await arcinsysAdapter.search({ name: "rene weiss", limit: 5 }, ctx(proxyEnv));
+  it("follows the search into the result table and pages through its JSON", async () => {
+    mock = installMockFetch(
+      routes({
+        recordsTotal: 876,
+        data: [
+          { DT_RowId: "v11467028", columnKeySignatur: "StadtA HG, S 06, 0894", columnKeyBezeichnung: "Ehrlich, Paul", columnKeyLaufzeit: "", columnKeyItemType: { imgAlt: "Sachakte" } },
+          { DT_RowId: "g348951", columnKeySignatur: "KreisA HG, Slg. 9", columnKeyBezeichnung: "Paul-Ehrlich-Klinik", columnKeyItemType: { imgAlt: "classification point" } },
+        ],
+      }),
+    );
+    const res = await arcinsysAdapter.search({ name: "Paul Ehrlich", limit: 2, cursor: "4" }, ctx());
 
-    // the proxy was called with render=1 and the Arcinsys search URL encoded in ?url=
-    const call = mock.calls[0]!;
-    expect(call.url).toContain("render=1");
-    expect(decodeURIComponent(call.url)).toContain("simpleSearch_search.action");
-    expect(decodeURIComponent(call.url)).toContain("filter.searchTerm=rene+weiss");
+    expect(mock.calls[0]!.url).toContain("filter.searchTerm=Paul+Ehrlich");
+    const post = mock.calls.find((c) => c.url.includes("search_doSearch"))!;
+    expect(post.url).toContain("executionId=EX1&nodeId=r0_0_876");
+    expect(post.headers.cookie).toContain("JSESSIONID=j1"); // set on the redirect, kept by the session
+    const form = new URLSearchParams(post.body!);
+    expect(form.get("_csrf")).toBe("tok-1");
+    expect(JSON.parse(form.get("tableStateJson")!)).toMatchObject({ start: 4, length: 2 });
 
-    expect(res.total).toBeGreaterThanOrEqual(10);
-    expect(res.records).toHaveLength(5); // capped to limit
-    expect(res.records.some((r) => r.sourceId === "4267937")).toBe(true);
+    expect(res.total).toBe(876);
+    expect(res.cursor).toBe("6");
+    expect(res.route).toBe("direkt");
+    expect(res.records[0]).toMatchObject({
+      sourceId: "v11467028",
+      personName: "Ehrlich, Paul",
+      reference: "StadtA HG, S 06, 0894",
+      holdingInstitution: "StadtA HG",
+      documentType: "Sachakte",
+      landingUrl: "https://arcinsys.hessen.de/arcinsys/detailAction?detailid=v11467028",
+    });
+    expect(res.records[1]!.personName).toBeUndefined(); // an institution, not "Surname, Given"
   });
 
-  it("reports not-configured, naming the missing secret, when the proxy token is absent", async () => {
-    const error = await arcinsysAdapter
-      .search({ name: "x", limit: 5 }, ctx({ FETCH_PROXY_URL: "https://proxy.example/" }))
-      .catch((e: unknown) => e);
-    expect(error).toMatchObject({ state: "not-configured" });
-    expect((error as Error).message).toBe("FETCH_PROXY_TOKEN not set on the Worker");
-  });
-
-  it("reads the total from the table footer, not from the rendered first page", async () => {
-    mock = installMockFetch([{ match: "proxy.example", body: resultsHtml, headers: { "content-type": "text/html" } }]);
-    const res = await arcinsysAdapter.search({ name: "rene weiss", limit: 50 }, ctx(proxyEnv));
-    expect(res.total).toBe(25); // "1 bis 10 von 25 Einträgen"
-  });
-
-  it("answers no hits when Arcinsys says so, and unreachable for any other page", async () => {
-    const noHits = `<div class="errorsAndMessagesBox"><ul class="actionMessage"><li>Your search produced no results.</li></ul></div>`;
-    mock = installMockFetch([{ match: "proxy.example", body: noHits, headers: { "content-type": "text/html" } }]);
-    const res = await arcinsysAdapter.search({ name: "xqzv", limit: 5 }, ctx({ ...proxyEnv, ANKAI_CACHE: memoryKv() }));
-    expect(res).toEqual({ records: [], total: 0 });
+  it("answers no hits when Arcinsys returns to the form with its message, unreachable otherwise", async () => {
+    const back = (page: string): MockRoute[] => [
+      { match: "simpleSearch_search.action", status: 302, body: "", headers: { location: "/arcinsys/simpleSearch.action?executionId=EX2" } },
+      { match: "simpleSearch.action", body: page, headers: { "content-type": "text/html" } },
+    ];
+    mock = installMockFetch(back(`<ul class="actionMessage"><li>Your search produced no results.</li></ul>`));
+    expect(await arcinsysAdapter.search({ name: "xqzv", limit: 5 }, ctx())).toEqual({ records: [], total: 0 });
     mock.restore();
 
-    mock = installMockFetch([{ match: "proxy.example", body: "<html>Access denied</html>", headers: { "content-type": "text/html" } }]);
-    await expect(
-      arcinsysAdapter.search({ name: "xqzv", limit: 5 }, ctx({ ...proxyEnv, ANKAI_CACHE: memoryKv() })),
-    ).rejects.toMatchObject({ state: "unreachable" });
+    mock = installMockFetch(back("<html><body>Wartung</body></html>"));
+    await expect(arcinsysAdapter.search({ name: "xqzv", limit: 5 }, ctx())).rejects.toMatchObject({ state: "unreachable" });
+  });
+});
+
+describe("web session (direct, then FlareSolverr, then fetch-proxy)", () => {
+  const challenge = { status: 403, body: "<html><title>Just a moment...</title></html>", headers: { "content-type": "text/html" } };
+
+  it("repeats a blocked request with FlareSolverr's cookies and user agent", async () => {
+    let attempts = 0;
+    mock = installMockFetch([
+      {
+        match: "flaresolverr.local",
+        body: { status: "ok", solution: { status: 200, userAgent: "FS-Agent", cookies: [{ name: "cf_clearance", value: "c1" }] } },
+      },
+    ]);
+    const original = globalThis.fetch;
+    globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
+      const url = String(input);
+      if (url.includes("yadvashem")) {
+        attempts++;
+        const headers = new Headers(init?.headers);
+        if (!headers.get("cookie")?.includes("cf_clearance=c1")) return new Response(challenge.body, challenge);
+        expect(headers.get("user-agent")).toBe("FS-Agent");
+        return Response.json({ count: 1, cards: [{ id: 1, title: "Anne Frank" }] });
+      }
+      return original(input, init);
+    }) as typeof fetch;
+    try {
+      const res = await yadVashemAdapter.search({ name: "Anne Frank", limit: 5 }, ctx({ FLARESOLVERR_URL: "http://flaresolverr.local/v1" }));
+      expect(res.route).toBe("FlareSolverr");
+      expect(res.total).toBe(1);
+      expect(attempts).toBe(3); // build blocked, build again, read
+    } finally {
+      globalThis.fetch = original;
+    }
   });
 
-  it("serves a repeated query from KV without re-hitting the proxy", async () => {
-    const env = { FETCH_PROXY_URL: "https://proxy.example/", FETCH_PROXY_TOKEN: "t", ANKAI_CACHE: memoryKv() } as Partial<AnkaiEnv>;
-    mock = installMockFetch([{ match: "proxy.example", body: resultsHtml, headers: { "content-type": "text/html" } }]);
-    await arcinsysAdapter.search({ name: "goethe", limit: 5 }, ctx(env));
-    await arcinsysAdapter.search({ name: "goethe", limit: 5 }, ctx(env));
-    expect(mock.calls).toHaveLength(1); // second search hits KV, proxy called once
+  it("names every step it tried when nothing gets through", async () => {
+    mock = installMockFetch([{ match: "collections-server.arolsen-archives.org", ...challenge }]);
+    const error = (await arolsenAdapter
+      .search({ name: "Levi", limit: 5 }, ctx({ fetchProxy: { url: "https://proxy.example/", token: async () => "t" } }))
+      .catch((e: unknown) => e)) as SourceUnavailable;
+    expect(error.state).toBe("unreachable");
+    expect(error.message).toBe(
+      "Arolsen blocks the request (direkt: HTTP 403; FlareSolverr: not configured; fetch-proxy: not usable for this source (it loses the session cookies))",
+    );
   });
 });
 
@@ -311,7 +363,6 @@ describe("Shoah-Memorial Frankfurt adapter", () => {
     const sent = JSON.parse(call.body!) as { filter: { query: string }; sortBy: string };
     expect(sent.filter.query).toBe("Weiss");
     expect(sent.sortBy).toBe("relevance");
-    expect(call.cf).toBeUndefined(); // POST is never edge-cached
 
     expect(res.total).toBe(128);
     expect(res.cursor).toBe("1"); // offset 0 + 1 returned; next present
@@ -335,45 +386,34 @@ describe("Shoah-Memorial Frankfurt adapter", () => {
   });
 });
 
-describe("Yad Vashem adapter (session proxy)", () => {
-  const env = { FETCH_PROXY_URL: "https://proxy.example/", FETCH_PROXY_TOKEN: "t" } as Partial<AnkaiEnv>;
+describe("Yad Vashem adapter (two-call session)", () => {
+  const card = {
+    id: 6709265,
+    url: "/en/names/6709265",
+    title: "Yoylik Margulis",
+    firstName: "Yoylik",
+    lastName: "Margulis",
+    fate: "murdered",
+    birthYear: "1900",
+    placesTags: ["Vinnitsa", " Ukraine (USSR)"],
+    relatedList: [{ value: "Page of Testimony" }],
+  };
+  const routes = (read: unknown) => [
+    { match: "BuidSpesificResultsQuery", body: "", headers: { "set-cookie": "AWSALB=lb1; Path=/" } },
+    { match: "GetDataResultsQuery", body: read },
+  ];
 
-  it("runs the 2-step session flow and maps name cards", async () => {
-    mock = installMockFetch([
-      {
-        match: "proxy.example",
-        body: {
-          count: 50,
-          cards: [
-            {
-              id: 6709265,
-              url: "/en/names/6709265",
-              title: "Yoylik Margulis",
-              firstName: "Yoylik",
-              lastName: "Margulis",
-              fate: "murdered",
-              birthYear: "1900",
-              placesTags: ["Vinnitsa", " Ukraine (USSR)"],
-              relatedList: [{ value: "Page of Testimony" }],
-            },
-          ],
-        },
-      },
-    ]);
-    const res = await yadVashemAdapter.search({ name: "Margulis", limit: 5 }, ctx(env));
+  it("registers the query, reads it back on the same session, and maps name cards", async () => {
+    mock = installMockFetch(routes({ count: 50, cards: [card] }));
+    const res = await yadVashemAdapter.search({ name: "Margulis", limit: 5 }, ctx());
 
-    // posted a 2-step session to the proxy's session mode
-    const call = mock.calls[0]!;
-    expect(call.method).toBe("POST");
-    expect(call.url).toContain("session=1");
-    const steps = JSON.parse(call.body!) as { url: string; body: unknown }[];
-    expect(steps).toHaveLength(2);
-    expect(steps[0]!.url).toContain("BuidSpesificResultsQuery");
-    expect(steps[1]!.url).toContain("GetDataResultsQuery");
+    const [build, read] = mock.calls;
+    expect(build!.method).toBe("POST");
     // Build and read must name the same tab; reading "other" returned 7 default cards for any name.
-    expect(steps[0]!.url).toContain("tabName=victim");
-    expect(steps[1]!.url).toContain("tabName=victim");
-    expect(JSON.stringify(steps[0]!.body)).toContain("Margulis");
+    expect(build!.url).toContain("tabName=victim");
+    expect(read!.url).toContain("tabName=victim");
+    expect(read!.headers.cookie).toContain("AWSALB=lb1"); // the load balancer pins the session
+    expect(build!.body).toContain("Margulis");
 
     expect(res.total).toBe(50);
     expect(res.records[0]).toMatchObject({
@@ -387,22 +427,18 @@ describe("Yad Vashem adapter (session proxy)", () => {
     expect(res.records[0]!.preview).toContain("murdered");
   });
 
-  it("reports not-configured when the proxy is not configured", async () => {
-    await expect(yadVashemAdapter.search({ name: "x", limit: 5 }, ctx())).rejects.toMatchObject({ state: "not-configured" });
-  });
-
   it("splits the name into given name and surname, as the site's own form does", async () => {
-    mock = installMockFetch([{ match: "proxy.example", body: { count: 0, cards: [] } }]);
-    await yadVashemAdapter.search({ name: "Anne Frank", limit: 5 }, ctx(env));
-    const steps = JSON.parse(mock.calls[0]!.body!) as { body: { fieldsNames: string[]; valueToSearch: string }[] }[];
-    const field = (name: string) => steps[0]!.body.find((f) => f.fieldsNames.includes(name))!.valueToSearch;
+    mock = installMockFetch(routes({ count: 0, cards: [] }));
+    await yadVashemAdapter.search({ name: "Anne Frank", limit: 5 }, ctx());
+    const fields = JSON.parse(mock.calls[0]!.body!) as { fieldsNames: string[]; valueToSearch: string }[];
+    const field = (name: string) => fields.find((f) => f.fieldsNames.includes(name))!.valueToSearch;
     expect(field("first_name_search_en")).toBe("Anne");
     expect(field("last_name_search_en")).toBe("Frank");
   });
 
   it("reports unreachable when the answer has no card list", async () => {
-    mock = installMockFetch([{ match: "proxy.example", body: { message: "error" } }]);
-    await expect(yadVashemAdapter.search({ name: "x", limit: 5 }, ctx(env))).rejects.toMatchObject({ state: "unreachable" });
+    mock = installMockFetch(routes({ message: "error" }));
+    await expect(yadVashemAdapter.search({ name: "x", limit: 5 }, ctx())).rejects.toMatchObject({ state: "unreachable" });
   });
 });
 
@@ -425,25 +461,33 @@ describe("GND name expansion", () => {
   });
 });
 
-describe("local D1 copy (Gedenkbuch)", () => {
-  // Just enough of D1 for the adapter: a batch of (count, page) and the "holds anything?" probe.
-  const fakeDb = (count: number, held: boolean) => {
-    const statement = { bind: () => statement, first: async () => (held ? { 1: 1 } : null) };
-    return {
-      prepare: () => statement,
-      batch: async () => [{ results: [{ n: count }] }, { results: [] }],
-    } as unknown as D1Database;
-  };
-  const gedenkbuch = createD1Adapter("gedenkbuch", "Bundesarchiv Gedenkbuch");
+describe("local copy (Gedenkbuch)", () => {
+  const gedenkbuch = createLocalAdapter("gedenkbuch", "Bundesarchiv Gedenkbuch", "import a CSV");
+  const csv = [
+    "Gedenkbucheintrag (Link);Nachname;Vorname;Geburtsdatum;Geburtsort;Schicksal",
+    "https://www.bundesarchiv.de/gedenkbuch/de866687;Ehrlich;Paula;01.02.1890;Frankfurt am Main;Theresienstadt",
+    "https://www.bundesarchiv.de/gedenkbuch/de866688;Weiß;Rene;03.04.1901;Wiesbaden;Auschwitz",
+  ].join("\n");
 
   it("reports an empty copy as empty, not as no hits", async () => {
-    await expect(gedenkbuch.search({ name: "Ehrlich", limit: 5 }, ctx({ ANKAI_DB: fakeDb(0, false) }))).rejects.toMatchObject({
-      state: "empty",
-    });
+    const store = new SqliteStore(":memory:");
+    await expect(gedenkbuch.search({ name: "Ehrlich", limit: 5 }, ctx({ store }))).rejects.toMatchObject({ state: "empty" });
   });
 
-  it("answers no hits when the copy holds entries but none match", async () => {
-    const res = await gedenkbuch.search({ name: "Ehrlich", limit: 5 }, ctx({ ANKAI_DB: fakeDb(0, true) }));
-    expect(res).toMatchObject({ records: [], total: 0 });
+  it("finds imported entries by prefix, and answers no hits when none match", async () => {
+    const store = new SqliteStore(":memory:");
+    store.upsert(gedenkbuchRows(csv), "2026-12-19");
+    store.upsert(gedenkbuchRows(csv), "2026-12-19"); // re-import updates, never duplicates
+    expect(store.count("gedenkbuch")).toBe(2);
+
+    const res = await gedenkbuch.search({ name: "Ehrl", limit: 5 }, ctx({ store }));
+    expect(res.total).toBe(1);
+    expect(res.records[0]).toMatchObject({
+      sourceId: "de866687",
+      personName: "Paula Ehrlich",
+      birth: { date: "01.02.1890", place: "Frankfurt am Main" },
+      landingUrl: "https://www.bundesarchiv.de/gedenkbuch/de866687",
+    });
+    expect(await gedenkbuch.search({ name: "Rothschild", limit: 5 }, ctx({ store }))).toMatchObject({ records: [], total: 0 });
   });
 });

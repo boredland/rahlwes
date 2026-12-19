@@ -321,6 +321,28 @@ Human translations already in the repo beat machine output: when restructuring a
   (`cloudflareinsights.com/cdn-cgi/rum`, "No Access-Control-Allow-Origin"), with the security
   headers on and with them stripped, so they are not the cause. Not investigated further.
 
+## Archive search and Ausschreibungen run locally, not in the Worker
+
+Since 2026-12-19 both are skills on the bot's machine (`archivsuche`, `suchabo`,
+`ausschreibungen`), not routes of the site. Do not move them back behind `/api/admin`: the
+Worker's 15 s limit cut off every proxied archive search, and there was no way to watch a
+request fail. They are not website changes, so `npm run live` proves nothing about them;
+run the skill instead.
+
+- The archive code is TypeScript that Node runs as is (`.claude/skills/archivsuche/ankai/`).
+  Imports end in `.ts`, and only erasable syntax is allowed: a parameter property
+  (`constructor(readonly x)`) makes Node refuse the file.
+- Arcinsys, Yad Vashem and Arolsen go direct, then FlareSolverr, then the fetch-proxy
+  (`ankai/lib/transport.ts`). The proxy loses Set-Cookie and follows redirects itself, so a
+  session flow through it returns an empty list that looks like "no hits"; Arcinsys and
+  Arolsen are barred from it. Check any new route with a forced run
+  (`ARCHIVSUCHE_WEG=flaresolverr|fetch-proxy`) and two different names.
+- The fetch-proxy token and the AI proxy URL are read with `gh variable get` at run time
+  and kept in memory. Never print them or write them to a file.
+- The CFP mail digest is gone, but the `cfp_subscribers` table and its migration stay in
+  `rahlwes-newsletter`. Do not drop the table or delete the migration file: D1 tracks
+  applied migrations by name.
+
 ## Archive search: a source that did not answer is not "nothing found"
 
 Each source in a search response has a `state` (see *Per-source state* in the README). An

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { decodeCursor, encodeCursor, fanOut, type FanOutDeps } from "../../src/ankai/lib/gateway";
-import { SourceUnavailable } from "../../src/ankai/lib/unavailable";
-import type { AdapterResult, ArchiveAdapter, ArchiveRecord, Ctx, AnkaiEnv, PersonQuery } from "../../src/ankai/types";
+import { decodeCursor, encodeCursor, fanOut, type FanOutDeps } from "../../.claude/skills/archivsuche/ankai/lib/gateway";
+import { SourceUnavailable } from "../../.claude/skills/archivsuche/ankai/lib/unavailable";
+import type { AdapterResult, ArchiveAdapter, ArchiveRecord, Ctx, AnkaiEnv, PersonQuery } from "../../.claude/skills/archivsuche/ankai/types";
 
 const env = {} as AnkaiEnv;
 const baseQuery: PersonQuery = { limit: 20, name: "Test" };

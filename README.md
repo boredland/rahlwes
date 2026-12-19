@@ -50,7 +50,6 @@ the same URLs work against `http://localhost:4321`.
 | Subscribers | [/admin/subscribers/](https://next.rahlwes.eu/admin/subscribers/) | List, import, delete, reactivate bounced addresses |
 | Dispatch | [/admin/newsletter/](https://next.rahlwes.eu/admin/newsletter/) | Send a newsletter marked *Bereit zum Versand* |
 | Mail preview | [/admin/preview?locale=de&slug=…](https://next.rahlwes.eu/admin/preview?locale=de&slug=example) | Renders one newsletter body as bare HTML |
-| Ausschreibungen | [/admin/cfps/](https://next.rahlwes.eu/admin/cfps/) | Collected calls (Stipendien, Preise, Residenzen, Aufträge) + digest recipients |
 | Admin-Übersicht | [/admin/](https://next.rahlwes.eu/admin/) | Links to all admin interfaces |
 
 The endpoints behind those pages, for when something needs poking by hand:
@@ -62,25 +61,21 @@ The endpoints behind those pages, for when something needs poking by hand:
 | `/api/admin/subscribers` | `PATCH` | Clear a bounce flag (`{ id }`) |
 | `/api/admin/bounces` | `POST` | Run the suppression-list reconciliation now |
 | `/api/admin/newsletter/dispatch` | `POST` | Queue a campaign (`{ slug, locale }`) |
-| `/api/admin/cfps/subscribe` | `POST` | Add a digest recipient (`{ email }`) |
-| `/api/admin/cfps/subscribe` | `DELETE` | Remove a digest recipient (`{ email }`) |
 
 Public newsletter routes, for reference: `/newsletter/` (signup),
 `/newsletter/abmelden/` (unsubscribe), `/api/newsletter/subscribe`,
 `/api/newsletter/verify`, `/api/newsletter/unsubscribe`. Each exists per locale under
 `/en/` and `/fr/` as well.
 
-**No link in a mail acts on GET.** The confirmation link, the unsubscribe link and the
-digest's unsubscribe link each open a page with one button that POSTs. Corporate mail
+**No link in a mail acts on GET.** The confirmation link and the unsubscribe link each
+open a page with one button that POSTs. Corporate mail
 scanners fetch every link in a message: a GET that confirmed would let anyone subscribe a
 stranger past the double opt-in, and a GET that unsubscribed would drop readers whose
 employer merely scanned the mail.
 
-Two Ausschreibungen routes sit outside `/api/admin` on purpose, and carry their own
-credential instead: `/api/cfps/notify` (`POST`) is called by the scrape workflow with
-the `CFP_WEBHOOK_SECRET` bearer token, because a GitHub Action has no Keystatic
-cookie to present, and `/api/cfps/unsubscribe?token=…` is followed by a digest
-recipient who was never an admin.
+The archive search and the Ausschreibungen are not admin pages any more: both run
+locally as skills (`.claude/skills/archivsuche/`, `.claude/skills/ausschreibungen/`),
+see [Archive search](#archive-search) and [Ausschreibungen](#ausschreibungen).
 
 Unauthenticated requests redirect to the GitHub login (pages) or answer `401` (APIs).
 The API routes sit behind Astro's CSRF check, so a manual `curl` needs
@@ -149,8 +144,8 @@ Two things in that worker are deliberate and easy to break:
 
 - The RFC 8058 one-click unsubscribe is answered in `src/worker.ts` **before**
   Astro's CSRF check, which would otherwise reject the cross-origin POST mail
-  clients send. The exemption covers exactly `/api/newsletter/unsubscribe` and
-  `/api/cfps/unsubscribe`, and only with a valid token in the query string.
+  clients send. The exemption covers exactly `/api/newsletter/unsubscribe`, and only
+  with a valid token in the query string.
 - Dispatch renders MDX by calling `/admin/preview` through the `SELF` binding.
   Fetching the public hostname from inside the Worker loops back through the edge
   and fails with a 522.
@@ -252,34 +247,50 @@ listed under [Admin surfaces](#admin-surfaces).
 
 ## Archive search
 
-The archive search (`/api/admin/ankai/search`) searches the German and European archive
-systems that matter for research in the name of victims of National Socialism: one query
-fans out across EHRI, Arolsen, Kalliope, the Shoah-Memorial Frankfurt, the Jüdisches Museum collection,
-Arcinsys, Yad Vashem and an ingested copy of the Bundesarchiv Gedenkbuch, with deep links to
-Matricula and NARA. The Deutsche Digitale Bibliothek was dropped on 2026-12-19.
+The archive search runs locally, in the `archivsuche` skill
+(`.claude/skills/archivsuche/`), on the machine of whoever asks: the bot or a terminal. It
+searches the archives that matter for research in the name of victims of National
+Socialism — EHRI, Arolsen, Kalliope, the Shoah-Memorial Frankfurt, the Jüdisches Museum
+collection, Arcinsys, Yad Vashem and a local copy of the Bundesarchiv Gedenkbuch — with
+deep links to Matricula and NARA.
 
-This was Ankai, a standalone HonoX worker on `search.rahlwes.eu`. It moved here in full
-and that worker and its repository were deleted on 2026-08-30; this is now the only copy.
-It ported cleanly because no adapter depended on Hono — only its auth middleware, its
-OpenAPI document and the Zod schemas backing that document did, and none of those survived
-the move. Dropped with it: the Scalar `/docs` page and its own `/login`, which the
-Keystatic guard replaces.
+It was Ankai, a standalone Worker, then an API inside this site's Worker
+(`/api/admin/ankai/*`) until 2026-12-19. It moved out because it was hard to debug there
+and the Worker's 15 s limit cut off every search that went through the fetch-proxy. The
+site's Worker has no archive code, no `ANKAI_DB`, no `ANKAI_CACHE` and no proxy settings
+any more; the D1 database `ankai` and the KV namespace still exist at Cloudflare, unbound.
 
 | Piece | Where |
 | --- | --- |
-| Adapters, one per source | `src/ankai/adapters/` |
-| Fan-out, relevance ranking, parsers | `src/ankai/lib/` |
-| Provider catalog — the one place a source is registered | `src/ankai/providers.ts` |
-| Endpoints | `src/pages/api/admin/ankai/` |
-| Client | the `archivsuche` skill, `.claude/skills/archivsuche/` (there is no search page) |
-| Saved searches | the `suchabo` skill, `.claude/skills/suchabo/` (weekly check for new hits) |
+| Command line | `.claude/skills/archivsuche/search.mjs` |
+| Module (used by `suchabo`) | `.claude/skills/archivsuche/archivsuche.mjs` |
+| Adapters, one per source | `.claude/skills/archivsuche/ankai/adapters/` |
+| Fan-out, ranking, parsers, transport | `.claude/skills/archivsuche/ankai/lib/` |
+| Provider catalog — the one place a source is registered | `.claude/skills/archivsuche/ankai/providers.ts` |
+| Local FlareSolverr | `.claude/skills/archivsuche/docker-compose.yml` |
+| Saved searches | the `suchabo` skill, `.claude/skills/suchabo/` |
 
-Adding a source is still a one-file change: implement an `ArchiveAdapter` and list it in
-`providers.ts`. The fan-out and the sources endpoint both read from that catalog, so the
-skill's source choice cannot drift from what the server queries.
+The code is TypeScript run by Node directly (type stripping, Node 23.6 or later; imports
+carry `.ts`, and no syntax that cannot simply be erased, such as parameter properties).
+No build step, no new dependency: `node:sqlite` holds the Gedenkbuch copy.
 
-The search page (`/admin/search/`) was removed on 2026-12-18 in favour of that skill: an
-agent asks the same endpoints with the owner's `gh auth token` as the Keystatic cookie.
+**How the web-flow sources are reached.** Arcinsys, Yad Vashem and Arolsen are stateful
+web flows. `lib/transport.ts` keeps their cookies across calls and redirects, and gets past
+a block in three steps: direct; then FlareSolverr (`FLARESOLVERR_URL`, default
+`http://localhost:8191/v1`), which solves a challenge on the start page and hands back
+clearance cookies and its user agent; then the fetch-proxy in plain mode
+(`FETCH_PROXY_URL`, token from `FETCH_PROXY_TOKEN` or, when unset,
+`gh variable get FETCH_PROXY_TOKEN -R boredland/intensive-dance`, held in memory only).
+On 2026-12-19 all three answered directly from this machine. Through FlareSolverr alone
+(forced with `ARCHIVSUCHE_WEG=flaresolverr`) all three worked too, in 3 to 9 s. Through the
+proxy only Yad Vashem did: the proxy follows redirects itself and does not return
+Set-Cookie, so Arcinsys lost its `executionId` and Arolsen its session, which read as
+"no hits". Those two never use the proxy. Its `render=1` mode answered 504 after 90 s even
+for example.org, and nothing depends on it.
+
+Arcinsys is queried through the JSON behind its own result table
+(`search_doSearch.action`), so it pages and reports its real total; the Worker version
+parsed the first ten rendered rows.
 
 **Loading the Gedenkbuch.** The Bundesarchiv Gedenkbuch is the one source held locally
 rather than queried live: it is a stateful JSF app with no machine-readable URL, and its
@@ -288,17 +299,12 @@ only supported export is the CSV of a result set.
 1. Search at [apps.bundesarchiv.de/gedenkbuch](https://apps.bundesarchiv.de/gedenkbuch/) —
    a broad surname works, the result list is what gets exported.
 2. Click **„Als CSV exportieren"** / *export as csv*.
-3. `POST` the file:
+3. `node .claude/skills/archivsuche/search.mjs gedenkbuch-import Gedenkbuch_Ergebnisliste.csv`
 
-   ```sh
-   curl -X POST https://next.rahlwes.eu/api/admin/ankai/ingest/gedenkbuch \
-     -H "cookie: keystatic-gh-access-token=$(gh auth token)" \
-     -H 'origin: https://next.rahlwes.eu' \
-     -H 'content-type: text/csv' \
-     --data-binary @Gedenkbuch_Ergebnisliste_*.csv
-   ```
+It lands in `~/.orca/bots/rahlbot/archivsuche/archivsuche.sqlite` (`ARCHIVSUCHE_DATEN`
+or `--daten` to change). The D1 copy never held a Gedenkbuch row, so nothing was migrated.
 
-Re-ingesting is safe: rows upsert on `(source, source_id)`, and `source_id` is the entry id
+Re-importing is safe: rows upsert on `(source, source_id)`, and `source_id` is the entry id
 from the export's link column (`…/gedenkbuch/en866687`). The same person arriving in two
 different exports therefore updates one row; a row without a link falls back to name plus
 birth date.
@@ -309,32 +315,21 @@ as UTF-8. Both matter: parsed as comma-separated the file yields one cell per ro
 ingest silently stores nothing, and read as UTF-8 every umlaut in a victim's name or
 birthplace turns into a replacement character.
 
-**Access.** Everything sits under `/admin`, so the Keystatic guard is the only gate —
-push access to the content repo rather than the shared password Ankai used. That includes
-`POST /api/admin/ankai/ingest/gedenkbuch`, which rewrites the corpus from a CSV export.
-
-**Bindings.** `ANKAI_DB` and `ANKAI_CACHE` point at the D1 database and KV namespace the
-standalone worker used, so nothing had to be migrated. They are prefixed because a bare
-`DB` or `CACHE` would read as this site's own.
-
-**Optional upstream secret.** `FETCH_PROXY_TOKEN` (with `FETCH_PROXY_URL`, a plain var in
-`wrangler.jsonc`) enables Arcinsys and Yad Vashem. Without it those two report
-`not-configured` and every other source still answers.
-
 **Per-source state.** Every source in `perSource` carries a `state`: `ok` and `no-hits` are
-answers; `not-configured` (a secret is missing), `unreachable` (error, timeout, or a page we
-no longer parse) and `empty` (the local Gedenkbuch copy has no rows) mean the source said
-nothing. Adapters signal the last three by throwing `SourceUnavailable`
-(`src/ankai/lib/unavailable.ts`), never by returning an empty list: until 2026-12-19 a
-missing token, Arolsen's outage and the never-loaded Gedenkbuch all came back as
-"0 hits", indistinguishable from a person with no records.
+answers; `not-configured` (a setting is missing), `unreachable` (error, timeout, block, or a
+page we no longer parse) and `empty` (the local Gedenkbuch copy has no rows) mean the source
+said nothing. Adapters signal the last three by throwing `SourceUnavailable`
+(`ankai/lib/unavailable.ts`), never by returning an empty list: until 2026-12-19 a missing
+token, Arolsen's outage and the never-loaded Gedenkbuch all came back as "0 hits",
+indistinguishable from a person with no records. A web-flow source that got through only
+via FlareSolverr or the proxy says so (`route`). Each source has 60 s (`--timeout`).
 
-**Saved searches.** `.claude/skills/suchabo/search-watch.mjs` stores searches in
-`~/.orca/bots/rahlbot/suchabos/suchabos.json` and, run weekly, reports hits it has not seen
-per search and source (key: source plus id, else source plus link). A source that did not
-answer keeps its previous state, so its new hits surface on the next run that reaches it
-instead of being swallowed. Tested offline in `test/suchabo.test.ts` with a fake search
-script.
+**Saved searches.** `.claude/skills/suchabo/search-watch.mjs` imports `archivsuche.mjs`,
+stores searches in `~/.orca/bots/rahlbot/suchabos/suchabos.json` and, run weekly, reports
+hits it has not seen per search and source (key: source plus id, else source plus link). A
+source that did not answer keeps its previous state, so its new hits surface on the next
+run that reaches it instead of being swallowed. Tested offline in `test/suchabo.test.ts`
+with a fake module.
 
 **Sensitive data.** These records concern persecuted and named individuals. Only
 finding-aid metadata that the upstreams publish openly is stored; everything else is
@@ -344,8 +339,8 @@ Spruchkammer file → `perpetrator`), never a verdict about a person.
 **Tests.** Two layers, split so ordinary runs stay deterministic while upstream changes
 still get caught.
 
-`npm test` runs the offline tests in `test/ankai/` — adapters against a mocked `fetch` with canned upstream
-shapes, plus the parsers, the fan-out and relevance ranking. No network, so a regression in
+`npm test` runs the offline tests in `test/ankai/` — adapters and the transport against a
+mocked `fetch` with canned upstream shapes, plus the parsers, the fan-out and relevance ranking. No network, so a regression in
 our mapping code fails immediately.
 
 `npm run test:drift` hits the real archives and asserts the structural contracts the
@@ -355,13 +350,31 @@ GND MARC 100/400. A failure names the source that changed shape — the differen
 diagnosable break and a search that silently returns nothing.
 
 Throttling is not drift. Arolsen and Arcinsys both rate-limit hard, so those tests skip on
-a timeout or non-200 and only fail on a genuine shape change. Yad Vashem needs the
-fetch-proxy and skips itself without `FETCH_PROXY_TOKEN`. On 2026-12-19 this repository had
-neither the `FETCH_PROXY_TOKEN` secret nor the `FETCH_PROXY_URL` variable the workflow reads,
-so that test has never run in CI.
+a timeout or non-200 and only fail on a genuine shape change. The Yad Vashem and Arcinsys
+search contracts run directly and skip when the runner's datacenter IP is blocked; on this
+machine all nine passed on 2026-12-19.
 
 The `Archivquellen prüfen` workflow runs it daily at 06:00 UTC, so upstream breakage
 surfaces as a failed scheduled run rather than as an empty result page weeks later.
+
+## Ausschreibungen
+
+Calls worth her time (Förderaufrufe, Preise, Residenzen, paid commissions, Stellen) are
+collected by the `ausschreibungen` skill (`.claude/skills/ausschreibungen/`) into
+`~/.orca/bots/rahlbot/ausschreibungen/cfps.json`, and listed, filtered and marked as seen
+there. `sammeln.mjs` is the former `scripts/scrape-cfps.mjs`, with its sources, filters
+and crawl delays unchanged; `test-filter.mjs` checks the filters against real
+announcements (`node .claude/skills/ausschreibungen/test-filter.mjs`).
+
+Until 2026-12-19 a GitHub Action ran it nightly, committed `src/data/cfps.json`, showed it
+on `/admin/cfps/` and mailed a digest to the `cfp_subscribers` table (0 recipients). The
+workflow, the admin page, `/api/admin/cfps/*`, `/api/cfps/notify` and
+`/api/cfps/unsubscribe` are gone. The table and migration `0005_cfp_subscribers.sql` stay
+in `rahlwes-newsletter`, untouched; nothing reads them. The file's 34 entries were copied
+to the local file before the removal.
+
+A run records which sources failed (`letzterLauf.fehler`), and `liste` names them, so a
+source that could not be reached never reads as "nothing new".
 
 ## Analytics
 

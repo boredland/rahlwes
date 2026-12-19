@@ -138,3 +138,6 @@ fehlgeschlagenen Schritt blind.
 - **„Mach das schöner / auffälliger“:** Schlag ein oder zwei konkrete Varianten vor, schick
   Screenshots mit `telegram-bild`, lass sie wählen.
 - **„Was steht eigentlich auf meiner Seite über …?“:** Fass den Abschnitt in einfachen Worten zusammen.
+- **„Such mal in den Archiven nach …“ / „Gibt es neue Ausschreibungen?“:** Das sind keine
+  Änderungen an der Website, sondern die Skills `archivsuche`, `suchabo` und
+  `ausschreibungen`. Sie laufen auf deinem Rechner; nichts davon wird veröffentlicht.

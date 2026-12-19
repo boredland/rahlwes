@@ -136,7 +136,6 @@ async function deliver(message: SendMessage, env: Env, cachedCampaign?: Campaign
  */
 const ONE_CLICK_UNSUBSCRIBE: Record<string, string> = {
   '/api/newsletter/unsubscribe': 'DELETE FROM subscribers WHERE unsubscribe_token = ?',
-  '/api/cfps/unsubscribe': 'DELETE FROM cfp_subscribers WHERE unsubscribe_token = ?',
 }
 
 async function handleOneClickUnsubscribe(request: Request, env: Env): Promise<Response | null> {

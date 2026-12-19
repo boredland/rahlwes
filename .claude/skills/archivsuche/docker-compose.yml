@@ -1,0 +1,18 @@
+# Lokaler FlareSolverr für die Archivsuche. Start: docker compose up -d (in diesem Ordner).
+# Nur an localhost gebunden: er öffnet beliebige Seiten in einem Browser und hat keine
+# Anmeldung, also darf ihn niemand außer diesem Rechner erreichen.
+services:
+  flaresolverr:
+    image: ghcr.io/flaresolverr/flaresolverr:latest
+    container_name: archivsuche-flaresolverr
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8191:8191"
+    environment:
+      LOG_LEVEL: info
+      TZ: Europe/Berlin
+      # Kein Captcha-Löser: Seiten, die eins verlangen, gelten als nicht erreichbar.
+      CAPTCHA_SOLVER: none
+    # Chromium braucht mehr als die 64 MB, die Docker als /dev/shm vorgibt.
+    shm_size: 1gb
+    mem_limit: 1500m

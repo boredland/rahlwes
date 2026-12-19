@@ -5,8 +5,7 @@ on:
     branches: [main]
   pull_request:
 
-# Read-only: this job only looks. Anything that writes to the repository
-# (scrape-cfps.yml) asks for its own permission.
+# Read-only: this job only looks.
 permissions:
   contents: read
 

@@ -1,11 +1,10 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { parseArcinsysDetail, roleHintFromContext } from "../../src/ankai/lib/arcinsys-parse";
-import { parseArcinsysResults } from "../../src/ankai/lib/arcinsys-results";
-import { parseCollectionResults } from "../../src/ankai/adapters/jmf-collection";
-import { parseCsv } from "../../src/ankai/lib/gedenkbuch";
-import { expandNameVariants } from "../../src/ankai/lib/gnd";
-import { firstText, rawBlocks, textValues } from "../../src/ankai/lib/xml";
+import { parseArcinsysDetail, roleHintFromContext } from "../../.claude/skills/archivsuche/ankai/lib/arcinsys-parse";
+import { parseCollectionResults } from "../../.claude/skills/archivsuche/ankai/adapters/jmf-collection";
+import { parseCsv } from "../../.claude/skills/archivsuche/ankai/lib/gedenkbuch";
+import { expandNameVariants } from "../../.claude/skills/archivsuche/ankai/lib/gnd";
+import { firstText, rawBlocks, textValues } from "../../.claude/skills/archivsuche/ankai/lib/xml";
 
 describe("xml reader", () => {
   const doc = `<root><srw:numberOfRecords>7</srw:numberOfRecords>
@@ -99,31 +98,6 @@ describe.skipIf(!process.env.LIVE)("gnd name expansion (live)", () => {
     const variants = await expandNameVariants("Einstein", ctx);
     expect(variants).toContain("Einstein");
     expect(variants.length).toBeGreaterThan(1);
-  });
-});
-
-describe("arcinsys result-list parser (rendered search fixture)", () => {
-  const html = readFileSync(new URL("./fixtures/arcinsys-results.html", import.meta.url).pathname, "utf8");
-  const records = parseArcinsysResults(html, "https://arcinsys.hessen.de");
-
-  it("parses all hit rows into records", () => {
-    expect(records.length).toBeGreaterThanOrEqual(10);
-  });
-
-  it("extracts the Rene Weiß hit with id, name, reference and detail link", () => {
-    const w = records.find((r) => r.sourceId === "4267937");
-    expect(w).toBeDefined();
-    expect(w!.personName).toBe("Weiß, Rene");
-    expect(w!.reference).toBe("HHStAW, 518, 30396");
-    expect(w!.landingUrl).toBe(
-      "https://arcinsys.hessen.de/arcinsys/showArchivalDescriptionDetails.action?archivalDescriptionId=4267937",
-    );
-    expect(w!.preview).toContain("HHStAW, 518, 30396");
-  });
-
-  it("dedupes repeated ids and skips non-hit rows", () => {
-    const ids = records.map((r) => r.sourceId);
-    expect(new Set(ids).size).toBe(ids.length);
   });
 });
 

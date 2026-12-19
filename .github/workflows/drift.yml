@@ -32,9 +32,7 @@ jobs:
       # Throttling is not drift: the tests skip on timeouts and non-200s, so only a
       # genuine shape change fails the run.
       #
-      # Yad Vashem needs the fetch-proxy and skips itself when the token is absent.
+      # Yad Vashem and Arcinsys may block the runner's datacenter IP; a block skips their
+      # test rather than failing it. The search itself runs locally in the archivsuche skill.
       - name: Upstream-Verträge prüfen
-        env:
-          FETCH_PROXY_URL: ${{ vars.FETCH_PROXY_URL }}
-          FETCH_PROXY_TOKEN: ${{ secrets.FETCH_PROXY_TOKEN }}
         run: npm run test:drift
