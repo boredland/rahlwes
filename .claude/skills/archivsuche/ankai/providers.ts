@@ -5,6 +5,11 @@ import { jmfCollectionAdapter } from './adapters/jmf-collection.ts'
 import { kalliopeAdapter } from './adapters/kalliope.ts'
 import { shoahFrankfurtAdapter } from './adapters/shoah-frankfurt.ts'
 import { yadVashemAdapter } from './adapters/yad-vashem.ts'
+import { hmfAdapter } from './adapters/hmf.ts'
+import { digibaeckAdapter } from './adapters/digibaeck.ts'
+import { nliAdapter } from './adapters/nli.ts'
+import { imjAdapter } from './adapters/imj.ts'
+import { internetArchiveAdapter, internetArchiveFullTextAdapter } from './adapters/internet-archive.ts'
 import { linkOutBuilders } from './adapters/linkouts.ts'
 import { createLocalAdapter } from './adapters/local.ts'
 import type { LinkOutBuilder } from './lib/gateway.ts'
@@ -33,6 +38,13 @@ export const recordProviders: ArchiveAdapter[] = [
   jmfCollectionAdapter,
   kalliopeAdapter,
   arolsenAdapter,
+  // Collections (objects, books, photographs) rather than person records.
+  hmfAdapter,
+  digibaeckAdapter,
+  nliAdapter,
+  imjAdapter,
+  internetArchiveAdapter,
+  internetArchiveFullTextAdapter,
 ]
 
 export const linkOutProviders: LinkOutBuilder[] = linkOutBuilders

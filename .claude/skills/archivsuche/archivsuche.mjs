@@ -10,6 +10,8 @@ import { runSearch } from './ankai/lib/search.ts'
 import { providerCatalog } from './ankai/providers.ts'
 import { SqliteStore } from './ankai/lib/store.ts'
 import { importGedenkbuch as importRows } from './ankai/lib/gedenkbuch.ts'
+import { refreshHmfIndex } from './ankai/lib/hmf.ts'
+import { waybackSnapshots } from './ankai/lib/wayback.ts'
 
 export const DEFAULT_DATA_DIR = join(homedir(), '.orca/bots/rahlbot/archivsuche')
 const DEFAULT_FLARESOLVERR = 'http://localhost:8191/v1'
@@ -41,6 +43,7 @@ function proxyToken() {
 export function environment({ dataDir = process.env.ARCHIVSUCHE_DATEN ?? DEFAULT_DATA_DIR, store } = {}) {
   return {
     store: store ?? new SqliteStore(join(dataDir, 'archivsuche.sqlite')),
+    dataDir,
     EHRI_TOKEN: process.env.EHRI_TOKEN,
     FLARESOLVERR_URL: process.env.FLARESOLVERR_URL ?? DEFAULT_FLARESOLVERR,
     fetchProxy: { url: process.env.FETCH_PROXY_URL ?? DEFAULT_FETCH_PROXY, token: proxyToken() },
@@ -63,4 +66,14 @@ export function catalog() {
 /** Reads a Gedenkbuch CSV export into the local copy. Returns the number of rows. */
 export function importGedenkbuch(file, env = environment()) {
   return importRows(env.store, readFileSync(file))
+}
+
+/** Downloads the Historisches Museum Frankfurt's object list again. Returns the number of objects. */
+export async function refreshHmf(env = environment()) {
+  return (await refreshHmfIndex(env.dataDir)).objects.length
+}
+
+/** Wayback Machine snapshots of one address, oldest first. */
+export function wayback(address, limit = 20) {
+  return waybackSnapshots(address, limit, AbortSignal.timeout(60_000))
 }

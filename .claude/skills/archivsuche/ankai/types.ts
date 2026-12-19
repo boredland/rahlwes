@@ -25,10 +25,19 @@ export interface ArchiveRecord {
   holdingInstitution?: string
   reference?: string
   title?: string
+  /** Dating of the object or record as the source gives it, never derived. */
+  date?: string
   landingUrl: string
   /** Short excerpt of the finding text (scope & content). */
   preview?: string
   accessNote?: string
+  /**
+   * Title and text in a language Ann-Kathrin does not read (Hebrew), verbatim. The script
+   * prints them with an empty translation field; the calling agent translates.
+   */
+  original?: { lang: string; title?: string; text?: string }
+  /** Set when the hit came only from a guessed spelling (see `lib/hebrew.ts`). */
+  guessedFrom?: string
   raw?: unknown
 }
 
@@ -41,6 +50,12 @@ export interface PersonQuery {
   limit: number
   cursor?: string
   nameVariants?: string[]
+  /** Hebrew spellings of the name: given by the user, else guessed (`lib/hebrew.ts`). */
+  hebrewNames?: string[]
+  /** True when `hebrewNames` came from the user, not from the guess. */
+  hebrewGiven?: boolean
+  /** Internet Archive media type filter: texts, image, audio, movies. */
+  mediaType?: string
 }
 
 export interface AdapterResult {
@@ -74,6 +89,8 @@ export interface AnkaiEnv {
   fetchProxy?: FetchProxy
   /** Skip straight to one step of `lib/transport.ts`, for debugging. */
   forceRoute?: 'FlareSolverr' | 'fetch-proxy'
+  /** The skill's data folder; holds downloaded copies such as the HMF object list. */
+  dataDir?: string
 }
 
 /** Records held on this machine, searched with SQLite FTS5. */

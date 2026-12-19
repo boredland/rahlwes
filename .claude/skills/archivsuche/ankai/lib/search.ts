@@ -2,6 +2,7 @@ import { linkOutProviders, recordProviders } from "../providers.ts";
 import type { Ctx, AnkaiEnv, PersonQuery, SearchResponse } from "../types.ts";
 import { fanOut } from "./gateway.ts";
 import { expandNameVariants } from "./gnd.ts";
+import { guessHebrew } from "./hebrew.ts";
 
 export interface SearchParams {
   name?: string;
@@ -12,6 +13,10 @@ export interface SearchParams {
   cursor?: string;
   sources?: string;
   expandNames?: boolean;
+  /** Hebrew spellings of the name; without them they are guessed (`hebrew.ts`). */
+  hebrewNames?: string[];
+  /** Internet Archive media type: texts, image, audio, movies. */
+  mediaType?: string;
   /**
    * Per source. 60 s by default: locally there is no Worker limit, and a source that has
    * to go through FlareSolverr first needs 20 to 40 s for the challenge alone. The Worker
@@ -32,6 +37,9 @@ export async function runSearch(params: SearchParams, env: AnkaiEnv): Promise<Se
     deathYear: year(params.deathYear),
     limit: boundedLimit(params.limit),
     cursor: params.cursor,
+    hebrewNames: params.hebrewNames?.length ? params.hebrewNames : guessHebrew(params.name ?? ""),
+    hebrewGiven: params.hebrewNames?.length ? true : undefined,
+    mediaType: params.mediaType,
   };
 
   if (params.expandNames && query.name) {

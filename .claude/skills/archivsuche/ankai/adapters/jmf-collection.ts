@@ -27,10 +27,21 @@ export const jmfCollectionAdapter: ArchiveAdapter = {
     });
     if (!res.ok) throw new Error(`jmf-collection -> HTTP ${res.status}`);
 
-    const records = parseCollectionResults(await res.text());
-    return { records: records.slice(0, q.limit), total: records.length };
+    const html = await res.text();
+    const total = resultCount(html);
+    // With nothing found the page says "0 Resultate" and then shows the collection's highlights
+    // as cards; read as hits, they were the same 12 objects for every unknown name (2026-12-19).
+    if (total === 0) return { records: [], total: 0 };
+    const records = parseCollectionResults(html);
+    return { records: records.slice(0, q.limit), total: total ?? records.length };
   },
 };
+
+/** The page's own count ("19 Resultate"), or undefined when the page no longer shows one. */
+export function resultCount(html: string): number | undefined {
+  const m = /search-results__total-results[\s\S]{0,200}?(\d[\d.]*)\s*Resultate?/.exec(html);
+  return m ? Number(m[1]!.replace(/\./g, "")) : undefined;
+}
 
 /** Parse the server-rendered object cards. Each is an `<a href=".../objekt/<slug>/">` block
  * containing `.object-card__title` and `.object-card__name` (creator). Deduped by slug. */

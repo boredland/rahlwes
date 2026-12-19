@@ -26,6 +26,27 @@ export const linkOutBuilders: LinkOutBuilder[] = [
     },
   },
   {
+    // The libraries of the Jüdisches Museum and the Historisches Museum Frankfurt (and other
+    // Frankfurt museums) share this catalogue; both museums link it as their library search.
+    id: "museumsbibliotheken-ffm",
+    label: "Katalog der Frankfurter Museumsbibliotheken",
+    build(q: PersonQuery): LinkOut[] {
+      if (!q.name) return [];
+      const url = new URL("https://swb.bsz-bw.de/DB=2.365/CMD");
+      url.searchParams.set("ACT", "SRCHA");
+      url.searchParams.set("IKT", "1016");
+      url.searchParams.set("TRM", q.name);
+      return [
+        {
+          source: "museumsbibliotheken-ffm",
+          label: "Katalog der Frankfurter Museumsbibliotheken (u. a. Jüdisches und Historisches Museum)",
+          url: url.toString(),
+          note: "Bibliotheksbestand (Bücher, Zeitschriften), nicht die Sammlungsobjekte.",
+        },
+      ];
+    },
+  },
+  {
     id: "nara-nsdap",
     label: "NARA (NSDAP)",
     build(q: PersonQuery): LinkOut[] {

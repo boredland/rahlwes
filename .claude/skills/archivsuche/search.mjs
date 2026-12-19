@@ -4,12 +4,14 @@
 // Worker der Website ab; dort brach das 15-s-Limit jede Suche über den fetch-proxy ab.
 
 import { parseArgs } from 'node:util'
-import { catalog, environment, importGedenkbuch, search } from './archivsuche.mjs'
+import { catalog, environment, importGedenkbuch, refreshHmf, search, wayback } from './archivsuche.mjs'
 
 const usage = `Aufruf:
   node search.mjs --quellen                       verfügbare Quellen anzeigen
   node search.mjs "<Name>" [Optionen]             suchen
   node search.mjs gedenkbuch-import <datei.csv>   CSV-Export des Gedenkbuchs einlesen
+  node search.mjs hmf-aktualisieren               Objektliste des Historischen Museums neu laden
+  node search.mjs wayback <adresse> [--limit 20]  Kopien einer Webseite im Internet Archive
 
 Optionen:
   --sources ehri,arolsen   nur diese Quellen (IDs aus --quellen); ohne: alle
@@ -19,6 +21,10 @@ Optionen:
   --limit 20               Treffer pro Quelle
   --cursor <c>             nächste Seite (steht unter den Treffern)
   --timeout 60             Sekunden je Quelle (Standard 60)
+  --hebraeisch "שם"        hebräische Schreibweise des Namens (NLI); mehrere mit Komma.
+                           Ohne: das Skript rät einfache Schreibweisen
+  --mediatyp texts         Internet Archive nur: texts, image, audio, movies
+  --je-quelle              Treffer nach Quelle gruppiert statt gemeinsam sortiert
   --json                   rohe Antwort statt Markdown
   --daten <ordner>         Standard: $ARCHIVSUCHE_DATEN oder ~/.orca/bots/rahlbot/archivsuche`
 
@@ -35,6 +41,9 @@ const { values, positionals } = parseArgs({
     cursor: { type: 'string' },
     timeout: { type: 'string' },
     json: { type: 'boolean' },
+    hebraeisch: { type: 'string' },
+    mediatyp: { type: 'string' },
+    'je-quelle': { type: 'boolean' },
     daten: { type: 'string' },
     help: { type: 'boolean', short: 'h' },
   },
@@ -66,6 +75,34 @@ if (positionals[0] === 'gedenkbuch-import') {
   process.exit(count ? 0 : 1)
 }
 
+if (positionals[0] === 'hmf-aktualisieren') {
+  const count = await refreshHmf(env)
+  console.log(`${count} Objekte des Historischen Museums Frankfurt eingelesen.`)
+  process.exit(count ? 0 : 1)
+}
+
+if (positionals[0] === 'wayback') {
+  const address = positionals[1]
+  if (!address) {
+    console.error('wayback braucht die Adresse einer Webseite als Argument.')
+    process.exit(2)
+  }
+  const snapshots = await wayback(address, Number(values.limit) || 20)
+  if (values.json) console.log(JSON.stringify(snapshots, null, 2))
+  else {
+    console.log(`# Internet Archive, Kopien von ${address}\n`)
+    if (!snapshots.length) console.log('Keine Kopien gefunden.')
+    for (const s of snapshots) console.log(`- [${s.date}](${s.url}) — HTTP ${s.status}, ${s.mimetype}`)
+  }
+  process.exit(0)
+}
+
+const mediaTypes = ['texts', 'image', 'audio', 'movies']
+if (values.mediatyp && !mediaTypes.includes(values.mediatyp)) {
+  console.error(`Unbekannter Medientyp: ${values.mediatyp}. Möglich: ${mediaTypes.join(', ')}`)
+  process.exit(2)
+}
+
 const known = new Set(sources.filter((s) => s.kind !== 'linkout').map((s) => s.id))
 const chosen = values.sources?.split(',').map((s) => s.trim()).filter(Boolean)
 const unknown = chosen?.filter((id) => !known.has(id)) ?? []
@@ -86,11 +123,15 @@ const data = await search(
     limit: number(values.limit),
     cursor: values.cursor,
     timeoutMs: values.timeout ? Number(values.timeout) * 1000 : undefined,
+    hebrewNames: values.hebraeisch?.split(',').map((s) => s.trim()).filter(Boolean),
+    mediaType: values.mediatyp,
   },
   env,
 )
 
 if (values.json) {
+  // The field the calling agent fills with its translation of `original`.
+  for (const r of data.results) if (r.original) r.original.uebersetzung = null
   console.log(JSON.stringify(data, null, 2))
   process.exit(0)
 }
@@ -117,6 +158,13 @@ const label = Object.fromEntries(sources.map((s) => [s.id, s.label]))
 const oneLine = (text) => text.replace(/\s+/g, ' ').trim()
 
 console.log(`# Archivsuche: ${data.query.name}${data.query.keywords ? ` (+ ${data.query.keywords})` : ''}\n`)
+if (data.query.hebrewNames?.length) {
+  console.log(
+    data.query.hebrewGiven
+      ? `Hebräisch gesucht als: ${data.query.hebrewNames.join(', ')}\n`
+      : `Hebräisch zusätzlich gesucht als: ${data.query.hebrewNames.join(', ')} (GERATEN, aus der lateinischen Schreibung abgeleitet)\n`,
+  )
+}
 if (data.query.nameVariants?.length > 1) console.log(`Namensvarianten: ${data.query.nameVariants.join(', ')}\n`)
 
 console.log('## Quellen\n')
@@ -130,11 +178,11 @@ if (failed.length) {
   console.log(`\n**Nicht durchsucht: ${failed.join(', ')}.** Für diese Quellen heißt das Ergebnis nicht „nichts gefunden“.`)
 }
 
-console.log(`\n## Treffer (${data.results.length})\n`)
-if (data.results.length === 0) console.log('Keine Treffer in den durchsuchten Beständen.')
-for (const r of data.results) {
+function printRecord(r) {
   console.log(`- [${oneLine(r.personName ?? r.title ?? r.sourceId)}](${r.landingUrl}) — ${label[r.source] ?? r.source}`)
   const meta = [
+    r.personName && r.title && r.title !== r.personName && r.title,
+    r.date && `datiert ${r.date}`,
     r.documentType,
     r.holdingInstitution,
     r.reference && `Signatur ${r.reference}`,
@@ -144,7 +192,25 @@ for (const r of data.results) {
   if (meta.length) console.log(`  ${meta.map(oneLine).join(' · ')}`)
   const text = r.preview ?? r.accessNote
   if (text) console.log(`  > ${oneLine(text).slice(0, 300)}`)
+  if (r.guessedFrom) console.log(`  (nur über die geratene Schreibweise ${r.guessedFrom} gefunden)`)
+  if (r.original) {
+    const original = [r.original.title, r.original.text].filter(Boolean).map(oneLine).join(' · ')
+    console.log(`  Original (${r.original.lang === 'he' ? 'hebräisch' : r.original.lang}): ${original.slice(0, 600)}`)
+    console.log('  Übersetzung (maschinell): [vom Agenten zu ergänzen]')
+  }
 }
+
+console.log(`\n## Treffer (${data.results.length})\n`)
+if (data.results.length === 0) console.log('Keine Treffer in den durchsuchten Beständen.')
+if (values['je-quelle']) {
+  for (const id of Object.keys(data.perSource)) {
+    const own = data.results.filter((r) => r.source === id)
+    if (!own.length) continue
+    console.log(`### ${label[id] ?? id} (${own.length})\n`)
+    for (const r of own) printRecord(r)
+    console.log('')
+  }
+} else for (const r of data.results) printRecord(r)
 
 if (data.query.cursor) console.log(`\nWeitere Treffer: dieselbe Suche mit \`--cursor '${data.query.cursor}'\`.`)
 
