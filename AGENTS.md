@@ -192,8 +192,10 @@ measure what visitors actually see:
 - The teapot also hops when touched (mouse hover, tap or click; not focusable, nothing for the
   keyboard). The script animates `translate`, which composes with the scroll-driven `transform`
   instead of replacing it, so do not move the scroll lift to `translate` or the hop to `transform`.
-  It is the only part with `pointer-events: auto`, works on phones too (7 px there), and does not
-  run under `prefers-reduced-motion`.
+  It is the only part with `pointer-events: auto`, works on phones too, and does not run under
+  `prefers-reduced-motion`. The hop is 45% of the pot's height (27 px at 1440, 9 at 390), the lid
+  170% of its own on top; at its peak the lid stays 85 px (28 at 390) inside the figure's top edge.
+  Raised from 30% and 113% on request ("etwas mehr hüpfen", 2026-12-19).
 - The lid is cut out of the teapot (`museen-vermitteln-deckel.webp`, the `inner` part of the teapot
   in `LAYERS`), so it rides on the pot's scroll lift and hop and adds its own: seated while the pot
   rises, then higher and later, landing after the pot. Under it the pot has an invented opening (thin
@@ -210,6 +212,8 @@ measure what visitors actually see:
   carries the knob's antialiased halo, so at rest the figure is the picture exactly in the source;
   in the browser 81 of 183,000 pixels differ by over 40, at the lid's edge, from resampling. The lid
   rises 12 px: at 16 the knob covered the nail and its paper-coloured halo showed over the lines.
+  Asked for a bigger hop (2026-12-19), 18 px (1.5 times) was photographed and the lines broke off
+  at the knob; it got larger and more rebounds (7%, 3%, 1%) and 820 ms instead of a higher peak.
 - `GLOW` takes a stroke `width` per picture. The lines of `museen-verstehen` want 5.5; the cable of
   `museen-vermitteln` keeps 3.2, because its dashes are thinner and a wider light fills the gaps
   between them and spills past. The cable's light is 11% of the line long (was 7%), `span` 47 so it

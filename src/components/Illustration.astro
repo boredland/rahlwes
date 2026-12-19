@@ -246,7 +246,7 @@ const pct = (n: number, of: number) => `${((n / of) * 100).toFixed(3)}%`
   // is a small joke in the drawing, not something a keyboard user should have to tab past.
   //
   // The lid rides inside the pot and adds its own hop on top: it stays seated while the pot pushes it
-  // up, flies on when the pot slows, peaks about 90 ms after the pot and 1.7 times as high, lands
+  // up, flies on when the pot slows, peaks about 130 ms after the pot and 1.7 times as high, lands
   // after the pot and rattles twice. Its keyframes only ever go up from the seat, so it never sinks
   // into the pot. Percent is of the lid's own height (23 of the 72 px pot).
   if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -260,26 +260,26 @@ const pct = (n: number, of: number) => `${((n / of) * 100).toFixed(3)}%`
           [
             { translate: '0 0' },
             { translate: '0 0', offset: 0.16, easing: 'cubic-bezier(0.3, 0.5, 0.4, 1)' },
-            { translate: '0 -113%', offset: 0.43, easing: 'cubic-bezier(0.6, 0, 0.8, 0.5)' },
+            { translate: '0 -170%', offset: 0.43, easing: 'cubic-bezier(0.6, 0, 0.8, 0.5)' },
             { translate: '0 0', offset: 0.62, easing: 'cubic-bezier(0.2, 0.7, 0.4, 1)' },
-            { translate: '0 -26%', offset: 0.74, easing: 'cubic-bezier(0.6, 0, 0.8, 0.4)' },
+            { translate: '0 -45%', offset: 0.74, easing: 'cubic-bezier(0.6, 0, 0.8, 0.4)' },
             { translate: '0 0', offset: 0.84, easing: 'ease-out' },
-            { translate: '0 -6%', offset: 0.92, easing: 'ease-in' },
+            { translate: '0 -12%', offset: 0.92, easing: 'ease-in' },
             { translate: '0 0' },
           ],
-          { duration: 760 },
+          { duration: 870 },
         )
         hop = pot.animate(
           [
             { translate: '0 0', easing: 'cubic-bezier(0.2, 0.7, 0.4, 1)' },
-            { translate: '0 -30%', offset: 0.3, easing: 'cubic-bezier(0.6, 0, 0.8, 0.4)' },
+            { translate: '0 -45%', offset: 0.3, easing: 'cubic-bezier(0.6, 0, 0.8, 0.4)' },
             { translate: '0 0', offset: 0.55, easing: 'cubic-bezier(0.2, 0.7, 0.4, 1)' },
-            { translate: '0 -8%', offset: 0.72, easing: 'cubic-bezier(0.6, 0, 0.8, 0.4)' },
+            { translate: '0 -14%', offset: 0.72, easing: 'cubic-bezier(0.6, 0, 0.8, 0.4)' },
             { translate: '0 0', offset: 0.86, easing: 'ease-out' },
-            { translate: '0 -2%', offset: 0.93, easing: 'ease-in' },
+            { translate: '0 -4%', offset: 0.93, easing: 'ease-in' },
             { translate: '0 0' },
           ],
-          { duration: 700 },
+          { duration: 800 },
         )
       }
       pot.addEventListener('pointerenter', (e) => {
@@ -290,7 +290,8 @@ const pct = (n: number, of: number) => `${((n / of) * 100).toFixed(3)}%`
 
     // A lid on a pot that stands still hops on its own. In museen-verstehen it rises 12 of the 92 px of
     // its box, so the knob stops just short of the nail where the lines meet: at 16 the knob covered
-    // the nail and the paper-coloured rim it carries showed over the orange lines.
+    // the nail and the paper-coloured rim it carries showed over the orange lines, and at 18 (1.5 times
+    // the hop) the lines visibly break off at the knob. So it does not rise higher; it rattles longer.
     for (const lid of document.querySelectorAll<HTMLElement>('.illustration > .part-lid')) {
       let flight: Animation | undefined
       const jump = () => {
@@ -298,14 +299,16 @@ const pct = (n: number, of: number) => `${((n / of) * 100).toFixed(3)}%`
         flight = lid.animate(
           [
             { translate: '0 0', easing: 'cubic-bezier(0.2, 0.7, 0.4, 1)' },
-            { translate: '0 -13%', offset: 0.35, easing: 'cubic-bezier(0.6, 0, 0.8, 0.4)' },
-            { translate: '0 0', offset: 0.62, easing: 'cubic-bezier(0.2, 0.7, 0.4, 1)' },
-            { translate: '0 -3.3%', offset: 0.76, easing: 'cubic-bezier(0.6, 0, 0.8, 0.4)' },
-            { translate: '0 0', offset: 0.88, easing: 'ease-out' },
-            { translate: '0 -1.1%', offset: 0.94, easing: 'ease-in' },
+            { translate: '0 -13%', offset: 0.28, easing: 'cubic-bezier(0.6, 0, 0.8, 0.4)' },
+            { translate: '0 0', offset: 0.5, easing: 'cubic-bezier(0.2, 0.7, 0.4, 1)' },
+            { translate: '0 -7%', offset: 0.64, easing: 'cubic-bezier(0.6, 0, 0.8, 0.4)' },
+            { translate: '0 0', offset: 0.77, easing: 'cubic-bezier(0.2, 0.7, 0.4, 1)' },
+            { translate: '0 -3%', offset: 0.85, easing: 'cubic-bezier(0.6, 0, 0.8, 0.4)' },
+            { translate: '0 0', offset: 0.92, easing: 'ease-out' },
+            { translate: '0 -1%', offset: 0.96, easing: 'ease-in' },
             { translate: '0 0' },
           ],
-          { duration: 600 },
+          { duration: 820 },
         )
       }
       lid.addEventListener('pointerenter', (e) => {
