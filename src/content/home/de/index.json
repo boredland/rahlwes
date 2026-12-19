@@ -51,14 +51,14 @@
   "services": [
     {
       "title": "Historische Unterlagen finden",
-      "text": "Ich recherchiere in Archiven, Bibliotheken und Datenbanken, etwa im Institut für Stadtgeschichte Frankfurt oder bei den Arolsen Archives, und finde die Quellen, die Ihre Geschichte belegen.",
+      "text": "Ich recherchiere in Archiven, Museumssammlungen und Bibliotheken in Hessen, aber auch deutschlandweit sowie nach Bedarf auch in der Schweiz, in Frankreich und England und finde Quellen zur Geschichte, die Sie bewegt.",
       "icon": "lucide:search",
       "image": "/uploads/museen-forschen.webp",
       "imageAlt": "Eine Frau untersucht etwas am Mikroskop, eine andere hält einen Kasten mit Büchern."
     },
     {
       "title": "Alte Dokumente & Fotografien verstehen",
-      "text": "Ich lese alte Handschriften wie Kurrent, deute Briefe, Akten und Fotografien und ordne sie in ihren Zusammenhang ein.",
+      "text": "Ich lese alte Handschriften wie Kurrent, deute Briefe, Akten und Fotografien und ordne sie in den historischen Zusammenhang ein.",
       "icon": "lucide:book-open",
       "image": "/uploads/museen-verstehen.webp",
       "imageAlt": "Eine Teekanne steht in der Mitte, eine Hand hält ein Notizbuch."

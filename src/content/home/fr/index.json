@@ -51,14 +51,14 @@
   "services": [
     {
       "title": "Trouver des documents historiques",
-      "text": "Je fais des recherches dans les archives, les bibliothèques et les bases de données, par exemple à l'Institut für Stadtgeschichte Frankfurt ou aux Arolsen Archives, et je trouve les sources qui attestent de votre histoire.",
+      "text": "Je fais des recherches dans les archives, les collections de musées et les bibliothèques en Hesse, mais aussi dans toute l'Allemagne et, si nécessaire, en Suisse, en France et en Angleterre, et je trouve des sources sur l'histoire qui vous tient à cœur.",
       "icon": "lucide:search",
       "image": "/uploads/museen-forschen.webp",
       "imageAlt": "Une femme examine quelque chose au microscope, une autre tient une boîte de livres."
     },
     {
       "title": "Comprendre les documents & photographies anciens",
-      "text": "Je lis des écritures anciennes comme la Kurrent, j'interprète des lettres, des dossiers et des photographies et je les replace dans leur contexte.",
+      "text": "Je lis des écritures anciennes comme la Kurrent, j'interprète des lettres, des dossiers et des photographies et je les replace dans leur contexte historique.",
       "icon": "lucide:book-open",
       "image": "/uploads/museen-verstehen.webp",
       "imageAlt": "Une théière au centre, une main tenant un carnet."

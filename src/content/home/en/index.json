@@ -51,14 +51,14 @@
   "services": [
     {
       "title": "Find historical documents",
-      "text": "I research archives, libraries and databases, such as the Institut für Stadtgeschichte Frankfurt or the Arolsen Archives, and find the sources that document your story.",
+      "text": "I research archives, museum collections and libraries in Hesse, across Germany and, where needed, in Switzerland, France and England, and find sources on the history that matters to you.",
       "icon": "lucide:search",
       "image": "/uploads/museen-forschen.webp",
       "imageAlt": "A woman examines something under a microscope, another holds a box of books."
     },
     {
       "title": "Understanding old documents & photographs",
-      "text": "I read old handwriting such as Kurrent, interpret letters, records and photographs and place them in their context.",
+      "text": "I read old handwriting such as Kurrent, interpret letters, records and photographs and place them in their historical context.",
       "icon": "lucide:book-open",
       "image": "/uploads/museen-verstehen.webp",
       "imageAlt": "A teapot in the centre, a hand holding a notebook."
