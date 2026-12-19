@@ -41,13 +41,13 @@ const dateFormat = new Intl.DateTimeFormat(htmlLang[locale], { dateStyle: 'long'
       fetchpriority="high"
     />
     <div class="hero-overlay">
-      <h1>{t('journal.heroTitle')}</h1>
-      <p class="hero-subtitle">{t('journal.title')}</p>
+      <h1>{t('journal.title')}</h1>
+      <p class="hero-subtitle">{t('journal.heroTitle')}</p>
       {locale !== 'de' && (
-        <a href={localizePath('/journal', 'de')} class="lang-btn">Deutsch</a>
+        <a href={localizePath('/journal/', 'de')} class="lang-btn">Deutsch</a>
       )}
       {locale === 'de' && (
-        <a href={localizePath('/journal', 'en')} class="lang-btn">English</a>
+        <a href={localizePath('/journal/', 'en')} class="lang-btn">English</a>
       )}
     </div>
   </section>
@@ -83,7 +83,7 @@ const dateFormat = new Intl.DateTimeFormat(htmlLang[locale], { dateStyle: 'long'
                   </time>
                 </p>
                 <Heading level="h2" size="h5" class="mb-2">
-                  <Link href={localizePath(`/journal/${slug}`, locale)}>{post.data.title}</Link>
+                  <Link href={localizePath(`/journal/${slug}/`, locale)}>{post.data.title}</Link>
                 </Heading>
                 <p>{post.data.excerpt}</p>
               </article>
@@ -121,7 +121,9 @@ const dateFormat = new Intl.DateTimeFormat(htmlLang[locale], { dateStyle: 'long'
     align-items: center;
     justify-content: center;
     padding: var(--space-l);
-    color: #fff;
+    // Fixed ink, not the theme colour: the picture behind is light blue in both modes, and white
+    // on it measured 1.7:1.
+    color: var(--color-neutral-900);
     text-align: center;
 
     h1 {
@@ -133,7 +135,6 @@ const dateFormat = new Intl.DateTimeFormat(htmlLang[locale], { dateStyle: 'long'
 
   .hero-subtitle {
     font-size: clamp(1rem, 2.5vw, 1.5rem);
-    opacity: 0.9;
     margin-block-end: var(--space-s);
   }
 
@@ -160,8 +161,8 @@ const dateFormat = new Intl.DateTimeFormat(htmlLang[locale], { dateStyle: 'long'
     margin-inline: auto;
     text-align: center;
     font-size: var(--font-size-1);
-    color: var(--color-neutral-600);
     line-height: 1.7;
+    color: light-dark(var(--color-neutral-700), var(--color-neutral-500));
   }
 
   .teaser :global(.teaser-image) {
@@ -173,7 +174,7 @@ const dateFormat = new Intl.DateTimeFormat(htmlLang[locale], { dateStyle: 'long'
 
   .meta {
     margin-block-start: var(--space-2xs);
-    color: var(--color-neutral-700);
+    color: light-dark(var(--color-neutral-700), var(--color-neutral-500));
     font-size: var(--font-size--1);
   }
 </style>

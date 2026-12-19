@@ -137,7 +137,7 @@ const section =
 <style lang="scss">
   .meta {
     margin-block-end: var(--space-s);
-    color: var(--color-neutral-700);
+    color: light-dark(var(--color-neutral-700), var(--color-neutral-500));
     font-size: var(--font-size--1);
   }
 
@@ -151,6 +151,12 @@ const section =
 
   .prose {
     max-inline-size: var(--font-measure);
+  }
+
+  // A URL used as its own link text has no break opportunity and pushed the page sideways on a phone
+  // (to 697 px at 390 on the privacy page).
+  .prose :global(a) {
+    overflow-wrap: anywhere;
   }
 
   .prose-wide {
