@@ -1,6 +1,6 @@
 ---
 name: suchabo
-description: "Speichert Archivsuchen nach Personen und prüft sie wöchentlich auf neue Treffer (EHRI, Arcinsys, Gedenkbuch, Shoah-Memorial Frankfurt, Yad Vashem, Jüdisches Museum Frankfurt, Kalliope, Arolsen). Trigger: Suche abonnieren, Suche speichern, Suchabo, Bescheid sagen wenn es Neues gibt, gespeicherte Suchen, wöchentlich nachsehen, neue Treffer; English: saved search, watch the archives, notify me about new results."
+description: "Speichert Archivsuchen nach Personen und prüft sie wöchentlich auf neue Treffer (alle Quellen der Archivsuche: EHRI, Arcinsys, Gedenkbuch, Shoah-Memorial Frankfurt, Yad Vashem, Jüdisches Museum Frankfurt, Kalliope, Arolsen und die Sammlungen wie Historisches Museum Frankfurt, DigiBaeck, National Library of Israel, Israel Museum, Internet Archive). Trigger: Suche abonnieren, Suche speichern, Suchabo, Bescheid sagen wenn es Neues gibt, gespeicherte Suchen, wöchentlich nachsehen, neue Treffer; English: saved search, watch the archives, notify me about new results."
 ---
 
 # Suchabo

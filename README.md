@@ -252,8 +252,9 @@ The archive search runs locally, in the `archivsuche` skill
 (`.claude/skills/archivsuche/`), on the machine of whoever asks: the bot or a terminal. It
 searches the archives that matter for research in the name of victims of National
 Socialism — EHRI, Arolsen, Kalliope, the Shoah-Memorial Frankfurt, the Jüdisches Museum
-collection, Arcinsys, Yad Vashem and a local copy of the Bundesarchiv Gedenkbuch — with
-deep links to Matricula and NARA.
+collection, Arcinsys, Yad Vashem and a local copy of the Bundesarchiv Gedenkbuch — and
+collections (see *Collections* below), with deep links to Matricula, the Frankfurt museum
+libraries' catalogue and NARA.
 
 It was Ankai, a standalone Worker, then an API inside this site's Worker
 (`/api/admin/ankai/*`) until 2026-12-19. It moved out because it was hard to debug there
@@ -336,6 +337,18 @@ with a fake module.
 finding-aid metadata that the upstreams publish openly is stored; everything else is
 deep-linked. The `role` field is a provenance hint from the holding collection (a
 Spruchkammer file → `perpetrator`), never a verdict about a person.
+
+**Collections.** Since 2026-12-19 the same fan-out also searches collections (objects,
+books, photographs), each an ordinary adapter: `hmf` (the Historisches Museum Frankfurt's
+published object PDF, 14,708 short titles with Wayback links, downloaded once into the data
+folder and searched with German spelling folding; its online collection is offline),
+`digibaeck` (the Leo Baeck Institute's digitized holdings in the CJH Primo), `nli` (National
+Library of Israel Primo), `imj` (Israel Museum, Jerusalem), `internetarchive` (catalogue
+fields, `--mediatyp`) and `ia-volltext` (OCR full text). NLI and the Israel Museum sit behind
+browser checks that only FlareSolverr's own browser passes (`lib/fetch-page.ts`), 10 to 20 s
+a search. NLI is searched in Latin letters OR Hebrew (`--hebraeisch`, else guessed by
+`lib/hebrew.ts` and labelled as a guess); Hebrew titles are printed as originals for the
+calling agent to translate. `search.mjs wayback <url>` lists Wayback snapshots of an address.
 
 **Tests.** Two layers, split so ordinary runs stay deterministic while upstream changes
 still get caught.
