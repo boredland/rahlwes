@@ -248,6 +248,16 @@ measure what visitors actually see:
   (`biografie-aufbauen-platte.webp`, lossless): table colour under it and the dark ellipse refilled from a fit of the visible
   edge (centre 794.4/1034.6, 98.7 x 21.6). Rest recomposite: 21 pixels over 40 of 255 on white, 13 on dark grey, 27 on black.
   The stamp range starts at 50%: at 43% on a 2160 px window it was tilted at load.
+- `biografie-sammeln` (second block of Biografieforschung, `MediaText moving`): the woman hands the dancer figurine to the two
+  cupped hands. The plate (`biografie-sammeln-platte.webp`, lossless) has no figurine; the arm behind it was rebuilt, not copied: the
+  hidden part of its outline is the harmonic continuation of the visible edges (signed distance to the ground, solved as a Laplace
+  problem), its shading the harmonic fill of the visible grey; the sideboard behind the figure is a row interpolation, the ground a
+  fit of the flat colour and the ellipse. Row interpolation across the arm and an inpaint gave streaks and cut edges ("zerschnitten",
+  owner). The figure part (`-figur.webp`) has its base completed as a clean box where the front hand hid it, and travels 94% of its width
+  along a small arc, waits on the receiving hand, and goes back by the end of the range (`translate`, so it composes with nothing else).
+  The front hand's thumb and fingers (`-hand.webp`, the grey component plus 2 px, orange ring pixels dropped) lie over it, static.
+  Rest recomposite: 263 pixels over 40 of 255 on white, dark grey and black. Defringing the figure's rim (nearest interior colour,
+  estimated alpha) made it worse (691) and was dropped; the pale rim is the original's. Photographed at 1440 and 390, light and dark.
 ## Dates in the sitemap come from `updatedAt`, never from git
 
 `src/sitemap-lastmod.ts` gives a page its `<lastmod>` from the entry's `updatedAt`, else its

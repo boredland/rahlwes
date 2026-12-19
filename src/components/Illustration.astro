@@ -88,6 +88,8 @@ type Part = {
     | 'blade-flat'
     | 'ribbon-left'
     | 'ribbon-right'
+    | 'statue'
+    | 'giving-hand'
   x: number
   y: number
   w: number
@@ -233,6 +235,18 @@ const LAYERS: Record<
       { src: '/uploads/biografie-stiften-stern-weiss.webp', kind: 'star-white', x: 744, y: 575, w: 125, h: 119 },
       { src: '/uploads/biografie-stiften-stern-orange.webp', kind: 'star-orange', x: 984, y: 563, w: 155, h: 152 },
       { src: '/uploads/biografie-stiften-stern-blau.webp', kind: 'star-blue', x: 1003, y: 762, w: 90, h: 84 },
+    ],
+  },
+  // The woman on the left hands the figurine over to the two cupped hands on the right. The plate has
+  // no figurine and a rebuilt hand behind it (the part of the arm the figure hid is continued from the
+  // visible edges); the thumb and fingers of the front hand lie over the figure's base as their own,
+  // static layer, so the figure slides out from under them.
+  'biografie-sammeln.webp': {
+    viewBox: '0 0 1200 988',
+    plate: '/uploads/biografie-sammeln-platte.webp',
+    parts: [
+      { src: '/uploads/biografie-sammeln-figur.webp', kind: 'statue', x: 443, y: 440, w: 203, h: 351 },
+      { src: '/uploads/biografie-sammeln-hand.webp', kind: 'giving-hand', x: 443, y: 698, w: 105, h: 96 },
     ],
   },
   'schwieriges-erbe.png': {
@@ -743,6 +757,12 @@ const pct = (n: number, of: number) => `${((n / of) * 100).toFixed(3)}%`
         animation-name: cloud-in-b;
       }
 
+      .part-statue {
+        animation: hand-over ease-in-out both;
+        animation-timeline: view();
+        animation-range: cover 25% cover 80%;
+      }
+
       .part-stamp {
         animation: stamp-rock linear both;
         animation-timeline: view();
@@ -1022,6 +1042,25 @@ const pct = (n: number, of: number) => `${((n / of) * 100).toFixed(3)}%`
     100% {
       opacity: 0;
       transform: translateX(0);
+    }
+  }
+
+  // The figurine travels along an arc to the receiving hands (190 of the plate's pixels, 94% of its own
+  // width), waits there and goes back, so the ends of the range are the picture.
+  @keyframes hand-over {
+    0%,
+    100% {
+      translate: 0 0;
+    }
+    18% {
+      translate: 30% -14%;
+    }
+    40%,
+    60% {
+      translate: 93.6% -5.7%;
+    }
+    82% {
+      translate: 30% -14%;
     }
   }
 
