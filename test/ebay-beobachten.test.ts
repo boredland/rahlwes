@@ -6,7 +6,6 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
-// @ts-expect-error plain .mjs without types
 import * as lib from "../.claude/skills/ebay-beobachten/lib.mjs";
 
 /**
@@ -148,7 +147,8 @@ describe("lib", () => {
   it("keeps the token until a minute before it expires", async () => {
     let t = 0;
     let tokens = 0;
-    const fetch = async (url: string) => {
+    const fetch = async (input: RequestInfo | URL) => {
+      const url = String(input);
       if (url.includes("oauth2")) tokens++;
       return new Response(JSON.stringify(url.includes("oauth2") ? { access_token: `t${tokens}`, expires_in: 7200 } : { total: 0 }), { status: 200 });
     };
