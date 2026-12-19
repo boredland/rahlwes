@@ -214,6 +214,16 @@ measure what visitors actually see:
   rises 12 px: at 16 the knob covered the nail and its paper-coloured halo showed over the lines.
   Asked for a bigger hop (2026-12-19), 18 px (1.5 times) was photographed and the lines broke off
   at the knob; it got larger and more rebounds (7%, 3%, 1%) and 820 ms instead of a higher peak.
+- The small teapot on the phone in `museen-vermitteln` hops 160 ms after the big one (35% of its
+  height, 12 px at 1440, 4 at 390). It was cut from the plate in git, not from the working copy:
+  the cut script reads the picture it rewrites, and a second run on the new plate cut nothing.
+  The part keeps only pixels that differ from the refilled plate by more than 8, as for the big pot.
+- The speech bubbles of `schwieriges-erbe` take turns growing to 1.06. They grow about the root of
+  their tail, not its tip: about the tip the lower edge moved away and the original's edge showed
+  as a second white line from 1.02. About the root both the round part and the tail are convex, so
+  the copy covers the original; photographed clean to 1.1 in light and dark, at 1440 and 390. The
+  lower bubble touches the woman's bright forehead, so its cut was separated there by an opening
+  and the tail tip kept from the unopened mask.
 - `GLOW` takes a stroke `width` per picture. The lines of `museen-verstehen` want 5.5; the cable of
   `museen-vermitteln` keeps 3.2, because its dashes are thinner and a wider light fills the gaps
   between them and spills past. The cable's light is 11% of the line long (was 7%), `span` 47 so it

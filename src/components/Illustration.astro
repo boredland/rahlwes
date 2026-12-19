@@ -60,7 +60,19 @@ const GLOW: Record<string, { viewBox: string; width?: number; halo?: number; lin
  */
 type Part = {
   src: string
-  kind: 'teapot' | 'lid' | 'opening' | 'note' | 'spark' | 'bubble' | 'earring-left' | 'earring-right' | 'bow'
+  kind:
+    | 'teapot'
+    | 'lid'
+    | 'opening'
+    | 'note'
+    | 'phone-teapot'
+    | 'spark'
+    | 'bubble'
+    | 'bubble-top'
+    | 'bubble-bottom'
+    | 'earring-left'
+    | 'earring-right'
+    | 'bow'
   x: number
   y: number
   w: number
@@ -95,6 +107,15 @@ const LAYERS: Record<
         inner: [{ src: '/uploads/museen-vermitteln-deckel.webp', kind: 'lid', x: 762, y: 170, w: 61, h: 23 }],
       },
       { src: '/uploads/museen-vermitteln-zettel.webp', kind: 'note', x: 157, y: 204, w: 97, h: 99 },
+      // The small teapot on the phone's screen hops after the big one, an echo. The plate has the
+      // orange disc and the grey screen refilled under it: the disc's edge from a circle fitted to
+      // its visible rim (within 0.3 px), the rest flat in the disc's and the screen's own colour.
+      // The part keeps no pixel the plate already holds in the same colour (within 8): with a 2 px
+      // rim of disc and screen it carried an orange and a white seam into the air. At rest the
+      // figure is the picture exactly, except 2 pixels the picture holds at alpha 222, which the
+      // opaque refill makes up to 32 off on a light or dark page. Mid-hop a few pale pixels of the
+      // pot's own antialiased bottom edge show over the orange; they are the drawing's outline.
+      { src: '/uploads/museen-vermitteln-handykanne.webp', kind: 'phone-teapot', x: 437, y: 617, w: 67, h: 40 },
     ],
   },
   // The big teapot keeps its body still (a hand, the magnifier and the blue disc lie round it, and
@@ -137,6 +158,12 @@ const LAYERS: Record<
     viewBox: '0 0 750 750',
     plate: '/uploads/schwieriges-erbe-platte.webp',
     parts: [
+      // The two bubbles take turns growing a little about the tips of their tails, as if the two
+      // were talking. Cut from the picture by colour, the lower one separated from the woman's
+      // forehead, where the bright skin touches it; the plate holds both unchanged, so a bubble at
+      // rest is the plate to the pixel.
+      { src: '/uploads/schwieriges-erbe-blase-oben.webp', kind: 'bubble-top', x: 266, y: 115, w: 224, h: 185 },
+      { src: '/uploads/schwieriges-erbe-blase-unten.webp', kind: 'bubble-bottom', x: 285, y: 314, w: 132, h: 110 },
       { src: '/uploads/schwieriges-erbe-ohrring-links.webp', kind: 'earring-left', x: 194, y: 461, w: 28, h: 42 },
       { src: '/uploads/schwieriges-erbe-ohrring-rechts.webp', kind: 'earring-right', x: 298, y: 465, w: 26, h: 38 },
       { src: '/uploads/schwieriges-erbe-fliege.webp', kind: 'bow', x: 458, y: 517, w: 62, h: 54 },
@@ -252,6 +279,9 @@ const pct = (n: number, of: number) => `${((n / of) * 100).toFixed(3)}%`
   if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
     for (const pot of document.querySelectorAll<HTMLElement>('.part-teapot')) {
       const lid = pot.querySelector<HTMLElement>('.part-lid')
+      // The picture of the teapot on the phone answers a moment later: 160 ms, enough to read as
+      // following, short enough to belong to the same touch.
+      const echo = pot.closest('figure')?.querySelector<HTMLElement>('.part-phone-teapot')
       let hop: Animation | undefined
       let flight: Animation | undefined
       const jump = () => {
@@ -268,6 +298,18 @@ const pct = (n: number, of: number) => `${((n / of) * 100).toFixed(3)}%`
             { translate: '0 0' },
           ],
           { duration: 870 },
+        )
+        echo?.animate(
+          [
+            { translate: '0 0', easing: 'cubic-bezier(0.2, 0.7, 0.4, 1)' },
+            { translate: '0 -35%', offset: 0.32, easing: 'cubic-bezier(0.6, 0, 0.8, 0.4)' },
+            { translate: '0 0', offset: 0.58, easing: 'cubic-bezier(0.2, 0.7, 0.4, 1)' },
+            { translate: '0 -10%', offset: 0.75, easing: 'cubic-bezier(0.6, 0, 0.8, 0.4)' },
+            { translate: '0 0', offset: 0.88, easing: 'ease-out' },
+            { translate: '0 -3%', offset: 0.94, easing: 'ease-in' },
+            { translate: '0 0' },
+          ],
+          { duration: 700, delay: 160 },
         )
         hop = pot.animate(
           [
@@ -529,6 +571,18 @@ const pct = (n: number, of: number) => `${((n / of) * 100).toFixed(3)}%`
     transform-origin: 48.39% 49.78%;
   }
 
+  // Each bubble grows about the root of its tail, just inside the round part. Both the round part
+  // and the tail are convex about that point, so the grown copy covers the original everywhere.
+  // Grown about the tip of the tail instead, the whole lower edge moved away from the tip and the
+  // original's edge showed under it as a second white line from a scale of 1.02.
+  .part-bubble-top {
+    transform-origin: 32.14% 58.92%;
+  }
+
+  .part-bubble-bottom {
+    transform-origin: 65.91% 58.18%;
+  }
+
   .part-bubble {
     // The foot of the tail, where it meets the phone's edge, in the part's own box.
     transform-origin: 5.53% 99.16%;
@@ -588,6 +642,20 @@ const pct = (n: number, of: number) => `${((n / of) * 100).toFixed(3)}%`
           animation-timeline: view();
           animation-range: cover 41% cover 57%;
         }
+      }
+
+      // Top first, then the bottom one answers. They run on phones too: the top bubble is 80 px
+      // wide at 390 px, large enough that its growth reads as growth and not as a flicker.
+      .part-bubble-top {
+        animation: bubble-talk linear both;
+        animation-timeline: view();
+        animation-range: cover 30% cover 42%;
+      }
+
+      .part-bubble-bottom {
+        animation: bubble-talk linear both;
+        animation-timeline: view();
+        animation-range: cover 40% cover 52%;
       }
 
       .part-spark {
@@ -707,6 +775,18 @@ const pct = (n: number, of: number) => `${((n / of) * 100).toFixed(3)}%`
     }
     50% {
       transform: scale(1.05);
+    }
+  }
+
+  // Photographed at 1.03 to 1.1 in light and dark, at 1440 and 390 px: clean throughout, as the
+  // growth about the tail's root promises. 1.06 reads as speaking without looking inflated.
+  @keyframes bubble-talk {
+    0%,
+    100% {
+      transform: scale(1);
+    }
+    50% {
+      transform: scale(1.06);
     }
   }
 </style>
