@@ -201,6 +201,15 @@ measure what visitors actually see:
   their antialiased top edge, and the pot is transparent wherever the lid is not opaque, so at rest
   lid over pot equals the old teapot within 1 of 255 on white, dark grey and black. The lid's
   keyframes only go up from the seat: a lid that lags the pot from the start sinks into it.
+- The big teapot in `museen-verstehen` hops only its lid (hover, tap, click). Its body stays: the
+  magnifier, the hand and the blue disc lie round it and nothing exists behind them. The picture is
+  not replaced (the home page and `/familienforschung/` cards show it plain); an `opening` layer lies
+  over it, the mouth and the squared paper behind the knob, and the lid layer over that. The paper
+  was copied from one major square (60 px) to the left, same rows: the shift with the lowest error
+  (60 right, 30 up) took a paler patch without the fine lines and showed as a white bar. The lid
+  carries the knob's antialiased halo, so at rest the figure is the picture exactly in the source;
+  in the browser 81 of 183,000 pixels differ by over 40, at the lid's edge, from resampling. The lid
+  rises 12 px: at 16 the knob covered the nail and its paper-coloured halo showed over the lines.
 - `GLOW` takes a stroke `width` per picture. The lines of `museen-verstehen` want 5.5; the cable of
   `museen-vermitteln` keeps 3.2, because its dashes are thinner and a wider light fills the gaps
   between them and spills past. The cable's light is 11% of the line long (was 7%), `span` 47 so it

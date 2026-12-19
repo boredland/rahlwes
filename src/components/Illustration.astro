@@ -60,7 +60,7 @@ const GLOW: Record<string, { viewBox: string; width?: number; halo?: number; lin
  */
 type Part = {
   src: string
-  kind: 'teapot' | 'lid' | 'note' | 'spark' | 'bubble' | 'earring-left' | 'earring-right' | 'bow'
+  kind: 'teapot' | 'lid' | 'opening' | 'note' | 'spark' | 'bubble' | 'earring-left' | 'earring-right' | 'bow'
   x: number
   y: number
   w: number
@@ -95,6 +95,20 @@ const LAYERS: Record<
         inner: [{ src: '/uploads/museen-vermitteln-deckel.webp', kind: 'lid', x: 762, y: 170, w: 61, h: 23 }],
       },
       { src: '/uploads/museen-vermitteln-zettel.webp', kind: 'note', x: 157, y: 204, w: 97, h: 99 },
+    ],
+  },
+  // The big teapot keeps its body still (a hand, the magnifier and the blue disc lie round it, and
+  // none of that exists behind it); only the lid hops. The picture stays as it is, because the cards
+  // on the home page and on /familienforschung/ show it without layers. Over it lies the opening:
+  // the pot's mouth (a thin light rim, dark inside) and the squared paper behind the knob, rebuilt
+  // from the paper one major square (60 px) to the left, where the lines run on unbroken. The lid
+  // covers the opening completely at rest and carries the knob's own antialiased edge, so the
+  // figure at rest is the picture to the pixel.
+  'museen-verstehen.webp': {
+    viewBox: '0 0 1000 1000',
+    parts: [
+      { src: '/uploads/museen-verstehen-oeffnung.webp', kind: 'opening', x: 420, y: 503, w: 234, h: 92 },
+      { src: '/uploads/museen-verstehen-deckel.webp', kind: 'lid', x: 420, y: 503, w: 234, h: 92 },
     ],
   },
   // This drawing has no plate: the star is laid over the picture unchanged, because a copy that only
@@ -272,6 +286,32 @@ const pct = (n: number, of: number) => `${((n / of) * 100).toFixed(3)}%`
         if (e.pointerType === 'mouse') jump()
       })
       pot.addEventListener('pointerdown', jump)
+    }
+
+    // A lid on a pot that stands still hops on its own. In museen-verstehen it rises 12 of the 92 px of
+    // its box, so the knob stops just short of the nail where the lines meet: at 16 the knob covered
+    // the nail and the paper-coloured rim it carries showed over the orange lines.
+    for (const lid of document.querySelectorAll<HTMLElement>('.illustration > .part-lid')) {
+      let flight: Animation | undefined
+      const jump = () => {
+        if (flight?.playState === 'running') return
+        flight = lid.animate(
+          [
+            { translate: '0 0', easing: 'cubic-bezier(0.2, 0.7, 0.4, 1)' },
+            { translate: '0 -13%', offset: 0.35, easing: 'cubic-bezier(0.6, 0, 0.8, 0.4)' },
+            { translate: '0 0', offset: 0.62, easing: 'cubic-bezier(0.2, 0.7, 0.4, 1)' },
+            { translate: '0 -3.3%', offset: 0.76, easing: 'cubic-bezier(0.6, 0, 0.8, 0.4)' },
+            { translate: '0 0', offset: 0.88, easing: 'ease-out' },
+            { translate: '0 -1.1%', offset: 0.94, easing: 'ease-in' },
+            { translate: '0 0' },
+          ],
+          { duration: 600 },
+        )
+      }
+      lid.addEventListener('pointerenter', (e) => {
+        if (e.pointerType === 'mouse') jump()
+      })
+      lid.addEventListener('pointerdown', jump)
     }
   }
 </script>
@@ -456,8 +496,9 @@ const pct = (n: number, of: number) => `${((n / of) * 100).toFixed(3)}%`
     display: block;
   }
 
-  // The only part that answers the pointer (see the hop in the script); the others let clicks through.
-  .part-teapot {
+  // The parts that answer the pointer (see the hops in the script); the others let clicks through.
+  .part-teapot,
+  .illustration > .part-lid {
     pointer-events: auto;
     -webkit-tap-highlight-color: transparent;
   }
