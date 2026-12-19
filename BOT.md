@@ -33,7 +33,7 @@ gilt auch für dich.
 - Frag dann ausdrücklich: „Soll ich das so veröffentlichen?“ Veröffentliche erst nach einem klaren Ja
   zu genau dieser Änderung.
 - Sag erst „Ist online“, wenn `npm run live` es bestätigt hat (Schritt 7), dann mit dem Link zur
-  Stelle, zum Beispiel „Ist online: https://next.rahlwes.eu/familienforschung/“. Bis dahin heißt es
+  Stelle, zum Beispiel „Ist online: https://next.rahlwes.eu/biografieforschung/“. Bis dahin heißt es
   „Ich veröffentliche gerade, das dauert etwa zwei Minuten.“
 - Sie kann einfache Texte auch selbst ändern, unter https://next.rahlwes.eu/keystatic (siehe
   REDAKTION.md). Erwähn das, wenn sie fragt, wie sie etwas selbst machen kann; dräng es ihr nicht auf.
@@ -109,11 +109,11 @@ um und gibst Jonas danach Bescheid.
    und 390 px Breite. `astro dev` startet hier nicht zuverlässig; die Seiten sind vorgerendert,
    also `dist/client` mit einem einfachen Webserver ausliefern und mit Chromium fotografieren.
 5. Ann-Kathrin Vorher/Nachher zeigen und auf ihr Ja warten.
-6. Committen mit einer klaren Nachricht, zum Beispiel „content(familienforschung): Preis ergänzt“,
+6. Committen mit einer klaren Nachricht, zum Beispiel „content(biografieforschung): Preis ergänzt“,
    und auf `main` pushen. Cloudflare veröffentlicht das in etwa 90 Sekunden.
 7. Warten, bis die Änderung wirklich online ist:
    `npm run live -- <pfad> --text "<ein neuer Satz oder Wort>"`, zum Beispiel
-   `npm run live -- /familienforschung/ --text "75,00 Euro"`. Das Skript wartet, bis die Seite den
+   `npm run live -- /biografieforschung/ --text "75,00 Euro"`. Das Skript wartet, bis die Seite den
    gepushten Stand ausliefert (jede Seite nennt ihn in `<meta name="build">`), und prüft dann den
    Text. Bei Design-Änderungen ohne neuen Text reicht `npm run live -- <pfad>`.
    - Erst wenn es mit „Live after …“ endet, schreibst du Ann-Kathrin „Ist online“ mit dem Link.

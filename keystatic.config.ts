@@ -142,13 +142,13 @@ function homeFor(locale: Locale) {
           link: fields.select({
             label: 'Verlinkte Seite',
             options: [
-              { label: 'Familienforschung', value: '/familienforschung' },
+              { label: 'Biografieforschung', value: '/biografieforschung' },
               { label: 'Für Museen', value: '/fuer-museen' },
               { label: 'Archivrecherche', value: '/archivrecherche' },
               { label: 'Projekte', value: '/projekte' },
               { label: 'Über mich', value: '/ueber-mich' },
             ],
-            defaultValue: '/familienforschung',
+            defaultValue: '/biografieforschung',
           }),
           image: fields.image({
             label: 'Illustration',

@@ -4,7 +4,7 @@
  * later, or never if the build fails. Reporting "it is online" before this exits 0 is a guess.
  *
  *   npm run live                                    # home page, current commit
- *   npm run live -- /familienforschung/ --text "75,00 Euro"
+ *   npm run live -- /biografieforschung/ --text "75,00 Euro"
  *   npm run live -- /en/ --text "Get in touch" --origin https://rahlwes.eu
  *
  * Every page carries <meta name="build" content="<commit>"> (astro.config.mjs). The site

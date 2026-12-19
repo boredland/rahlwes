@@ -9,7 +9,6 @@ const routes: NavRoute[] = [
   { key: 'nav.museums', path: '/fuer-museen' },
   { key: 'nav.archive', path: '/archivrecherche' },
   { key: 'nav.biography', path: '/biografieforschung' },
-  { key: 'nav.family', path: '/familienforschung' },
   { key: 'nav.projects', path: '/projekte' },
   { key: 'nav.journal', path: '/journal' },
 ]

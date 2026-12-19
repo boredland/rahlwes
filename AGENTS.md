@@ -156,15 +156,15 @@ measure what visitors actually see:
   its alpha (38% of it transparent): the earrings swing about the lobe, the bow about its knot, a few
   times and settling, up to 10 and 7 degrees. Alpha under the parts is 254 to 255 everywhere, so
   nothing is transparent behind them; recomposited, 4 pixels of 3,400 differ by more than 40.
-- The picture on `/familienforschung/` is a plate (`schwieriges-erbe-platte.webp`) swapped in by the
+- The picture in the family research section of `/biografieforschung/` is a plate (`schwieriges-erbe-platte.webp`) swapped in by the
   `plate` field of the table entry, not by renaming: the same file is the cover image of the three
   journal articles, which do not go through `Illustration` and must keep earrings and bow. Replacing
   the file would have deleted them there. Check every place a picture is used before replacing it.
 - Earrings and bow stand still below 544 px. The earring is 10 px wide there and 10 degrees move its
   lower end 2 px. The plate has none of them, so hiding is not possible, only stopping.
-- Their figure starts 1566 to 1721 px down the page, so they are at rest at load on windows up to
-  2160 px high. At 4320 px high (8K portrait) they stand mid-swing at load, as the bubble did; not
-  fixed, because no common screen is that tall.
+- Their figure starts 3557 px (1440 wide) to 6148 px (390 wide) down `/biografieforschung/` since
+  the family research page was merged into it (2026-12-19), so they are at rest at load on every
+  common window. On the old `/familienforschung/` it started 1566 to 1721 px down.
 - A check that reads a part's visibility right after `networkidle` fails on phones: the lazy plate is
   not loaded yet, so the script keeps the parts at opacity 0 by design. Scroll to the figure and
   wait before judging.
@@ -205,7 +205,7 @@ measure what visitors actually see:
   keyframes only go up from the seat: a lid that lags the pot from the start sinks into it.
 - The big teapot in `museen-verstehen` hops only its lid (hover, tap, click). Its body stays: the
   magnifier, the hand and the blue disc lie round it and nothing exists behind them. The picture is
-  not replaced (the home page and `/familienforschung/` cards show it plain); an `opening` layer lies
+  not replaced (the home page card shows it plain); an `opening` layer lies
   over it, the mouth and the squared paper behind the knob, and the lid layer over that. The paper
   was copied from one major square (60 px) to the left, same rows: the shift with the lowest error
   (60 right, 30 up) took a paler patch without the fine lines and showed as a white bar. The lid

@@ -71,6 +71,7 @@ export function serviceSchema(locale: Locale, site: URL | undefined) {
     ],
     serviceType: [
       'Archivrecherche',
+      'Biografieforschung',
       'Familienforschung',
       'Provenienzforschung',
       'Handschriftentranskription',
@@ -90,7 +91,7 @@ export function serviceSchema(locale: Locale, site: URL | undefined) {
       itemListElement: (
         [
           ['service.archive', '/archivrecherche/'],
-          ['service.family', '/familienforschung/'],
+          ['service.biography', '/biografieforschung/'],
         ] as const
       ).map(([nameKey, path]) => ({
         '@type': 'Offer',
