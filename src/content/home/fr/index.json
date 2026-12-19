@@ -9,21 +9,21 @@
       "eyebrow": "Familles",
       "title": "Généalogie",
       "text": "Qui étaient vos ancêtres, où vivaient-ils et quel sort leur a-t-on réservé ? Je retrace l'histoire de votre famille, en particulier si elle a vécu à Francfort et a été persécutée sous le régime nazi.",
-      "link": "/biografieforschung",
+      "link": "/biografieforschung/",
       "image": "/uploads/museen-bildmaterial.webp"
     },
     {
       "eyebrow": "Musées et institutions",
       "title": "Pour les musées",
       "text": "Vous prévoyez une exposition ? Je vous accompagne dans vos recherches, dans l'élaboration du concept d'exposition et dans la médiation, même si le projet est déjà en cours.",
-      "link": "/fuer-museen",
+      "link": "/fuer-museen/",
       "image": "/uploads/design-ohne-titel-3.webp"
     },
     {
       "eyebrow": "Entreprises et rédactions",
       "title": "Archives",
       "text": "Vous recherchez des dossiers, des documents ou des photos concernant votre entreprise, un bâtiment ou un objet ? Je mène pour vous des recherches dans les archives, les bibliothèques et les musées de Francfort, de la Hesse et au-delà.",
-      "link": "/archivrecherche",
+      "link": "/archivrecherche/",
       "image": "/uploads/8733886.webp"
     }
   ],

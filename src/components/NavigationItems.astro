@@ -1,15 +1,16 @@
 ---
 import { Link } from 'accessible-astro-components'
 import { getNavItems } from '@i18n/nav'
-import { currentLocale } from '@i18n/config'
+import { currentLocale, type Locale } from '@i18n/config'
 import LanguagePicker from '@components/LanguagePicker.astro'
 
 interface Props {
   /** The list renders twice (desktop and mobile menu), so ids inside it need a prefix. */
   idPrefix: string
+  alternates: readonly Locale[]
 }
 
-const { idPrefix } = Astro.props
+const { idPrefix, alternates } = Astro.props
 const locale = currentLocale(Astro.currentLocale)
 const items = getNavItems(locale)
 const pathname = Astro.url.pathname
@@ -18,7 +19,7 @@ const pathname = Astro.url.pathname
 <ul class="menu">
   {
     items.map((item) => {
-      const isActive = pathname === item.href || pathname.startsWith(`${item.href}/`)
+      const isActive = pathname.startsWith(item.href)
       return (
         <li class="menu-item">
           <Link href={item.href} class={isActive ? 'is-active' : undefined} aria-current={isActive ? 'page' : undefined}>
@@ -29,6 +30,6 @@ const pathname = Astro.url.pathname
     })
   }
   <li class="menu-item">
-    <LanguagePicker id={`${idPrefix}-language-picker-label`} />
+    <LanguagePicker id={`${idPrefix}-language-picker-label`} alternates={alternates} />
   </li>
 </ul>

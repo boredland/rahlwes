@@ -165,7 +165,7 @@ const analyticsToken = import.meta.env.PUBLIC_CF_BEACON_TOKEN
     <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} is:inline />
   </head>
   <body>
-    <Header />
+    <Header alternates={alternates} />
     {/* Page changes cross-fade through the browser's own view transition, declared in
         _general.scss; no client router, so every page script runs on plain load. */}
     <main id="main-content">

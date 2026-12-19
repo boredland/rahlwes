@@ -24,7 +24,7 @@ const projects = (await getProjects(locale)).slice(0, 3)
 const posts = (await getJournal(locale)).slice(0, 3)
 const [featured, ...otherProjects] = projects
 
-const projectHref = (id: string) => localizePath(`/projekte/${id.split('/').slice(1).join('/')}`, locale)
+const projectHref = (id: string) => localizePath(`/projekte/${id.split('/').slice(1).join('/')}/`, locale)
 const dateFormat = new Intl.DateTimeFormat(locale, { dateStyle: 'long', timeZone: 'UTC' })
 ---
 
@@ -39,7 +39,7 @@ const dateFormat = new Intl.DateTimeFormat(locale, { dateStyle: 'long', timeZone
     ctaLabel={data.heroCta}
     ctaHref="#kontakt"
     secondaryLabel={t('home.cta.projects')}
-    secondaryHref={localizePath('/projekte', locale)}
+    secondaryHref={localizePath('/projekte/', locale)}
     src={data.heroImage}
     alt={data.heroImageAlt}
   />
@@ -97,7 +97,7 @@ const dateFormat = new Intl.DateTimeFormat(locale, { dateStyle: 'long', timeZone
           <ul class="proof-list">
             {data.institutions.map((item) => (
               <li>
-                <a href={localizePath(`/projekte/${item.project}`, locale)}>{item.name}</a>
+                <a href={localizePath(`/projekte/${item.project}/`, locale)}>{item.name}</a>
               </li>
             ))}
           </ul>
@@ -131,7 +131,7 @@ const dateFormat = new Intl.DateTimeFormat(locale, { dateStyle: 'long', timeZone
         <div class="container">
           <div class="section-head">
             <Heading level="h2">{t('projects.title')}</Heading>
-            <a class="btn btn-secondary" href={localizePath('/projekte', locale)}>
+            <a class="btn btn-secondary" href={localizePath('/projekte/', locale)}>
               {t('projects.all')}
             </a>
           </div>
@@ -193,7 +193,7 @@ const dateFormat = new Intl.DateTimeFormat(locale, { dateStyle: 'long', timeZone
               </Heading>
               {data.aboutText && <p class="about-lead">{data.aboutText}</p>}
             </div>
-            <a class="btn btn-secondary" href={localizePath('/ueber-mich', locale)}>
+            <a class="btn btn-secondary" href={localizePath('/ueber-mich/', locale)}>
               {t('nav.about')}
               <Icon aria-hidden="true" name="lucide:arrow-right" size="1.25rem" />
             </a>
@@ -224,7 +224,7 @@ const dateFormat = new Intl.DateTimeFormat(locale, { dateStyle: 'long', timeZone
               </Heading>
               {data.journalText && <p class="about-lead">{data.journalText}</p>}
             </div>
-            <a class="btn btn-secondary" href={localizePath('/journal', locale)}>
+            <a class="btn btn-secondary" href={localizePath('/journal/', locale)}>
               {t('journal.all')}
             </a>
           </div>
@@ -244,7 +244,7 @@ const dateFormat = new Intl.DateTimeFormat(locale, { dateStyle: 'long', timeZone
                 <div>
                   <time datetime={post.data.publishedAt.toISOString()}>{dateFormat.format(post.data.publishedAt)}</time>
                   <Heading level="h3" size="h6" class="post-title">
-                    <a href={localizePath(`/journal/${post.id.split('/').slice(1).join('/')}`, locale)}>{post.data.title}</a>
+                    <a href={localizePath(`/journal/${post.id.split('/').slice(1).join('/')}/`, locale)}>{post.data.title}</a>
                   </Heading>
                 </div>
               </li>

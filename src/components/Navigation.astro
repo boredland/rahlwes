@@ -7,6 +7,13 @@ import { DarkMode } from 'accessible-astro-components'
 import { Icon } from 'astro-icon/components'
 import { currentLocale } from '@i18n/config'
 import { useTranslations } from '@i18n/ui'
+import type { Locale } from '@i18n/config'
+
+interface Props {
+  alternates: readonly Locale[]
+}
+
+const { alternates } = Astro.props
 
 const t = useTranslations(currentLocale(Astro.currentLocale))
 ---
@@ -16,7 +23,7 @@ const t = useTranslations(currentLocale(Astro.currentLocale))
     <Logo intro />
     <div class="wrapper">
       <nav class="desktop-menu" aria-label={t('nav.main')}>
-        <NavigationItems idPrefix="desktop" />
+        <NavigationItems idPrefix="desktop" alternates={alternates} />
       </nav>
       {/* Outside both menus so it renders once: each copy inlines its own 3 kB script. */}
       {
@@ -30,7 +37,7 @@ const t = useTranslations(currentLocale(Astro.currentLocale))
       <ResponsiveToggle />
     </div>
     <nav class="mobile-menu" id="mobile-menu" aria-label={t('nav.main')}>
-      <NavigationItems idPrefix="mobile" />
+      <NavigationItems idPrefix="mobile" alternates={alternates} />
     </nav>
   </div>
 </div>

@@ -59,7 +59,7 @@ const grouped = categories
                       loading={groupIndex === 0 && index < 3 ? 'eager' : 'lazy'}
                     />
                     <Heading level="h3" size="h5" class="mt-4 mb-2">
-                      <Link href={localizePath(`/projekte/${slug}`, locale)}>{project.data.title}</Link>
+                      <Link href={localizePath(`/projekte/${slug}/`, locale)}>{project.data.title}</Link>
                     </Heading>
                     <p>{project.data.excerpt}</p>
                   </article>

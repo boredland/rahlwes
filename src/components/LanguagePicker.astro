@@ -1,13 +1,16 @@
 ---
-import { currentLocale, publishedLocales, localeName, localizePath, stripLocale } from '@i18n/config'
+import { currentLocale, publishedLocales, localeName, localizePath, stripLocale, type Locale } from '@i18n/config'
 import { useTranslations } from '@i18n/ui'
 
 interface Props {
   /** Id of the hidden label; unique per instance, since the picker sits in both menus. */
   id: string
+  /** The languages this page exists in. The others get their home page: the legal pages are
+   * German only, and /en/impressum/ was a 404. */
+  alternates: readonly Locale[]
 }
 
-const { id } = Astro.props
+const { id, alternates } = Astro.props
 const locale = currentLocale(Astro.currentLocale)
 const t = useTranslations(locale)
 const basePath = stripLocale(Astro.url.pathname)
@@ -20,7 +23,7 @@ const basePath = stripLocale(Astro.url.pathname)
       publishedLocales.map((code) => (
         <li>
           <a
-            href={localizePath(basePath, code)}
+            href={localizePath(alternates.includes(code) ? basePath : '/', code)}
             hreflang={code}
             lang={code}
             aria-current={code === locale ? 'true' : undefined}
