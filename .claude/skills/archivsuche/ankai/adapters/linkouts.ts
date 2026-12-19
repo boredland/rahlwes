@@ -14,7 +14,8 @@ export const linkOutBuilders: LinkOutBuilder[] = [
       if (!q.keywords && !q.name) return [];
       const url = new URL("https://data.matricula-online.eu/en/suchen/");
       // Matricula searches parish records by place; use keywords as the place hint if given.
-      if (q.keywords) url.searchParams.set("ort", q.keywords);
+      // The form field is `place`; `ort` (until 2026-12-19) was ignored and the form stayed empty.
+      if (q.keywords) url.searchParams.set("place", q.keywords);
       return [
         {
           source: "matricula",
@@ -51,15 +52,20 @@ export const linkOutBuilders: LinkOutBuilder[] = [
     label: "NARA (NSDAP)",
     build(q: PersonQuery): LinkOut[] {
       if (!q.name) return [];
+      // NARA titles its name files "SURNAME, GIVEN"; quoted in that order the search finds
+      // them ("Seinsche, Julius": 3 results, all his). The link until 2026-12-19 searched
+      // `<name> NSDAP` with a materials filter the catalog ignores: 281 unrelated results
+      // for "Sally Fleisch", with or without the filter.
+      const words = q.name.trim().split(/\s+/);
+      const term = words.length > 1 ? `"${words.at(-1)}, ${words.slice(0, -1).join(" ")}"` : q.name.trim();
       const url = new URL("https://catalog.archives.gov/search");
-      url.searchParams.set("q", `${q.name} NSDAP`);
-      url.searchParams.set("f.materialsType", "microform");
+      url.searchParams.set("q", term);
       return [
         {
           source: "nara-nsdap",
-          label: "NARA — NSDAP membership card files (BDC, series A3340)",
+          label: "NARA — name files (CIA, US Army, war crimes trials)",
           url: url.toString(),
-          note: "Perpetrator/membership source; films are indexed by series, not name.",
+          note: "The NSDAP membership cards (BDC, microfilm A3340) are not indexed by name there; this finds the name files.",
         },
       ];
     },

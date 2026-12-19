@@ -19,8 +19,12 @@ export const jmfCollectionAdapter: ArchiveAdapter = {
     const term = (q.name ?? "").trim();
     if (!term) return { records: [] };
 
+    // The search shows twelve results a page. Until 2026-12-19 only the first page was read
+    // and its card count reported as the total: "Frank" has 121 results, it showed 12.
+    const page = q.cursor ? Math.max(1, Number(q.cursor)) : 1;
     const url = new URL(SEARCH);
     url.searchParams.set("search", term);
+    if (page > 1) url.searchParams.set("page", String(page));
     const res = await fetch(url.toString(), {
       headers: { "user-agent": "Mozilla/5.0", accept: "text/html" },
       signal: ctx.signal,
@@ -32,12 +36,17 @@ export const jmfCollectionAdapter: ArchiveAdapter = {
     // With nothing found the page says "0 Resultate" and then shows the collection's highlights
     // as cards; read as hits, they were the same 12 objects for every unknown name (2026-12-19).
     if (total === 0) return { records: [], total: 0 };
+    if (total === undefined) throw new Error("jmf-collection: result count not found on the search page");
     const records = parseCollectionResults(html);
-    return { records: records.slice(0, q.limit), total: total ?? records.length };
+    const hasNext = html.includes(`page=${page + 1}"`) || html.includes(`page=${page + 1}&`);
+    return { records, total, cursor: hasNext ? String(page + 1) : undefined };
   },
 };
 
-/** The page's own count ("19 Resultate"), or undefined when the page no longer shows one. */
+/**
+ * The page's own count ("121 Resultate"), over objects, biographies and stories alike, or
+ * undefined when the page no longer shows one.
+ */
 export function resultCount(html: string): number | undefined {
   const m = /search-results__total-results[\s\S]{0,200}?(\d[\d.]*)\s*Resultate?/.exec(html);
   return m ? Number(m[1]!.replace(/\./g, "")) : undefined;
@@ -69,6 +78,26 @@ export function parseCollectionResults(html: string): ArchiveRecord[] {
       holdingInstitution: "Jüdisches Museum Frankfurt",
       landingUrl: href.startsWith("http") ? href : `${SITE}/objekt/${slug}/`,
       preview: creator || undefined,
+    });
+  }
+  // Biographies and stories are cards of their own (`/geschichten/<slug>/`), and for a
+  // person they are often the better hit: "Die Franks - Eine Familie aus Frankfurt".
+  const card = /<a class="card search-results__card" href="([^"]*\/geschichten\/([^"/]+)\/?)"[^>]*>([\s\S]*?)<\/a>/g;
+  for (const m of html.matchAll(card)) {
+    const slug = `geschichten/${m[2]!}`;
+    if (seen.has(slug)) continue;
+    seen.add(slug);
+    const title = classText(m[3]!, "card__title");
+    if (!title) continue;
+    const kind = classText(m[3]!, "card__type") ?? "Geschichte";
+    records.push({
+      source: "jmf-collection",
+      sourceId: slug,
+      title,
+      role: "unknown",
+      documentType: kind,
+      holdingInstitution: "Jüdisches Museum Frankfurt",
+      landingUrl: m[1]!.startsWith("http") ? m[1]! : `${SITE}/${slug}/`,
     });
   }
   return records;

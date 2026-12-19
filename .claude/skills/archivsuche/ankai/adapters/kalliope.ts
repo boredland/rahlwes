@@ -22,7 +22,12 @@ export const kalliopeAdapter: ArchiveAdapter = {
     const url = new URL(BASE);
     url.searchParams.set("version", "1.2");
     url.searchParams.set("operation", "searchRetrieve");
-    url.searchParams.set("query", `ead.creator="${q.name}" or ead.title="${q.name}"`);
+    // All words, in every field, as Kalliope's own search does. Creator and title alone
+    // (until 2026-12-19) missed every letter to or about the person: "Paul Ehrlich" gave
+    // 248 records instead of 334. Characters with a meaning in CQL are dropped.
+    const words = q.name.match(/[^\s"()=<>\/\\]+/g) ?? [];
+    if (!words.length) return { records: [] };
+    url.searchParams.set("query", words.join(" "));
     url.searchParams.set("recordSchema", "mods");
     url.searchParams.set("maximumRecords", String(q.limit));
     url.searchParams.set("startRecord", String(start));

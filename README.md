@@ -252,9 +252,9 @@ The archive search runs locally, in the `archivsuche` skill
 (`.claude/skills/archivsuche/`), on the machine of whoever asks: the bot or a terminal. It
 searches the archives that matter for research in the name of victims of National
 Socialism — EHRI, Arolsen, Kalliope, the Shoah-Memorial Frankfurt, the Jüdisches Museum
-collection, Arcinsys, Yad Vashem and a local copy of the Bundesarchiv Gedenkbuch — and
-collections (see *Collections* below), with deep links to Matricula, the Frankfurt museum
-libraries' catalogue and NARA.
+collection, Arcinsys, Yad Vashem and the Bundesarchiv Gedenkbuch — and collections (see
+*Collections* below), with deep links to Matricula, the Frankfurt museum libraries'
+catalogue and NARA.
 
 It was Ankai, a standalone Worker, then an API inside this site's Worker
 (`/api/admin/ankai/*`) until 2026-12-19. It moved out because it was hard to debug there
@@ -294,37 +294,63 @@ Arcinsys is queried through the JSON behind its own result table
 (`search_doSearch.action`), so it pages and reports its real total; the Worker version
 parsed the first ten rendered rows.
 
-**Loading the Gedenkbuch.** The Bundesarchiv Gedenkbuch is the one source held locally
-rather than queried live: it is a stateful JSF app with no machine-readable URL, and its
-only supported export is the CSV of a result set.
+**The Gedenkbuch, live and kept.** The Bundesarchiv Gedenkbuch is a stateful JSF app with
+no API; its one machine-readable output is the CSV export of a result list.
+`adapters/gedenkbuch.ts` does what a visitor does: the name search, then the export (three
+requests, 2 to 6 s), reading the form's field names from the page because JSF renumbers
+them. Every row it gets is upserted into the local copy, `~/.orca/bots/rahlbot/archivsuche/
+archivsuche.sqlite` (`ARCHIVSUCHE_DATEN` or `--daten` to change). When the Gedenkbuch does
+not answer, the copy is searched instead and the source line says "über lokale Kopie".
 
-1. Search at [apps.bundesarchiv.de/gedenkbuch](https://apps.bundesarchiv.de/gedenkbuch/) —
-   a broad surname works, the result list is what gets exported.
-2. Click **„Als CSV exportieren"** / *export as csv*.
-3. `node .claude/skills/archivsuche/search.mjs gedenkbuch-import Gedenkbuch_Ergebnisliste.csv`
+Until 2026-12-19 only the copy was searched, filled by hand from browser exports, and it
+had never been filled. A complete copy was tried and dropped: `apps.bundesarchiv.de`
+disallows all crawling in its `robots.txt`; an empty search returns nothing; restricting
+the name search to surnames is ignored by the server; and the export is built row by row
+(`S*`, 44,430 rows: 8.5 minutes; one birth year, 3,920 rows: no answer in 10 minutes), so
+26 letters or 95 birth years would cost the Bundesarchiv hours of work. Above 2,000 hits
+the adapter does not export and asks for a first name instead (`Cohn`: 2,652).
+`search.mjs gedenkbuch-laden <term> … | --liste <file>` preloads chosen names, ten seconds
+apart; `gedenkbuch-import <csv>` still reads a browser export.
 
-It lands in `~/.orca/bots/rahlbot/archivsuche/archivsuche.sqlite` (`ARCHIVSUCHE_DATEN`
-or `--daten` to change). The D1 copy never held a Gedenkbuch row, so nothing was migrated.
+Re-loading is safe: rows upsert on `(source, source_id)`, and `source_id` is the entry id
+from the export's link column (`…/gedenkbuch/de866687`). The export is semicolon-separated
+and latin1-encoded; the loader sniffs the delimiter and falls back to windows-1252, without
+which every umlaut in a victim's name turns into a replacement character. A deportation is
+kept as a note, not as the place of death, which is how the copy showed it until
+2026-12-19. Its plain-http redirect after each form post answers 404; `lib/transport.ts`
+keeps such redirects on https.
 
-Re-importing is safe: rows upsert on `(source, source_id)`, and `source_id` is the entry id
-from the export's link column (`…/gedenkbuch/en866687`). The same person arriving in two
-different exports therefore updates one row; a row without a link falls back to name plus
-birth date.
+**Checked source by source (2026-12-19)**, with "Paul Ehrlich", "Sally Fleisch", "Käthe
+Löwenthal", "Frank" and a name that does not exist, each over two pages:
 
-The export is semicolon-separated and latin1-encoded, which the loader handles — it sniffs
-the delimiter from the header and falls back to windows-1252 when the bytes do not decode
-as UTF-8. Both matter: parsed as comma-separated the file yields one cell per row and
-ingest silently stores nothing, and read as UTF-8 every umlaut in a victim's name or
-birthplace turns into a replacement character.
+- Jüdisches Museum: the search shows twelve results a page and a count ("121 Resultate");
+  the adapter read only the first page and called its card count the total, and on a search
+  without result it returned the page's featured objects as twelve hits. It now pages, takes
+  the site's count, answers no hits on "0 Resultate", and includes biographies and stories.
+- Kalliope: searched creator and title only, which missed letters to and about the person
+  (248 instead of 334 for Paul Ehrlich). It now sends all words to every field, as Kalliope's
+  own search does.
+- Arolsen: `GetPersonList` answers 1,000 rows a page, and only the first was read, so for a
+  common name the matches after the first thousand soundalikes were lost. It now reads up
+  to five pages and says so when there are more. Each call took 40 to 60 s that day, so the
+  source gets at least 300 s whatever `--timeout` says (`minTimeoutMs`).
+- Matricula's link set `ort`, which the form ignores; it is `place`. NARA's link searched
+  `<name> NSDAP` with a filter the catalog ignores; it now searches `"Surname, Given"`, how
+  its name files are titled.
+- EHRI, Arcinsys, Shoah-Memorial and Yad Vashem: totals, paging (no duplicates across
+  pages), umlauts and links correct. Shoah-Memorial searches biography texts, so a hit can be
+  someone whose text mentions the name.
 
 **Per-source state.** Every source in `perSource` carries a `state`: `ok` and `no-hits` are
-answers; `not-configured` (a setting is missing), `unreachable` (error, timeout, block, or a
-page we no longer parse) and `empty` (the local Gedenkbuch copy has no rows) mean the source
-said nothing. Adapters signal the last three by throwing `SourceUnavailable`
+answers; `not-configured` (a setting is missing), `unreachable` (error, timeout, block, a
+page we no longer parse, or too many hits to fetch) and `empty` (a local copy with no rows,
+such as the Historisches Museum's object list; the Gedenkbuch is asked live) mean the
+source said nothing. Adapters signal the last three by throwing `SourceUnavailable`
 (`ankai/lib/unavailable.ts`), never by returning an empty list: until 2026-12-19 a missing
 token, Arolsen's outage and the never-loaded Gedenkbuch all came back as "0 hits",
 indistinguishable from a person with no records. A web-flow source that got through only
-via FlareSolverr or the proxy says so (`route`). Each source has 60 s (`--timeout`).
+via FlareSolverr or the proxy says so (`route`). Each source has 60 s (`--timeout`), Arolsen
+at least 300.
 
 **Saved searches.** `.claude/skills/suchabo/search-watch.mjs` imports `archivsuche.mjs`,
 stores searches in `~/.orca/bots/rahlbot/suchabos/suchabos.json` and, run weekly, reports
@@ -410,9 +436,8 @@ credentials, and changes nothing on the site.
 Calls worth her time (Förderaufrufe, Preise, Residenzen, paid commissions, Stellen) are
 collected by the `ausschreibungen` skill (`.claude/skills/ausschreibungen/`) into
 `~/.orca/bots/rahlbot/ausschreibungen/cfps.json`, and listed, filtered and marked as seen
-there. `sammeln.mjs` is the former `scripts/scrape-cfps.mjs`, with its sources, filters
-and crawl delays unchanged; `test-filter.mjs` checks the filters against real
-announcements (`node .claude/skills/ausschreibungen/test-filter.mjs`).
+there. `sammeln.mjs` is the former `scripts/scrape-cfps.mjs`; `test-filter.mjs` checks the
+filters against real announcements (`node .claude/skills/ausschreibungen/test-filter.mjs`).
 
 Until 2026-12-19 a GitHub Action ran it nightly, committed `src/data/cfps.json`, showed it
 on `/admin/cfps/` and mailed a digest to the `cfp_subscribers` table (0 recipients). The
@@ -421,8 +446,42 @@ workflow, the admin page, `/api/admin/cfps/*`, `/api/cfps/notify` and
 in `rahlwes-newsletter`, untouched; nothing reads them. The file's 34 entries were copied
 to the local file before the removal.
 
-A run records which sources failed (`letzterLauf.fehler`), and `liste` names them, so a
-source that could not be reached never reads as "nothing new".
+Every run records one state per source (`letzterLauf.zustaende`): `ok` (something matched),
+`keine-passenden` (entries read, none hers), `leer` (the source offered not a single entry,
+which means its markup changed), `nicht-eingerichtet` and `fehler`. `quellen` and `liste`
+print them with the counts, so a source that was not read never looks like "nothing new".
+`sammeln --quelle a,b --trocken` reads single sources without saving.
+
+Checked source by source on 2026-12-19 against each site:
+
+- H-Net had failed every run since the move ("fetch failed"): it answers the first request
+  with a cookie and a redirect to itself, and fetch follows redirects without cookies. Its
+  listing now goes through a cookie jar with a pause before the redirect (followed at once
+  it answered 429), and its teasers (kind, subject fields, text) are read from the listing
+  instead of one detail request each. The second page is often refused with 429 and then
+  left out.
+- Kulturstiftung des Bundes had read 0 entries every night: its patterns said `[sS]` and
+  `s*` where `[\s\S]` and `\s*` were meant. It now reads each scheme with its deadline,
+  including recurring ones ("immer am 31. Januar und 31. Juli").
+- Museumsbund had the same `s*` typo in its deadline pattern and did not request `date`.
+- EVZ was read by the AI proxy, which stored the listing page as every call's link, gave
+  "Würde & Teilhabe" the deadline of the call next to it (15.02. instead of 01.02.2027),
+  and returned nothing once the proxy answered 401. The TYPO3 list carries link, deadline
+  and teaser, and is read directly.
+- Secession: the current year's page is a bare "Secession" page once the call is over, not a
+  404, so both years are read and checked by title.
+- `CFP_PATTERN` ended in `\b` after word stems, so "Stipendium", "Fellowships" and
+  "Residenzen" never matched; `TOPIC_PATTERN` matched "art" inside "Stuttgart" and "start";
+  feeds kept newsletters that mention "Förderprogramme"; Royal Historical Society links
+  carried `utm_*` and came back as new. All fixed; a deadline in prose ("bis zum
+  15. Dezember 2026 bewerben") is now read too.
+- Added: Hessischer Museumsverband (`museumsverband-hessen.de/feed/`), for her region.
+  Looked at and left out: the Deutsches Zentrum Kulturgutverluste feed (last item February
+  2026), Kulturamt Frankfurt and Hessische Kulturstiftung (no answer from here), Bundesstiftung
+  Aufarbeitung (403), Kulturfonds Frankfurt RheinMain (a JavaScript page with no content
+  for a scraper).
+- Stadt Köln (Kulturförderung) now lists only one matching page; Köln is not her region,
+  and the source stays as it was.
 
 ## Analytics
 

@@ -1,13 +1,14 @@
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { arcinsysAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/arcinsys";
 import { arolsenAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/arolsen";
 import { ehriAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/ehri";
 import { kalliopeAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/kalliope";
+import { jmfCollectionAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/jmf-collection";
+import { linkOutBuilders } from "../../.claude/skills/archivsuche/ankai/adapters/linkouts";
 import { shoahFrankfurtAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/shoah-frankfurt";
 import { yadVashemAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/yad-vashem";
-import { createLocalAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/local";
+import { gedenkbuchAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/gedenkbuch";
 import { SqliteStore } from "../../.claude/skills/archivsuche/ankai/lib/store";
-import { gedenkbuchRows } from "../../.claude/skills/archivsuche/ankai/lib/gedenkbuch";
 import { expandNameVariants } from "../../.claude/skills/archivsuche/ankai/lib/gnd";
 import { SourceUnavailable } from "../../.claude/skills/archivsuche/ankai/lib/unavailable";
 import type { Ctx, AnkaiEnv } from "../../.claude/skills/archivsuche/ankai/types";
@@ -97,7 +98,7 @@ describe("upstream error messages", () => {
 });
 
 describe("Kalliope adapter", () => {
-  it("queries creator OR title indexes and maps MODS records with startRecord paging", async () => {
+  it("queries all words in every field and maps MODS records with startRecord paging", async () => {
     const xml = `<srw:searchRetrieveResponse xmlns:srw="x">
       <srw:numberOfRecords>50</srw:numberOfRecords>
       <srw:records>
@@ -108,10 +109,9 @@ describe("Kalliope adapter", () => {
           <location><url>https://kalliope-verbund.info/DE-611-HS-123</url></location></mods></srw:recordData></srw:record>
       </srw:records></srw:searchRetrieveResponse>`;
     mock = installMockFetch([{ match: "/sru", body: xml, headers: { "content-type": "application/xml" } }]);
-    const res = await kalliopeAdapter.search({ name: "Levi", limit: 20 }, ctx());
-    const url = decodeURIComponent(mock.calls[0]!.url);
-    expect(url).toContain('ead.creator="Levi"');
-    expect(url).toContain('ead.title="Levi"');
+    const res = await kalliopeAdapter.search({ name: 'Max "Levi"', limit: 20 }, ctx());
+    const query = new URL(mock.calls[0]!.url).searchParams.get("query");
+    expect(query).toBe("Max Levi");
     expect(res.total).toBe(50);
     expect(res.cursor).toBe("2"); // 1 returned starting at 1 -> next startRecord 2, still < 50
     expect(res.records[0]).toMatchObject({
@@ -161,6 +161,30 @@ describe("Arolsen adapter (undocumented ITS-WS.asmx protocol)", () => {
     expect(res.records[0]!.death).toEqual({ date: "1943" });
     expect(res.records[0]!.reference).toBe("12345");
     expect(res.records[0]!.accessNote).toMatch(/Sensitive/);
+  });
+
+  it("reads every block of 1,000 rows, not only the first", async () => {
+    const block = (from: number, n: number) =>
+      Array.from({ length: n }, (_, i) => ({ DescId: String(from + i), LastName: i === n - 1 ? "Weiss" : "Wais", FirstName: "Sally" }));
+    const pages = [block(0, 1000), block(1000, 3)];
+    const original = globalThis.fetch;
+    const bodies: string[] = [];
+    globalThis.fetch = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+      const url = String(input);
+      if (url.includes("BuildQueryGlobalForAngular")) return Response.json({ d: true });
+      bodies.push(String(init?.body));
+      return Response.json({ d: pages.shift() });
+    }) as unknown as typeof fetch;
+    mock = { calls: [], restore: () => (globalThis.fetch = original) };
+
+    const res = await arolsenAdapter.search({ name: "Weiss", limit: 5 }, ctx());
+    expect(bodies.map((b) => (JSON.parse(b) as { rowNum: number }).rowNum)).toEqual([0, 1000]);
+    // The two exact surname matches sit at the end of each block; the second used to be lost.
+    expect(res.records.slice(0, 2).map((r) => r.sourceId)).toEqual(["999", "1002"]);
+  });
+
+  it("gets more time than the search default, because its backend is slow", () => {
+    expect(arolsenAdapter.minTimeoutMs).toBeGreaterThanOrEqual(180_000);
   });
 
   it("reports unreachable, not an empty list, when the query build fails", async () => {
@@ -461,33 +485,145 @@ describe("GND name expansion", () => {
   });
 });
 
-describe("local copy (Gedenkbuch)", () => {
-  const gedenkbuch = createLocalAdapter("gedenkbuch", "Bundesarchiv Gedenkbuch", "import a CSV");
-  const csv = [
-    "Gedenkbucheintrag (Link);Nachname;Vorname;Geburtsdatum;Geburtsort;Schicksal",
-    "https://www.bundesarchiv.de/gedenkbuch/de866687;Ehrlich;Paula;01.02.1890;Frankfurt am Main;Theresienstadt",
-    "https://www.bundesarchiv.de/gedenkbuch/de866688;Weiß;Rene;03.04.1901;Wiesbaden;Auschwitz",
-  ].join("\n");
+describe("Gedenkbuch adapter", () => {
+  const form = (extra = "") =>
+    `<form id="mainForm"><input id="mainForm:j_idt131:searchTerm_field:searchTerm" name="mainForm:j_idt131:searchTerm_field:searchTerm" type="text" />` +
+    `<input type="hidden" name="javax.faces.ViewState" value="vs-1" />${extra}</form>`;
+  const hits = (n: string) => form(`<div class="hits"> <strong>${n}</strong> Ergebnisse </div><input name="mainForm:doExport" />`);
+  // The export is windows-1252, with a header and a person with a birth name.
+  const csv = new Uint8Array(
+    Buffer.from(
+      [
+        "Gedenkbucheintrag (Link);Nachname;Künstlername/Pseudonym;Vorname;Geburtsname;Geburtsdatum;Geburtsort;Geburtskreis;Geburtsland;Wohnort;Abschiebung nach Polen;Inhaftierung;Emigration;Deportation ab;Deportation nach;Schicksal;Todesort;Todesdatum",
+        "https://www.bundesarchiv.de/gedenkbuch/de866688;Fleisch;;Selma;Sternfels;06.09.1892;Erfelden;Groß-Gerau;Hessen;Frankfurt a. Main;;;;Frankfurt a. Main;1. Litzmannstadt (Lodz), Ghetto am 20.10.1941;;;",
+        "https://www.bundesarchiv.de/gedenkbuch/de866687;Fleisch;;Sally;;08.10.1878;Frankfurt a. Main (Rödelheim);;Hessen-Nassau;Frankfurt a. Main;;;;Frankfurt a. Main;1. Litzmannstadt (Lodz), Ghetto am 20.10.1941;;;",
+      ].join("\r\n"),
+      "latin1",
+    ),
+  );
 
-  it("reports an empty copy as empty, not as no hits", async () => {
+  /** The Gedenkbuch answers every step at the same URL, so its answers come in order. */
+  function sequence(answers: Array<{ body: string | Uint8Array; type?: string; status?: number; location?: string }>) {
+    const calls: { method: string; url: string; body: string | null }[] = [];
+    const original = globalThis.fetch;
+    globalThis.fetch = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+      calls.push({ method: init?.method ?? "GET", url: String(input), body: typeof init?.body === "string" ? init.body : null });
+      const next = answers.shift();
+      if (!next) throw new Error("no more answers");
+      return new Response(next.body as BodyInit, {
+        status: next.status ?? 200,
+        headers: { "content-type": next.type ?? "text/html;charset=UTF-8", ...(next.location ? { location: next.location } : {}) },
+      });
+    }) as unknown as typeof fetch;
+    mock = { calls: calls as never, restore: () => (globalThis.fetch = original) };
+    return calls;
+  }
+
+  it("searches by name, exports the hits as CSV and keeps them in the local copy", async () => {
+    const calls = sequence([
+      { body: form() },
+      // The POST is answered with a redirect to plain http, which itself answers 404.
+      { body: "", status: 302, location: "http://apps.bundesarchiv.de/gedenkbuch/" },
+      { body: hits("2") },
+      { body: csv, type: "text/csv" },
+    ]);
     const store = new SqliteStore(":memory:");
-    await expect(gedenkbuch.search({ name: "Ehrlich", limit: 5 }, ctx({ store }))).rejects.toMatchObject({ state: "empty" });
+    const res = await gedenkbuchAdapter.search({ name: "Fleisch", limit: 1 }, ctx({ store }));
+    expect(calls[1]!.body).toContain("mainForm%3Aj_idt131%3AsearchTerm_field%3AsearchTerm=Fleisch");
+    expect(calls[1]!.body).toContain("mainForm%3Aj_idt131%3AsearchBtn=");
+    expect(calls[2]!.url).toBe("https://apps.bundesarchiv.de/gedenkbuch/");
+    expect(calls[3]!.body).toContain("mainForm%3AdoExport");
+    expect(res.total).toBe(2);
+    expect(res.cursor).toBe("1");
+    expect(res.records[0]).toMatchObject({
+      sourceId: "de866688",
+      personName: "Selma Fleisch (geb. Sternfels)",
+      birth: { date: "06.09.1892", place: "Erfelden" },
+      landingUrl: "https://www.bundesarchiv.de/gedenkbuch/de866688",
+      accessNote: "wohnhaft in Frankfurt a. Main; Deportation ab Frankfurt a. Main: 1. Litzmannstadt (Lodz), Ghetto am 20.10.1941",
+    });
+    // A deportation is not a death place.
+    expect(res.records[0]!.death).toBeUndefined();
+    expect(store.count("gedenkbuch")).toBe(2);
+    expect(store.search("gedenkbuch", "Rödelheim", 5, 0).total).toBe(1);
   });
 
-  it("finds imported entries by prefix, and answers no hits when none match", async () => {
-    const store = new SqliteStore(":memory:");
-    store.upsert(gedenkbuchRows(csv), "2026-12-19");
-    store.upsert(gedenkbuchRows(csv), "2026-12-19"); // re-import updates, never duplicates
-    expect(store.count("gedenkbuch")).toBe(2);
+  it("answers no hits when the result list is missing, without exporting", async () => {
+    const calls = sequence([{ body: form() }, { body: form() }]);
+    const res = await gedenkbuchAdapter.search({ name: "Xyzzyqq", limit: 5 }, ctx({ store: new SqliteStore(":memory:") }));
+    expect(res).toMatchObject({ records: [], total: 0 });
+    expect(calls).toHaveLength(2);
+  });
 
-    const res = await gedenkbuch.search({ name: "Ehrl", limit: 5 }, ctx({ store }));
-    expect(res.total).toBe(1);
-    expect(res.records[0]).toMatchObject({
-      sourceId: "de866687",
-      personName: "Paula Ehrlich",
-      birth: { date: "01.02.1890", place: "Frankfurt am Main" },
-      landingUrl: "https://www.bundesarchiv.de/gedenkbuch/de866687",
+  it("does not export a result set too large, and says so instead of reporting no hits", async () => {
+    const calls = sequence([{ body: form() }, { body: hits("2.652") }]);
+    await expect(gedenkbuchAdapter.search({ name: "Cohn", limit: 5 }, ctx({ store: new SqliteStore(":memory:") }))).rejects.toMatchObject({
+      state: "unreachable",
+      message: expect.stringContaining("2652 entries"),
     });
-    expect(await gedenkbuch.search({ name: "Rothschild", limit: 5 }, ctx({ store }))).toMatchObject({ records: [], total: 0 });
+    expect(calls).toHaveLength(2);
+  });
+
+  it("falls back to the local copy when the Gedenkbuch does not answer, and names the route", async () => {
+    const store = new SqliteStore(":memory:");
+    sequence([{ body: form() }, { body: hits("2") }, { body: csv, type: "text/csv" }]);
+    await gedenkbuchAdapter.search({ name: "Fleisch", limit: 5 }, ctx({ store }));
+    sequence([{ body: "down", status: 503, type: "text/plain" }]);
+    const res = await gedenkbuchAdapter.search({ name: "Sally", limit: 5 }, ctx({ store }));
+    expect(res.total).toBe(1);
+    expect(res.route).toMatch(/^lokale Kopie/);
+  });
+
+  it("reports a Gedenkbuch that does not answer as unreachable when the copy is empty", async () => {
+    sequence([{ body: "down", status: 503, type: "text/plain" }]);
+    await expect(gedenkbuchAdapter.search({ name: "Fleisch", limit: 5 }, ctx({ store: new SqliteStore(":memory:") }))).rejects.toMatchObject({
+      state: "unreachable",
+    });
+  });
+});
+
+describe("Jüdisches Museum Frankfurt adapter", () => {
+  const objectCard = (slug: string, title: string) =>
+    `<div class="object-card"><a href="https://sammlung.juedischesmuseum.de/objekt/${slug}/"><p class="object-card__title">${title}</p><p class="object-card__name">Frank</p></a></div>`;
+  const page = (count: number, cards: string, next?: number) =>
+    `<div class="search-results__total-results">\n <p>\n ${count} Resultate\n zu </p></div>${cards}` +
+    `<a class="card search-results__card" href="https://sammlung.juedischesmuseum.de/geschichten/die-franks/" ><p class="card__type">Biografie</p><p class="card__title">Die Franks</p></a>` +
+    (next ? `<a href="?search=Frank&amp;page=${next}" class="page">${next}</a>` : "");
+
+  it("reports the site's own count and pages on, with biographies as hits", async () => {
+    mock = installMockFetch([{ match: "search=Frank", body: page(121, objectCard("brief", "Brief"), 2), headers: { "content-type": "text/html" } }]);
+    const res = await jmfCollectionAdapter.search({ name: "Frank", limit: 10 }, ctx());
+    expect(res.total).toBe(121);
+    expect(res.cursor).toBe("2");
+    expect(res.records.map((r) => r.sourceId)).toEqual(["brief", "geschichten/die-franks"]);
+    expect(res.records[1]).toMatchObject({ documentType: "Biografie", landingUrl: "https://sammlung.juedischesmuseum.de/geschichten/die-franks/" });
+
+    await jmfCollectionAdapter.search({ name: "Frank", limit: 10, cursor: "2" }, ctx());
+    expect(mock.calls[1]!.url).toContain("page=2");
+  });
+
+  it("answers no hits when the page shows featured objects for an empty result", async () => {
+    mock = installMockFetch([{ match: "search=", body: page(0, objectCard("mesusa", "Mesusa")), headers: { "content-type": "text/html" } }]);
+    expect(await jmfCollectionAdapter.search({ name: "Paul Ehrlich", limit: 10 }, ctx())).toMatchObject({ records: [], total: 0 });
+  });
+
+  it("fails rather than guessing when the result count is gone", async () => {
+    mock = installMockFetch([{ match: "search=", body: objectCard("mesusa", "Mesusa"), headers: { "content-type": "text/html" } }]);
+    await expect(jmfCollectionAdapter.search({ name: "Frank", limit: 10 }, ctx())).rejects.toThrow(/result count/);
+  });
+});
+
+describe("link-outs", () => {
+  it("pre-fills Matricula's place field from the keywords", () => {
+    const matricula = linkOutBuilders.find((b) => b.id === "matricula")!;
+    const [link] = matricula.build({ name: "Sally Fleisch", keywords: "Frankfurt", limit: 10 });
+    expect(new URL(link!.url).searchParams.get("place")).toBe("Frankfurt");
+  });
+
+  it("searches NARA for the name as its name files are titled", () => {
+    const nara = linkOutBuilders.find((b) => b.id === "nara-nsdap")!;
+    const [link] = nara.build({ name: "Julius Seinsche", limit: 10 });
+    expect(new URL(link!.url).searchParams.get("q")).toBe('"Seinsche, Julius"');
+    expect(new URL(link!.url).searchParams.has("f.materialsType")).toBe(false);
   });
 });

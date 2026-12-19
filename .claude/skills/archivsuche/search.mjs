@@ -4,11 +4,14 @@
 // Worker der Website ab; dort brach das 15-s-Limit jede Suche über den fetch-proxy ab.
 
 import { parseArgs } from 'node:util'
-import { catalog, environment, importGedenkbuch, refreshHmf, search, wayback } from './archivsuche.mjs'
+import { readFileSync } from 'node:fs'
+import { catalog, environment, importGedenkbuch, loadGedenkbuch, refreshHmf, search, wayback } from './archivsuche.mjs'
 
 const usage = `Aufruf:
   node search.mjs --quellen                       verfügbare Quellen anzeigen
   node search.mjs "<Name>" [Optionen]             suchen
+  node search.mjs gedenkbuch-laden <Begriff> …    Gedenkbuch-Treffer zu diesen Namen in die lokale Kopie laden
+                  [--liste namen.txt]            (ein Begriff je Zeile; * erlaubt; 10 s Pause dazwischen)
   node search.mjs gedenkbuch-import <datei.csv>   CSV-Export des Gedenkbuchs einlesen
   node search.mjs hmf-aktualisieren               Objektliste des Historischen Museums neu laden
   node search.mjs wayback <adresse> [--limit 20]  Kopien einer Webseite im Internet Archive
@@ -48,6 +51,7 @@ const { values, positionals } = parseArgs({
     'je-quelle': { type: 'boolean' },
     kartei: { type: 'boolean' },
     daten: { type: 'string' },
+    liste: { type: 'string' },
     help: { type: 'boolean', short: 'h' },
   },
 })
@@ -76,6 +80,24 @@ if (positionals[0] === 'gedenkbuch-import') {
   const count = importGedenkbuch(file, env)
   console.log(`${count} Einträge eingelesen; die lokale Kopie hält jetzt ${env.store.count('gedenkbuch')}.`)
   process.exit(count ? 0 : 1)
+}
+
+if (positionals[0] === 'gedenkbuch-laden') {
+  const terms = [
+    ...positionals.slice(1),
+    ...(values.liste ? readFileSync(values.liste, 'utf8').split('\n').map((l) => l.trim()).filter((l) => l && !l.startsWith('#')) : []),
+  ]
+  if (!terms.length) {
+    console.error('gedenkbuch-laden braucht Suchbegriffe oder --liste <datei>.')
+    process.exit(2)
+  }
+  const before = env.store.count('gedenkbuch')
+  const report = await loadGedenkbuch(terms, env, {
+    onTerm: (l) => console.log(`- ${l.term}: ${l.error ? `${l.kept} geladen, ${l.error}` : `${l.kept} geladen`}`),
+  })
+  const now = env.store.count('gedenkbuch')
+  console.log(`Die lokale Kopie hält jetzt ${now} Einträge (${now - before} neu).`)
+  process.exit(report.some((l) => l.error) ? 1 : 0)
 }
 
 if (positionals[0] === 'hmf-aktualisieren') {

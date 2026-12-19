@@ -16,7 +16,7 @@
 import { mkdir, readFile, rename, writeFile } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import { dirname, join } from 'node:path'
-import { extractCall, extractCallFromPdf } from './cfp-extract.mjs'
+import { extractCallFromPdf } from './cfp-extract.mjs'
 
 const fileFlag = process.argv.indexOf('--datei')
 const OUT =
@@ -42,7 +42,7 @@ const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
  * paid commissions.
  */
 const CFP_PATTERN =
-  /\b(ausschreibung|ausgeschrieben|bewerbungsfrist|bewerbungsschluss|einsendeschluss|einreichfrist|wettbewerb|stipendi|fellowship|residen[zc]|residency|förderprogramm|förderung|preis\b|projektaufruf|interessenbekundung|call for (proposals|projects|participation|expressions?|tenders?)|open call|auftrag|werkvertrag|werkauftrag|honorarvertrag|honorarverträge|honorar)\b/i
+  /\b(ausschreibung|ausgeschrieben|bewerbungsfrist|bewerbungsschluss|einsendeschluss|einreichfrist|wettbewerb|stipendi\w*|fellowships?|residen[zc]\w*|residency|residencies|förderprogramm\w*|förderung\w*|preis\b|grants?|awards?|prizes?|projektaufruf|interessenbekundung|call for (proposals|projects|participation|expressions?|tenders?)|open call|auftrag|werkvertrag|werkauftrag|honorarvertrag|honorarverträge|honorar)\b/i
 
 /**
  * Academic paper solicitations. She is a practitioner, not a conference author:
@@ -74,7 +74,7 @@ const TOPIC_PATTERN = new RegExp(
     'kulturvermittlung|public history|museumspädagog',
     // Art and its scholarship, which is where the curatorial calls sit even when
     // they never say "museum": journals and conferences of art theory.
-    'kunst|art|kunstwissenschaft|art theory|kunsttheorie|fine art|bildende kunst',
+    'kunst|\\bart\\b|\\barts\\b|kunstwissenschaft|art theory|kunsttheorie|fine art|bildende kunst',
     'visual art|performing art|contemporary art|art criticism|kunstkritik',
     // Scholarly framing: a call addressed to researchers is hers even when the
     // subject noun never appears.
@@ -107,7 +107,7 @@ const IS_STIPEND =
   /\b(stipendi(?:um|en|at)|residenz-?stipendi|stipends?|fellowships?|scholarships?|atelierstipendi)\b/i
 
 const IS_RETROSPECTIVE =
-  /\b(gewinner|preisträger|preistraeger|ausgezeichnet|verliehen|wurde vergeben|winners?\b|awarded|has been awarded|rückblick|nachbericht|bilanz|explored|reflected on|their experiences?)\b/i
+  /\b(gewinner|preisträger|preistraeger|ausgezeichnet|verliehen|wurde vergeben|winners?\b|awarded|has been awarded|rückblick|nachbericht|bilanz|explored|reflected on|reflections|their experiences?|selection for|selected (?:artists|fellows|projects))\b/i
 
 const IS_ROUNDUP =
   /\b(newsletter|round-?up|rückblick|monatsüberblick|im blick|überblick|in eigener sache)\b/i
@@ -163,12 +163,47 @@ function isRelevant(title, abstract = '') {
   return TOPIC_PATTERN.test(`${title} ${abstract}`)
 }
 
-async function fetchText(url) {
-  const response = await fetch(url, {
-    headers: { 'user-agent': USER_AGENT, accept: 'application/xml, text/xml, text/html' },
-    signal: AbortSignal.timeout(REQUEST_TIMEOUT),
-  })
-  if (!response.ok) throw new Error(`HTTP ${response.status}`)
+/**
+ * Cookies per host, kept for the run. H-Net answers its first request with a 302 to the
+ * same URL and a cookie, and fetch follows redirects without cookies, so it looped until
+ * "fetch failed" (found 2026-12-19). Redirects are therefore followed here, by hand, and
+ * with a pause when they set a cookie.
+ */
+const cookieJar = new Map()
+
+async function fetchText(url, { accept = 'application/xml, text/xml, text/html' } = {}) {
+  let current = url
+  let response
+  for (let hop = 0; ; hop++) {
+    const host = new URL(current).host
+    const cookies = cookieJar.get(host)
+    response = await fetch(current, {
+      headers: {
+        'user-agent': USER_AGENT,
+        accept,
+        ...(cookies?.size ? { cookie: [...cookies].map(([k, v]) => `${k}=${v}`).join('; ') } : {}),
+      },
+      redirect: 'manual',
+      signal: AbortSignal.timeout(REQUEST_TIMEOUT),
+    })
+    const setCookies = response.headers.getSetCookie?.() ?? []
+    for (const header of setCookies) {
+      const [pair] = header.split(';')
+      const at = pair.indexOf('=')
+      if (at < 1) continue
+      if (!cookieJar.has(host)) cookieJar.set(host, new Map())
+      cookieJar.get(host).set(pair.slice(0, at).trim(), pair.slice(at + 1).trim())
+    }
+    const location = response.headers.get('location')
+    if (response.status < 300 || response.status >= 400 || !location) break
+    if (hop === 5) throw new Error(`too many redirects (${current})`)
+    await response.body?.cancel()
+    // Following H-Net's cookie redirect at once is answered 429; after its crawl-delay of
+    // 5 s it is answered 200 (tried 2026-12-19).
+    if (setCookies.length) await sleep(6_000)
+    current = new URL(location, current).href
+  }
+  if (!response.ok) throw new Error(`HTTP ${response.status}${current === url ? "" : ` (${current})`}`)
 
   // Kulturmanagement serves windows-1252 and says so in the XML declaration only;
   // decoding as UTF-8 turns every umlaut into a replacement character.
@@ -298,6 +333,16 @@ function idFor(url) {
   return (hash >>> 0).toString(36)
 }
 
+/**
+ * How many entries the current source offered before any filter. A source whose markup
+ * changed parses to nothing and would otherwise read as "nothing relevant today".
+ */
+let readCount = 0
+function gelesen(list) {
+  readCount += list.length
+  return list
+}
+
 /** Splits an RSS/Atom document into items without a DOM. */
 function items(xml, element) {
   return xml.match(new RegExp(`<${element}[\\s>][\\s\\S]*?</${element}>`, 'gi')) ?? []
@@ -349,8 +394,7 @@ function feedScraper(url) {
   return async () => {
     const xml = await fetchText(url)
 
-    return items(xml, 'item')
-      .concat(items(xml, 'entry'))
+    return gelesen(items(xml, 'item').concat(items(xml, 'entry')))
       .map((item) => ({
         title: tag(item, 'title'),
         url: tag(item, 'link') || item.match(/<link[^>]*href="([^"]+)"/i)?.[1] || '',
@@ -359,14 +403,25 @@ function feedScraper(url) {
       }))
       .map((item) => ({
         ...item,
-        // Job and call teasers print the closing date inline.
+        // Job and call teasers print the closing date inline, as a label ("Bewerbungsfrist:
+        // 15.12.2026") or in a sentence ("können sich … bis zum 15. Dezember 2026 bewerben").
         deadline: normaliseGermanDate(
-          item.description.match(
-            /(?:Bewerbungsende|Bewerbungsschluss|Bewerbungsfrist|Einsendeschluss|Frist)\s*:?\s*(\d{1,2}\.\s*(?:\d{1,2}\.|[A-Za-zäöü]+)\s*\d{4})/i,
+          (
+            item.description.match(
+              /(?:Bewerbungsende|Bewerbungsschluss|Bewerbungsfrist|Einsendeschluss|Frist)\s*:?\s*(\d{1,2}\.\s*(?:\d{1,2}\.|[A-Za-zäöü]+)\s*\d{4})/i,
+            ) ??
+            item.description.match(
+              /(?:bewerben|bewerbung|einreichen|einreichung|anmelden|anmeldung|einsendung)\w*[^.]{0,60}?\bbis\s+(?:zum\s+)?(\d{1,2}\.\s*(?:\d{1,2}\.|[A-Za-zäöü]+)\s*\d{4})/i,
+            ) ??
+            item.description.match(
+              /\bbis\s+(?:zum\s+)?(\d{1,2}\.\s*(?:\d{1,2}\.|[A-Za-zäöü]+)\s*\d{4})[^.]{0,60}?(?:bewerben|einreichen|anmelden|einsenden)/i,
+            )
           )?.[1] ?? '',
         ),
       }))
       .filter((item) => item.url && CFP_PATTERN.test(`${item.title} ${item.description}`))
+      // A newsletter mentions "Förderprogramme" without being one.
+      .filter((item) => !IS_ROUNDUP.test(item.title))
       .filter((item) => !IS_PAPER_CALL.test(`${item.title} ${item.description}`))
       .filter((item) => !IS_JOB_AD.test(`${item.title} ${item.description}`))
       .filter((item) => !IS_ENTRY_LEVEL.test(`${item.title} ${item.description}`))
@@ -388,7 +443,7 @@ function feedScraper(url) {
 async function scrapeHSozKult() {
   const xml = await fetchText('https://www.hsozkult.de/searching/rss')
 
-  return items(xml, 'entry')
+  return gelesen(items(xml, 'entry'))
     .filter((item) => /^Job:/i.test(tag(item, 'title')))
     .map((item) => {
       const title = tag(item, 'title').replace(/^Job:\s*/i, '')
@@ -481,7 +536,7 @@ async function scrapeHSozKultHtml() {
   // signal the search page carries: "job-" is a commission, while "event-",
   // "fdkn-", "z6ann-" and "fdl-" are conference announcements, journal issues and
   // forum threads that read like calls but cannot be worked.
-  const candidates = results
+  const candidates = gelesen(results)
     .filter((item) => item.slug.startsWith('job-'))
     .filter((item) => !IS_PAPER_CALL.test(`${item.title} ${item.description}`))
     .filter((item) => !IS_STIPEND.test(item.title))
@@ -506,7 +561,7 @@ async function scrapeHSozKultHtml() {
 async function scrapeKulturmanagement() {
   const xml = await fetchText('https://www.kulturmanagement.net/Themen/rss')
 
-  return items(xml, 'item')
+  return gelesen(items(xml, 'item'))
     .map((item) => ({
       title: tag(item, 'title'),
       url: tag(item, 'link'),
@@ -527,7 +582,7 @@ async function scrapeKulturmanagement() {
 async function scrapeStadtKoeln() {
   const xml = await fetchText('https://www.stadt-koeln.de/externe-dienste/rss/pressemeldungen.xml')
 
-  return items(xml, 'item')
+  return gelesen(items(xml, 'item'))
     .map((item) => ({
       title: tag(item, 'title'),
       url: tag(item, 'link'),
@@ -545,25 +600,49 @@ async function scrapeStadtKoeln() {
  * H-Soz-Kult among them. Read here rather than from hsozkult.de because this
  * host permits automated access and that one refuses it.
  *
- * No feed is offered, so the listing markup is parsed. Announcement links follow
- * /group/announcements/<id>/<slug>, which is stable enough to key on.
+ * No feed is offered, so the listing markup is parsed. Each teaser already carries the
+ * announcement's kind ("Call for Papers", "Seminar"), its subject fields and the opening
+ * of its text, so only the few that pass are opened. Two pages of ten, ten seconds apart;
+ * the second is often refused with 429 and then left out.
+ *
+ * The first request is answered with a cookie and a redirect to itself; see `fetchText`.
  */
 async function scrapeHNet() {
-  const html = await fetchText('https://networks.h-net.org/h-announce')
-
   const seen = new Set()
   const results = []
 
-  for (const block of html.match(/<h3 class="content-item__header-title">[\s\S]*?<\/h3>/g) ?? []) {
-    const url = block.match(/href="([^"]+)"/)?.[1] ?? ''
-    const title = stripTags(block.replace(/<h3[^>]*>|<\/h3>/g, ''))
-    if (!url || seen.has(url)) continue
-    seen.add(url)
-    results.push({ title, url, date: '', description: '' })
+  for (const page of [0, 1]) {
+    if (page) await sleep(CRAWL_DELAY)
+    let html
+    try {
+      html = await fetchText(`https://networks.h-net.org/h-announce${page ? `?page=${page}` : ''}`)
+    } catch (error) {
+      // The second page was answered 429 even ten seconds after the first (2026-12-19);
+      // the first page alone is still an answer.
+      if (!page) throw error
+      console.error(`    h-net page ${page + 1}: ${error.message}, first page only`)
+      break
+    }
+    for (const article of html.match(/<article class="node node--type-announcement[\s\S]*?<\/article>/g) ?? []) {
+      const heading = article.match(/content-item__header-title">([\s\S]*?)<\/h3>/)?.[1] ?? ''
+      const url = heading.match(/href="([^"]+)"/)?.[1] ?? ''
+      if (!url || seen.has(url)) continue
+      seen.add(url)
+      const kind = stripTags(article.match(/class="date-title">([\s\S]*?)<\/div>/)?.[1] ?? '')
+      const fields = [...(article.match(/field--name-field-subject-fields[\s\S]*?<\/div>\s*<\/div>/)?.[0] ?? '').matchAll(/class="field__item">([\s\S]*?)<\/span>/g)]
+        .map((m) => stripTags(m[1]))
+        .join(', ')
+      const body = stripTags(article.match(/field--name-body[^>]*>([\s\S]*?)<\/div>/)?.[1] ?? '')
+      results.push({ title: stripTags(heading), url, kind, fields, body, date: toIsoDate(article.match(/datetime="([^"]+)"/)?.[1] ?? '') })
+    }
   }
 
   return withAbstracts(
-    results.filter((item) => CFP_PATTERN.test(item.title) && !IS_PAPER_CALL.test(item.title)),
+    gelesen(results)
+      .filter((item) => !/call for (papers|volunteers|participants)|conference|seminar|workshop|lecture/i.test(item.kind))
+      .filter((item) => CFP_PATTERN.test(`${item.title} ${item.body}`) && !IS_PAPER_CALL.test(`${item.title} ${item.body}`))
+      .filter((item) => isRelevant(item.title, item.fields ? `Subject Fields: ${item.fields}` : item.body))
+      .map(({ title, url }) => ({ title, url, date: '', description: '' })),
   )
 }
 
@@ -621,7 +700,7 @@ async function scrapeKoelnFoerderung() {
     }
   }
 
-  return calls
+  return gelesen(calls)
     .filter((c) => !IS_PAPER_CALL.test(`${c.title} ${c.description}`))
     .filter((c) => !IS_STIPEND.test(c.title))
     .filter((c) => !IS_PRIZE.test(c.title))
@@ -640,7 +719,7 @@ async function scrapeKoelnFoerderung() {
 async function scrapeRemoteWork() {
   const xml = await fetchText('https://www.kulturmanagement.net/Stellenmarkt/rss')
 
-  return items(xml, 'item')
+  return gelesen(items(xml, 'item'))
     .map((item) => {
       const raw = tag(item, 'title')
       return {
@@ -664,100 +743,113 @@ async function scrapeRemoteWork() {
  * NS-remembrance work, and the closest thing to a client pool for Gedenkstätten
  * projects: its calls fund exactly the research-and-mediation work she does.
  *
- * The listing is a JavaScript-heavy page with no feed and no reliable markup
- * around each call — deadline, title and summary sit in a flat run of text. The
- * region is isolated deterministically and the model reads the fields out of it,
- * so nothing depends on a class name the CMS may rename next month.
- *
- * Falls back to nothing when AI_PROXY_URL is unset: the page yields no
- * structured call without it, which is better than a half-parsed one.
+ * Both pages are TYPO3 news lists: one `news-list__item` per call, with its own link, its
+ * deadline in `<time>` and a teaser. Until 2026-12-19 the page was flattened and read by
+ * the AI proxy, which stored the listing page as the link of every call, gave "Würde &
+ * Teilhabe" the deadline of the call next to it (15.02. instead of 01.02.2027), and
+ * yielded nothing once the proxy answered 401. The markup is enough.
  */
 async function scrapeEvz() {
-  const aiProxyUrl = process.env.AI_PROXY_URL
-  if (!aiProxyUrl) return []
-
   const pages = [
     'https://www.stiftung-evz.de/was-wir-foerdern/ausschreibungen-fuer-projekte/',
     'https://www.stiftung-evz.de/wer-wir-sind/oeffentliche-ausschreibungen/',
   ]
 
   const calls = []
-
-  for (const url of pages) {
-    try {
-      await sleep(CRAWL_DELAY)
-      const text = stripTags(
-        (await fetchText(url))
-          .replace(/<script[\s\S]*?<\/script>/gi, '')
-          .replace(/<style[\s\S]*?<\/style>/gi, ''),
-      )
-
-      // Everything before the listing heading is site chrome.
-      const at = text.search(/Aktuelle (?:öffentliche )?Ausschreibungen/i)
-      const body = (at === -1 ? text : text.slice(at)).slice(0, 12_000)
-      if (body.length < 300) continue
-
-      const extracted = await extractCall(body, { aiProxyUrl })
-      if (!extracted?.title) continue
-
+  for (const [i, page] of pages.entries()) {
+    if (i) await sleep(CRAWL_DELAY)
+    const html = await fetchText(page)
+    for (const item of html.match(/class="news-list__item">[\s\S]*?<\/article>/g) ?? []) {
+      const href = decodeEntities(item.match(/href="([^"]+)"/)?.[1] ?? '')
+      const title = stripTags(item.match(/class="news-list__title">([\s\S]*?)<\/h3>/)?.[1] ?? '')
+      if (!href || !title) continue
       calls.push({
-        title: extracted.title,
-        url,
+        title,
+        url: new URL(href, page).href,
         date: '',
-        description: extracted.description,
-        deadline: extracted.deadline,
-        remote: extracted.remote,
+        description: stripTags(item.match(/<\/header>\s*<p>([\s\S]*?)<\/p>/)?.[1] ?? '').slice(0, 400),
+        deadline: normaliseGermanDate(item.match(/<time datetime="([^"]+)"/)?.[1] ?? ''),
       })
-    } catch (error) {
-      console.error(`    evz page failed ${url}: ${error.message}`)
     }
   }
 
-  return calls
+  return gelesen(calls)
     .filter((c) => !IS_PAPER_CALL.test(`${c.title} ${c.description}`))
     .filter((c) => !IS_RETROSPECTIVE.test(`${c.title} ${c.description}`))
     .filter((c) => isRelevant(c.title, c.description))
 }
 
-
 /**
  * Museumsbund — German Museums Association. WP REST API carries DigAMus Award
  * and other calls. Deadline is in the title or content.
+ *
+ * Its pattern read `s*:?` for `\s*:?` until 2026-12-19, so "Bewerbungsfrist: 12. …"
+ * never matched, and `date` was not among the requested fields.
  */
 async function scrapeMuseumsbund() {
   const res = await fetchText(
-    'https://www.museumsbund.de/wp-json/wp/v2/posts?per_page=20&_fields=title,link,content',
+    'https://www.museumsbund.de/wp-json/wp/v2/posts?per_page=20&_fields=title,link,content,date',
   )
   let posts
   try { posts = JSON.parse(res) } catch { return [] }
-  return posts
+  return gelesen(posts)
     .map((p) => {
       const title = stripTags(p.title?.rendered ?? '')
       const content = stripTags(p.content?.rendered ?? '')
       const blob = title + ' ' + content
-      const dl = blob.match(/(?:Bewerbungsfrist|Einreichungen bis|bis zum|bis Ende)s*:?\s*(\d{1,2}\.\s*(?:\d{1,2}\.|[A-Za-zäöü]+)\s*\d{4})/i)
+      const dl = blob.match(/(?:Bewerbungsfrist|Bewerbungsschluss|Einsendeschluss|Anmeldeschluss|Einreichungen bis|Anmeldung bis|bis zum|bis Ende)\s*:?\s*(\d{1,2}\.\s*(?:\d{1,2}\.|[A-Za-zäöü]+)\s*\d{4})/i)
       return { title, url: p.link ?? '', date: p.date?.slice(0, 10) ?? '', description: content.slice(0, 400), deadline: dl ? normaliseGermanDate(dl[1]) : '' }
     })
     .filter((item) => item.url && item.deadline && isRelevant(item.title, item.description))
 }
 
 /**
- * Kulturstiftung des Bundes — federal cultural foundation. Projektförderung
- * page lists active calls with deadlines.
+ * Kulturstiftung des Bundes — federal cultural foundation. The page lists each open scheme
+ * under its own h3 with an "Antragsfrist" (a date) or an "Einreichfrist" that recurs
+ * ("immer am 31. Januar und 31. Juli").
+ *
+ * Until 2026-12-19 this read 0 entries every night: its patterns said `[sS]*?` and `s*`
+ * where `[\s\S]*?` and `\s*` were meant, and the deadline was never matched.
  */
 async function scrapeKulturstiftungBund() {
-  const text = stripTags(
-    (await fetchText('https://www.kulturstiftung-des-bundes.de/de/foerder_check_antrag/aktuelle_antragsmoeglichkeiten.html'))
-      .replace(/<script[sS]*?<\/script>/gi, '')
-      .replace(/<style[sS]*?<\/style>/gi, ''),
-  )
-  const calls = []
-  for (const section of text.split(/(?=Allgemeine Projektförderung|Programmförderung)/i)) {
-    const dl = section.match(/(?:Bewerbungsfrist|Frist|Antragsfrist)s*:?\s*(\d{1,2}\.\s*(?:\d{1,2}\.|[A-Za-zäöü]+)\s*\d{4})/i)
-    if (!dl) continue
-    calls.push({ title: 'Kulturstiftung des Bundes – aktuelle Antragsmöglichkeit', url: 'https://www.kulturstiftung-des-bundes.de/de/foerder_check_antrag/aktuelle_antragsmoeglichkeiten.html', date: '', description: section.slice(0, 400), deadline: normaliseGermanDate(dl[1]) })
-  }
-  return calls.filter((c) => isRelevant(c.title, c.description))
+  const page = 'https://www.kulturstiftung-des-bundes.de/de/foerder_check_antrag/aktuelle_antragsmoeglichkeiten.html'
+  const html = await fetchText(page)
+  const start = html.indexOf('Welche Antragsm')
+  const end = html.indexOf('<h2', start)
+  const region = start === -1 ? '' : html.slice(start, end === -1 ? undefined : end)
+  const sections = region.split(/(?=<h3[\s>])/).filter((part) => part.startsWith('<h3'))
+
+  return gelesen(sections)
+    .map((section) => {
+      const heading = stripTags(section.match(/<h3[^>]*>([\s\S]*?)<\/h3>/)?.[1] ?? '')
+      const text = stripTags(section)
+      // "Programmförderung" is the kind; the programme's own name stands in quotes.
+      const programme = text.match(/[“"„]\s*([^”"“]{3,60}?)\s*[”"“]/)?.[1]
+      const href = section.match(/<a[^>]+href="([^"]+)"[^>]*>\s*Zu[rm]?\b/i)?.[1]
+      const fixed = text.match(/(?:Antragsfrist|Einreichfrist|Bewerbungsfrist|Frist)\s*:?\s*(\d{1,2}\.\s*(?:\d{1,2}\.|[A-Za-zäöü]+)\s*\d{4})/i)
+      const recurring = text.match(/(?:Antragsfrist|Einreichfrist)\s*:?\s*immer am ((?:\d{1,2}\.\s*[A-Za-zäöü]+(?:\s*(?:und|,)\s*)?)+)/i)
+      return {
+        title: `Kulturstiftung des Bundes: ${heading}${programme ? ` „${programme}“` : ''}`,
+        url: href ? new URL(href, page).href : page,
+        date: '',
+        description: summarise(text, heading),
+        deadline: fixed ? normaliseGermanDate(fixed[1]) : recurring ? nextRecurringDeadline(recurring[1]) : '',
+      }
+    })
+    .filter((c) => c.deadline)
+}
+
+/** "31. Januar und 31. Juli" → the next of these days from today, as DD.MM.YYYY. */
+function nextRecurringDeadline(days, now = new Date()) {
+  const candidates = [...days.matchAll(/(\d{1,2})\.\s*([A-Za-zäöüÄÖÜ]+)/g)]
+    .map(([, day, month]) => [Number(day), MONTHS_DE.indexOf(month.toLowerCase())])
+    .filter(([, month]) => month !== -1)
+    .flatMap(([day, month]) => [0, 1].map((y) => new Date(Date.UTC(now.getUTCFullYear() + y, month, day))))
+    .filter((date) => date.getTime() >= now.getTime() - 86_400_000)
+    .sort((a, b) => a - b)
+  const next = candidates[0]
+  if (!next) return ''
+  return `${String(next.getUTCDate()).padStart(2, '0')}.${String(next.getUTCMonth() + 1).padStart(2, '0')}.${next.getUTCFullYear()}`
 }
 
 /**
@@ -770,34 +862,29 @@ async function scrapeKulturstiftungBund() {
  */
 async function scrapeSecession() {
   const year = new Date().getFullYear()
-  const url = `https://secession.at/ausschreibung_gmoser-preis_${year}`
-  const text = stripTags(
-    (await fetchText(url))
-      .replace(/<script[\s\S]*?<\/script>/gi, '')
-      .replace(/<style[\s\S]*?<\/style>/gi, ''),
-  )
-
-  const dl = text.match(/bis\s+(\d{1,2})\.\s*([A-Za-zäöü]+)\s*(\d{4})/)
-  if (!dl) return []
-
-  const months = ['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember']
-  const monthNum = months.indexOf(dl[2]) + 1
-  if (!monthNum) return []
-
-  const deadline = `${dl[1].padStart(2,'0')}.${String(monthNum).padStart(2,'0')}.${dl[3]}`
-
-  // Extract the title — it's the first heading or the first sentence.
-  const titleMatch = text.match(/(?:Ausschreibung|Preis)[^.]{0,80}/i)
-  const title = titleMatch ? titleMatch[0].slice(0, 100) : 'Gmoser-Preis für Gegenwartskunst'
-
-  return [{
-    title,
-    url,
-    date: '',
-    description: text.slice(0, 400),
-    deadline,
-  }]
+  const calls = []
+  // Next year's call appears while this year's is still listed, and an unknown year is not
+  // a 404 but a bare page titled "Secession", so both years are read and checked by title.
+  for (const y of [year + 1, year]) {
+    const url = `https://secession.at/ausschreibung_gmoser-preis_${y}`
+    const html = await fetchText(url)
+    const pageTitle = stripTags(html.match(/<title>([\s\S]*?)<\/title>/i)?.[1] ?? '')
+    if (!/Ausschreibung/i.test(pageTitle)) continue
+    const text = stripTags(html.replace(/<script[\s\S]*?<\/script>/gi, '').replace(/<style[\s\S]*?<\/style>/gi, ''))
+    const dl = text.match(/bis\s+(?:zum\s+)?(\d{1,2}\.\s*[A-Za-zäöü]+\s*\d{4})/)
+    calls.push({
+      title: pageTitle.replace(/^Secession\s*-\s*/, ''),
+      url,
+      date: '',
+      description: summarise(text.slice(text.search(/AUSSCHREIBUNG/) + 1 || 0), ''),
+      deadline: dl ? normaliseGermanDate(dl[1]) : '',
+    })
+  }
+  return gelesen(calls)
 }
+/** Sources that yield nothing structured without the AI proxy (none since 2026-12-19). */
+const NEEDS_AI_PROXY = {}
+
 const SOURCES = {
   museumsbund: scrapeMuseumsbund,
   'kulturstiftung-bund': scrapeKulturstiftungBund,
@@ -808,6 +895,9 @@ const SOURCES = {
   icom: feedScraper('https://icom-deutschland.de/feed'),
   'royal-historical-society': feedScraper('https://royalhistsoc.org/feed/'),
   prohelvetia: feedScraper('https://prohelvetia.ch/de/feed/'),
+  // Hessian museums' association: its calls (Museum des Monats, Förderaufrufe, Seminare)
+  // come out in the same feed as its news. Added 2026-12-19 for her region.
+  'museumsverband-hessen': feedScraper('https://museumsverband-hessen.de/feed/'),
   'stadt-koeln-foerderung': scrapeKoelnFoerderung,
   evz: scrapeEvz,
   'remote-work': scrapeRemoteWork,
@@ -933,7 +1023,19 @@ const runAt = new Date().toISOString()
 // The store was a bare list while it lived in the repo; an object since it holds the runs too.
 const stored = JSON.parse(await readFile(OUT, 'utf8').catch(() => '{}'))
 const store = Array.isArray(stored) ? { version: 1, eintraege: stored } : { version: 1, eintraege: [], ...stored }
+/** Feeds append `utm_*` tracking parameters (Royal Historical Society), which made the same call a new URL. */
+function canonicalUrl(url) {
+  try {
+    const parsed = new URL(url)
+    for (const key of [...parsed.searchParams.keys()]) if (/^utm_/i.test(key)) parsed.searchParams.delete(key)
+    return parsed.href
+  } catch {
+    return url
+  }
+}
+
 const existing = store.eintraege
+for (const cfp of existing) cfp.url = canonicalUrl(cfp.url)
 const known = new Set(existing.map((cfp) => cfp.url))
 const storedByUrl = new Map(existing.map((cfp) => [cfp.url, cfp]))
 // The backfill below mutates these objects in place, so remember their prior state:
@@ -943,30 +1045,57 @@ const before = JSON.stringify(existing)
 const found = []
 let failures = 0
 const failedSources = []
+/**
+ * One line per source and run: `ok` (something matched), `keine-passenden` (entries read,
+ * none hers), `leer` (the source offered nothing, which usually means its markup changed),
+ * `nicht-eingerichtet` (needs a setting this run lacks), `fehler` (did not answer).
+ */
+const sourceStates = []
+
+const onlyFlag = process.argv.indexOf('--quelle')
+const only = onlyFlag === -1 ? null : new Set(process.argv[onlyFlag + 1].split(','))
+const selected = Object.entries(SOURCES).filter(([source]) => !only || only.has(source))
+if (only && selected.length !== only.size) {
+  console.error(`unknown source; known: ${Object.keys(SOURCES).join(', ')}`)
+  process.exit(2)
+}
 
 // Sequential rather than parallel: a handful of requests a day needs no
 // concurrency, and one source at a time keeps us inside every crawl-delay.
-for (const [source, scrape] of Object.entries(SOURCES)) {
+for (const [source, scrape] of selected) {
+  readCount = 0
+  const state = { quelle: source, zustand: 'ok', gelesen: 0, passend: 0, neu: 0 }
+  sourceStates.push(state)
+  if (NEEDS_AI_PROXY[source] && !process.env.AI_PROXY_URL) {
+    state.zustand = 'nicht-eingerichtet'
+    state.fehler = 'AI_PROXY_URL fehlt'
+    console.error(`  ${source}: not configured (AI_PROXY_URL)`)
+    continue
+  }
   try {
     const results = await enrichFromPdfs(await scrape())
-    console.error(`  ${source}: ${results.length} matching`)
+    state.gelesen = readCount
+    console.error(`  ${source}: ${readCount} read, ${results.length} matching`)
 
     for (const item of results) {
+      item.url = canonicalUrl(item.url)
+      const reason = rejectReason(item)
       if (known.has(item.url)) {
         const stored = storedByUrl.get(item.url)
         if (stored && item.deadline && stored.deadline !== item.deadline) {
           console.error(`    deadline: ${stored.deadline || '(none)'} -> ${item.deadline}  ${item.title.slice(0, 50)}`)
           stored.deadline = item.deadline
         }
+        if (!reason) state.passend++
         continue
       }
       known.add(item.url)
 
-      const reason = rejectReason(item)
       if (reason) {
         console.error(`    skipped (${reason}): ${item.title.slice(0, 60)}`)
         continue
       }
+      state.passend++
 
       found.push({
         id: idFor(item.url),
@@ -981,16 +1110,20 @@ for (const [source, scrape] of Object.entries(SOURCES)) {
         // Which run found it, so `liste --neu` can show exactly the last run's finds.
         gefunden: runAt,
       })
+      state.neu++
     }
+    state.zustand = state.passend ? 'ok' : readCount ? 'keine-passenden' : 'leer'
   } catch (error) {
     // One portal changing its markup must not cost the whole digest.
     failures++
-    failedSources.push({ quelle: source, fehler: error.message })
+    state.zustand = 'fehler'
+    state.fehler = error.cause?.message ? `${error.message} (${error.cause.message})` : error.message
+    failedSources.push({ quelle: source, fehler: state.fehler })
     console.error(`  ${source}: FAILED — ${error.message}`)
   }
 }
 
-if (failures === Object.keys(SOURCES).length) {
+if (failures === selected.length) {
   console.error('every source failed; leaving the file untouched')
   process.exit(1)
 }
@@ -1029,11 +1162,11 @@ const updated = JSON.stringify(existing) !== before
 if (!process.argv.includes('--dry-run')) {
   store.eintraege = [...found, ...kept].sort((a, b) => b.date.localeCompare(a.date))
   // Recorded even when nothing is new, so "nothing new" and "every source failed" differ.
-  store.letzterLauf = { zeit: runAt, neu: found.length, entfernt: dropped, quellen: Object.keys(SOURCES).length, fehler: failedSources }
+  store.letzterLauf = { zeit: runAt, neu: found.length, entfernt: dropped, quellen: selected.length, fehler: failedSources, zustaende: sourceStates }
   await mkdir(dirname(OUT), { recursive: true })
   await writeFile(`${OUT}.tmp`, `${JSON.stringify(store, null, 2)}\n`)
   await rename(`${OUT}.tmp`, OUT)
 }
 
 console.error(`${found.length} new, ${dropped} dropped, ${kept.length} kept${updated ? ', entries updated' : ''}`)
-process.stdout.write(JSON.stringify(found))
+process.stdout.write(JSON.stringify({ found, states: sourceStates }))

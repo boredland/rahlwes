@@ -12,6 +12,7 @@ import { SqliteStore } from './ankai/lib/store.ts'
 import { importGedenkbuch as importRows } from './ankai/lib/gedenkbuch.ts'
 import { refreshHmfIndex } from './ankai/lib/hmf.ts'
 import { waybackSnapshots } from './ankai/lib/wayback.ts'
+import { EXPORT_LIMIT, queryGedenkbuch } from './ankai/adapters/gedenkbuch.ts'
 
 export const DEFAULT_DATA_DIR = join(homedir(), '.orca/bots/rahlbot/archivsuche')
 const DEFAULT_FLARESOLVERR = 'http://localhost:8191/v1'
@@ -76,4 +77,29 @@ export async function refreshHmf(env = environment()) {
 /** Wayback Machine snapshots of one address, oldest first. */
 export function wayback(address, limit = 20) {
   return waybackSnapshots(address, limit, AbortSignal.timeout(60_000))
+}
+
+/**
+ * Asks the Gedenkbuch for each term in turn and keeps every entry it exports, with a pause
+ * between terms. Each term is one name search and one CSV export, as a visitor would make.
+ * Returns one line per term: `{ term, total, kept, error? }`.
+ */
+export async function loadGedenkbuch(terms, env = environment(), { pauseMs = 10_000, timeoutMs = 300_000, onTerm } = {}) {
+  const report = []
+  for (const [i, term] of terms.entries()) {
+    if (i > 0) await new Promise((resolve) => setTimeout(resolve, pauseMs))
+    const line = { term, total: 0, kept: 0 }
+    try {
+      const answer = await queryGedenkbuch(term, { env, signal: AbortSignal.timeout(timeoutMs) })
+      line.total = answer.total
+      if (answer.total > answer.rows.length) line.error = `${answer.total} Treffer, mehr als ${EXPORT_LIMIT}: genauer fassen`
+      env.store.upsert(answer.rows, new Date().toISOString())
+      line.kept = answer.rows.length
+    } catch (error) {
+      line.error = error instanceof Error ? error.message : String(error)
+    }
+    report.push(line)
+    onTerm?.(line)
+  }
+  return report
 }

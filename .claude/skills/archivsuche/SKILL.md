@@ -50,12 +50,15 @@ suchen trotzdem.
    Weitere Optionen: `--je-quelle` (Treffer nach Quelle gruppiert), `--hebraeisch "שם"`
    (siehe unten), `--mediatyp texts|image|audio|movies` (nur Internet Archive), `--expand` (Namensvarianten über die GND), `--birth`/`--death`
    (Jahre, schärfen die Sortierung), `--limit`, `--cursor` (nächste Seite, das Skript nennt
-   ihn), `--timeout` (Sekunden je Quelle, Standard 60), `--json` (rohe Antwort).
+   ihn), `--timeout` (Sekunden je Quelle, Standard 60; Arolsen bekommt immer mindestens
+   300, weil jede seiner Antworten zeitweise 40 bis 60 s braucht), `--json` (rohe Antwort).
    `--keywords` filtert nicht, es sortiert nur. Steht hinter einer Quelle „(über
    FlareSolverr)“ oder „(über fetch-proxy)“, kam sie nur auf diesem Umweg durch.
 
 3. Treffer weitergeben: Name als Link, Quelle, Bestand und Signatur. Unter „Selbst
-   weitersuchen“ stehen Matricula und NARA, die nur verlinkt, nicht durchsucht werden.
+   weitersuchen“ stehen Matricula und NARA, die nur verlinkt, nicht durchsucht werden:
+   Matricula mit dem Ort aus `--keywords` vorausgefüllt, NARA mit „Nachname, Vorname“, so
+   wie seine Namensakten heißen.
 
 4. Die Quellenzeilen immer mitlesen. Jede Quelle steht dort mit genau einem Zustand:
 
@@ -64,8 +67,8 @@ suchen trotzdem.
    | `N Treffer` | durchsucht, mit Treffern |
    | `durchsucht, keine Treffer` | durchsucht, die Quelle hat nichts dazu |
    | `NICHT EINGERICHTET (…)` | eine Einstellung fehlt; Jonas Bescheid geben |
-   | `NICHT ERREICHBAR (…)` | das Archiv ist ausgefallen, hat nicht rechtzeitig geantwortet, blockt (die Meldung nennt jeden versuchten Weg) oder hat seine Seite geändert |
-   | `LEER (…)` | die lokale Kopie (Gedenkbuch) hat keine Einträge, der CSV-Import fehlt |
+   | `NICHT ERREICHBAR (…)` | das Archiv ist ausgefallen, hat nicht rechtzeitig geantwortet, blockt (die Meldung nennt jeden versuchten Weg), hat seine Seite geändert, oder es gibt zu viele Treffer (Gedenkbuch über 2.000, Arolsen über 5.000 ähnliche Namen: Vornamen ergänzen) |
+   | `LEER (…)` | eine lokale Kopie hat keine Einträge (Historisches Museum: `hmf-aktualisieren`) |
 
    Nur die ersten beiden sind Antworten. Bei den anderen drei sag ausdrücklich, dass diese
    Quelle **nicht** durchsucht wurde; das Skript schreibt dann „Nicht durchsucht: …“ darunter.
@@ -77,7 +80,7 @@ suchen trotzdem.
 | --- | --- |
 | `ehri` | EHRI Portal |
 | `arcinsys` | Arcinsys (Hessen) |
-| `gedenkbuch` | Bundesarchiv Gedenkbuch (lokale Kopie, nur so aktuell wie der letzte CSV-Import) |
+| `gedenkbuch` | Bundesarchiv Gedenkbuch (live; antwortet es nicht, die lokale Kopie) |
 | `shoah-ffm` | Shoah-Memorial Frankfurt |
 | `yadvashem` | Yad Vashem, Shoah Names |
 | `jmf-collection` | Jüdisches Museum Frankfurt, Sammlung |
@@ -92,8 +95,22 @@ suchen trotzdem.
 | `nsdap-kartei` | NSDAP-Mitgliederkartei der NARA, **nur auf Wunsch** (siehe unten) |
 
 Unter „Selbst weitersuchen“ steht außerdem der Katalog der Frankfurter Museumsbibliotheken
-(Bibliotheken u. a. des Jüdischen und des Historischen Museums). Maßgeblich ist, was `--quellen` liefert. Die Deutsche Digitale Bibliothek wurde am
-2026-12-19 entfernt. Arcinsys und Yad Vashem brauchen den fetch-proxy (`FETCH_PROXY_TOKEN`).
+(Bibliotheken u. a. des Jüdischen und des Historischen Museums). Maßgeblich ist, was
+`--quellen` liefert. Die Deutsche Digitale Bibliothek wurde am 2026-12-19 entfernt. Von hier
+aus antworten alle Archivquellen direkt; FlareSolverr und der fetch-proxy sind nur der
+Umweg, falls eine blockt.
+
+Wie die Archivquellen suchen (geprüft 2026-12-19 mit mehreren Namen, mit Umlauten, ohne
+Treffer und mit Blättern):
+
+- Shoah-Memorial und Jüdisches Museum durchsuchen auch Biografietexte; ein Treffer kann eine
+  Person sein, in deren Text der Name vorkommt. Das Jüdische Museum zählt Objekte,
+  Biografien und Geschichten zusammen (12 je Seite).
+- Kalliope sucht alle Wörter in allen Feldern, also auch Briefe an und über die Person.
+- Arolsen sucht phonetisch und liefert bis zu 5.000 ähnliche Namen; davon bleiben nur die,
+  die zum Namen passen.
+- Das Gedenkbuch verknüpft die Wörter mit UND über Vor-, Nach- und Geburtsnamen und
+  akzeptiert `*`.
 
 Suchen, die regelmäßig wiederholt werden sollen, speichert der Skill
 [suchabo](../suchabo/SKILL.md).
@@ -159,18 +176,28 @@ plus Kartei). Sie liest 20 bis 80 Seiten bei der NARA und braucht bis zu einer M
 - Die Daten betreffen Opfer der NS-Verfolgung. Behandle sie entsprechend und gib sie nicht
   an Dritte weiter.
 
-## Gedenkbuch einlesen
+## Gedenkbuch
 
-Das Gedenkbuch des Bundesarchivs wird nicht live abgefragt, sondern aus einem CSV-Export
-gelesen. Jemand mit Browser sucht unter https://apps.bundesarchiv.de/gedenkbuch/ (ein
-breiter Nachname genügt), klickt „Als CSV exportieren“, und dann:
+Jede Suche fragt das Gedenkbuch selbst (Namenssuche und CSV-Export, drei Anfragen, etwa 2 bis
+6 s) und legt die Einträge in der lokalen Kopie ab
+(`~/.orca/bots/rahlbot/archivsuche/archivsuche.sqlite`). Antwortet das Gedenkbuch nicht,
+sucht die Kopie, und hinter der Quelle steht „über lokale Kopie“. Mehr als 2.000 Treffer
+werden nicht exportiert („Cohn“ allein: 2.652); dann einen Vornamen ergänzen.
+
+Eine vollständige Kopie gibt es nicht und soll es nicht geben: apps.bundesarchiv.de verbietet
+in seiner `robots.txt` jeden Crawler, und der Export entsteht auf dem Server Zeile für Zeile
+(„S*“ mit 44.430 Zeilen: 8,5 Minuten; ein Geburtsjahr mit 3.920 Zeilen: über 10 Minuten).
+Gezielt vorladen, mit 10 s Pause zwischen den Begriffen:
 
 ```sh
-node .claude/skills/archivsuche/search.mjs gedenkbuch-import Gedenkbuch_Ergebnisliste.csv
+node .claude/skills/archivsuche/search.mjs gedenkbuch-laden Fleisch Ehrlich "Sally Weil"
+node .claude/skills/archivsuche/search.mjs gedenkbuch-laden --liste namen.txt   # ein Begriff je Zeile
+node .claude/skills/archivsuche/search.mjs gedenkbuch-import Gedenkbuch_Ergebnisliste.csv   # Export aus dem Browser
 ```
 
-Die Kopie liegt in `~/.orca/bots/rahlbot/archivsuche/archivsuche.sqlite`. Erneut einlesen
-ist unschädlich, gleiche Einträge werden aktualisiert.
+Erneut laden ist unschädlich, gleiche Einträge (gleicher Gedenkbuch-Link) werden
+aktualisiert. Stand 2026-12-19: 1.094 Einträge (vorgeladen: Fleisch, Ehrlich, Löwenthal),
+dazu, was jede Suche seitdem bringt. Das Gedenkbuch hat rund 176.000 Namen.
 
 ## Zugänge
 

@@ -29,11 +29,15 @@ export function gedenkbuchRows(csv: string): RecordRow[] {
 
   const iLast = col("nachname", "name", "last name", "surname");
   const iFirst = col("vorname", "first name", "given name");
+  const iBirthName = col("geburtsname", "name at birth");
   const iBirth = col("geburtsdatum", "date of birth", "geboren");
   const iBirthPlace = col("geburtsort", "place of birth");
   const iDeath = col("todesdatum", "sterbedatum", "date of death");
   const iDeathPlace = col("todesort", "place of death");
-  const iFate = col("schicksal", "fate", "deportation nach", "deportation");
+  const iResidence = col("wohnort", "place of residence");
+  const iFrom = col("deportation ab", "deportation from");
+  const iTo = col("deportation nach", "deportation to", "deportation");
+  const iFate = col("schicksal", "fate");
   // The export leads with a link column; it is the only stable per-person identifier the
   // Gedenkbuch exposes, so entries deep-link to their own page rather than the search.
   const iLink = col("gedenkbucheintrag (link)", "gedenkbucheintrag", "link", "url");
@@ -48,21 +52,31 @@ export function gedenkbuchRows(csv: string): RecordRow[] {
     // number shifts with every different search, so keying on it duplicated people.
     // Without a link, name and birth date are the next best natural key.
     const sourceId = (link.match(/\/gedenkbuch\/([^/?#]+)/)?.[1] ?? `${name}|${at(cells, iBirth)}`).slice(0, 128);
+    const birthName = at(cells, iBirthName);
+    // Deportation is what the Gedenkbuch records for most people; it is not a death place,
+    // and showing "Litzmannstadt (Lodz), Ghetto" as one (as until 2026-12-19) was wrong.
+    const from = at(cells, iFrom);
+    const to = at(cells, iTo);
+    const notes = [
+      at(cells, iResidence) && `wohnhaft in ${at(cells, iResidence)}`,
+      (from || to) && `Deportation${from ? ` ab ${from}` : ""}${to ? `: ${to}` : ""}`,
+      at(cells, iFate),
+    ].filter(Boolean);
     out.push({
       source: "gedenkbuch",
       source_id: sourceId,
-      person_name: name,
+      person_name: birthName ? `${name} (geb. ${birthName})` : name,
       role: "victim",
       birth_date: at(cells, iBirth) || null,
       birth_place: at(cells, iBirthPlace) || null,
       death_date: at(cells, iDeath) || null,
-      death_place: at(cells, iDeathPlace) || at(cells, iFate) || null,
+      death_place: at(cells, iDeathPlace) || null,
       document_type: "Gedenkbuch-Eintrag",
       holding: "Bundesarchiv",
       reference: null,
-      title: name,
+      title: birthName ? `${name} (geb. ${birthName})` : name,
       landing_url: link || "https://www.bundesarchiv.de/gedenkbuch/",
-      access_note: at(cells, iFate) || null,
+      access_note: notes.join("; ") || null,
     });
   }
   return out;

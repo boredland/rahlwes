@@ -125,7 +125,7 @@ function toFtsQuery(terms: string): string {
   return tokens.map((t) => `"${t}"*`).join(" ");
 }
 
-function toRecord(row: RecordRow): ArchiveRecord {
+export function toRecord(row: RecordRow): ArchiveRecord {
   return {
     source: row.source,
     sourceId: row.source_id,

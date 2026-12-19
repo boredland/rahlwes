@@ -82,7 +82,7 @@ export interface FetchProxy {
 }
 
 export interface AnkaiEnv {
-  /** The local copy of the Gedenkbuch (`lib/store.ts`). */
+  /** The local copy of the Gedenkbuch (`lib/store.ts`), filled by its live searches. */
   store: RecordStore
   EHRI_TOKEN?: string
   /** FlareSolverr's `/v1` endpoint; tried when a site answers with a challenge. */
@@ -100,6 +100,8 @@ export interface RecordStore {
   /** Number of entries held for one source; 0 means the copy is empty, not "no hits". */
   count(source: string): number
   search(source: string, terms: string, limit: number, offset: number): { records: ArchiveRecord[]; total: number }
+  /** Keep what a live source answered, so the copy grows with every search. */
+  upsert?(rows: import('./lib/store.ts').RecordRow[], updatedAt: string): void
 }
 
 export interface ArchiveAdapter {

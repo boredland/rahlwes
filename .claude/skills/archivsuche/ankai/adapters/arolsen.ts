@@ -4,6 +4,9 @@ import type { AdapterResult, ArchiveAdapter, ArchiveRecord, Ctx, PersonQuery } f
 
 const FRONTEND = "https://collections.arolsen-archives.org/";
 const WS = "https://collections-server.arolsen-archives.org/ITS-WS.asmx";
+/** Rows per GetPersonList answer, and how many answers one search may read. */
+const PAGE_ROWS = 1000;
+const MAX_PAGES = 5;
 
 /**
  * Arolsen Archives — the largest collection on Nazi persecution and forced labour.
@@ -28,6 +31,10 @@ export const arolsenAdapter: ArchiveAdapter = {
   id: "arolsen",
   label: "Arolsen Archives",
   role: "records",
+  // Each of the two calls took 40 to 60 s on 2026-12-19 (5 s earlier the same day), so the
+  // default minute cut off searches that were still being answered, and a name without
+  // hits came out as "unreachable".
+  minTimeoutMs: 300_000,
 
   async search(q: PersonQuery, ctx: Ctx): Promise<AdapterResult> {
     if (!q.name) return { records: [] };
@@ -54,16 +61,29 @@ export const arolsenAdapter: ArchiveAdapter = {
       throw new SourceUnavailable("unreachable", "Arolsen did not accept the query (BuildQueryGlobalForAngular returned no true; protocol changed?)");
     }
 
-    const list = await callWs<ArolsenPerson[]>(
-      web,
-      "GetPersonList",
-      { uniqueId, lang: "en", rowNum: 0, orderBy: "LastName", orderType: "asc" },
-      headers,
-    );
-    if (!Array.isArray(list.data)) {
-      throw new SourceUnavailable("unreachable", "Arolsen GetPersonList returned no list (session lost or protocol changed?)");
+    // GetPersonList answers 1,000 rows at a time from `rowNum`, sorted by surname. Until
+    // 2026-12-19 only the first block was read, so for "Weiss" (two full blocks and more)
+    // every row after the first thousand soundalikes was silently lost.
+    const rows: ArolsenPerson[] = [];
+    for (let page = 0; page < MAX_PAGES; page++) {
+      const list = await callWs<ArolsenPerson[]>(
+        web,
+        "GetPersonList",
+        { uniqueId, lang: "en", rowNum: rows.length, orderBy: "LastName", orderType: "asc" },
+        headers,
+      );
+      if (!Array.isArray(list.data)) {
+        throw new SourceUnavailable("unreachable", "Arolsen GetPersonList returned no list (session lost or protocol changed?)");
+      }
+      rows.push(...list.data);
+      if (list.data.length < PAGE_ROWS) break;
+      if (page === MAX_PAGES - 1) {
+        throw new SourceUnavailable(
+          "unreachable",
+          `Arolsen: more than ${MAX_PAGES * PAGE_ROWS} similar names for "${q.name}"; add a first name or a birth year`,
+        );
+      }
     }
-    const rows = list.data;
 
     // Arolsen's phonetic search returns a large (~1000), alphabetically-sorted fuzzy block
     // where the actual matches for the query are scattered and buried under soundalikes.

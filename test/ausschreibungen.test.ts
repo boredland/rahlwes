@@ -75,4 +75,28 @@ describe("ausschreibungen", () => {
     expect(stored.eintraege[0].gesehen).toMatch(/^\d{4}-\d{2}-\d{2}$/);
     expect((JSON.parse(await cli("liste", "--json", "--ungesehen")) as { id: string }[]).map((e) => e.id)).toEqual(["b", "c"]);
   });
+
+  it("names every source's state, and which ones were not answers", async () => {
+    const stored = JSON.parse(readFileSync(file, "utf8"));
+    stored.letzterLauf = {
+      zeit: "2026-12-19T10:22:00.000Z",
+      neu: 2,
+      entfernt: 0,
+      quellen: 4,
+      fehler: [{ quelle: "h-net", fehler: "HTTP 429" }],
+      zustaende: [
+        { quelle: "evz", zustand: "ok", gelesen: 3, passend: 2, neu: 2 },
+        { quelle: "icom", zustand: "keine-passenden", gelesen: 12, passend: 0, neu: 0 },
+        { quelle: "kulturstiftung-bund", zustand: "leer", gelesen: 0, passend: 0, neu: 0 },
+        { quelle: "h-net", zustand: "fehler", gelesen: 0, passend: 0, neu: 0, fehler: "HTTP 429" },
+      ],
+    };
+    writeFileSync(file, JSON.stringify(stored));
+    const out = await cli("quellen");
+    expect(out).toMatch(/Stiftung EVZ \(Erinnerungskultur\): 2 passend, 2 neu \(3 gelesen\)/);
+    expect(out).toMatch(/ICOM Deutschland: abgefragt, nichts Passendes \(12 gelesen\)/);
+    expect(out).toMatch(/Kulturstiftung des Bundes: LEER/);
+    expect(out).toMatch(/H-Net Announcements: NICHT ERREICHBAR \(HTTP 429\)/);
+    expect(out).toMatch(/Nicht abgefragt \(2 von 4 Quellen\):\*\* Kulturstiftung des Bundes, H-Net Announcements\./);
+  });
 });

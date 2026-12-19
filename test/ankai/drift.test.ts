@@ -8,6 +8,7 @@ import { expandNameVariants } from "../../.claude/skills/archivsuche/ankai/lib/g
 import { parseArcinsysDetail } from "../../.claude/skills/archivsuche/ankai/lib/arcinsys-parse";
 import { arcinsysAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/arcinsys";
 import { SourceUnavailable } from "../../.claude/skills/archivsuche/ankai/lib/unavailable";
+import { queryGedenkbuch } from "../../.claude/skills/archivsuche/ankai/adapters/gedenkbuch";
 import type { Ctx, AnkaiEnv } from "../../.claude/skills/archivsuche/ankai/types";
 
 /**
@@ -45,9 +46,8 @@ d("EHRI JSON:API contract", () => {
 });
 
 d("Kalliope SRU contract", () => {
-  it("ead.creator/ead.title still resolve and MODS records still parse", async () => {
+  it("a plain all-words query still resolves and MODS records still parse", async () => {
     const res = await kalliopeAdapter.search({ name: "Einstein", limit: 2 }, ctx());
-    // The indexes we depend on (ead.creator OR ead.title) must keep matching.
     expect(res.total).toBeGreaterThan(0);
     expect(res.records.length).toBeGreaterThan(0);
     expect(res.records[0]!.sourceId).toBeTruthy();
@@ -173,5 +173,22 @@ d("Arcinsys result-table contract", () => {
       if (blocked(error)) t.skip();
       throw error;
     }
+  });
+});
+
+d("Bundesarchiv Gedenkbuch form and CSV export", () => {
+  it("the name search still exports its hits with each entry's own link", async () => {
+    // One search, as a visitor makes it; a small result so the export is quick.
+    const answer = await queryGedenkbuch("Sally Fleisch", ctx());
+    expect(answer.total).toBeGreaterThan(0);
+    expect(answer.rows.length).toBe(answer.total);
+    expect(answer.rows[0]!.landing_url).toMatch(/^https:\/\/www\.bundesarchiv\.de\/gedenkbuch\/de\d+$/);
+    expect(answer.rows.some((r) => r.birth_place?.includes("Rödelheim"))).toBe(true); // latin1 decoded
+  });
+
+  it("the Jüdisches Museum still prints its result count", async () => {
+    const res = await jmfCollectionAdapter.search({ name: "Frank", limit: 5 }, ctx());
+    expect(res.total).toBeGreaterThan(12);
+    expect(res.cursor).toBe("2");
   });
 });

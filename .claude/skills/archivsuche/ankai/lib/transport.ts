@@ -27,6 +27,8 @@ export interface WebResponse {
   status: number;
   url: string;
   text: string;
+  /** The body as sent, for exports in another charset than UTF-8 (the Gedenkbuch CSV). */
+  bytes: Uint8Array;
   headers: Headers;
 }
 
@@ -137,13 +139,19 @@ export class WebSession {
       this.keep(res.headers);
       const location = res.headers.get("location");
       if (res.status >= 300 && res.status < 400 && location) {
-        target = new URL(location, target).toString();
+        const next = new URL(location, target);
+        // The Gedenkbuch redirects its HTTPS form posts to plain http, which answers 404.
+        if (next.protocol === "http:" && new URL(target).protocol === "https:" && next.host === new URL(target).host) {
+          next.protocol = "https:";
+        }
+        target = next.toString();
         // A redirect after a POST is followed with a GET, as browsers do.
         method = "GET";
         body = undefined;
         continue;
       }
-      return { status: res.status, url: target, text: await res.text(), headers: res.headers };
+      const bytes = new Uint8Array(await res.arrayBuffer());
+      return { status: res.status, url: target, text: new TextDecoder().decode(bytes), bytes, headers: res.headers };
     }
     throw new SourceUnavailable("unreachable", `${this.label}: too many redirects`);
   }
@@ -190,7 +198,8 @@ export class WebSession {
         headers: { ...init.headers, cookie: this.cookieHeader(), authorization: `Bearer ${token}` },
       });
       this.keep(res.headers);
-      return { status: res.status, url, text: await res.text(), headers: res.headers };
+      const bytes = new Uint8Array(await res.arrayBuffer());
+      return { status: res.status, url, text: new TextDecoder().decode(bytes), bytes, headers: res.headers };
     } catch (error) {
       return error instanceof Error ? error.message : String(error);
     }

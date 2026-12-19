@@ -11,7 +11,7 @@ import { fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'
 
 const usage = `Aufruf:
-  node ausschreibungen.mjs sammeln [--trocken]      alle Quellen abfragen, Neues speichern
+  node ausschreibungen.mjs sammeln [--trocken] [--quelle a,b]   alle (oder diese) Quellen abfragen, Neues speichern
   node ausschreibungen.mjs liste [Filter]           Einträge anzeigen, nach Frist sortiert
   node ausschreibungen.mjs gesehen <id> [<id> …]    als gesehen markieren (--alle: alle)
   node ausschreibungen.mjs quellen                  Quellen und letzter Lauf
@@ -56,8 +56,8 @@ const here = dirname(fileURLToPath(import.meta.url))
 const SOURCE_NAMES = {
   arthist: 'ArtHist.net',
   secession: 'Secession Wien (Preis)',
-  'h-soz-kult': 'H-Soz-Kult (Stellen)',
-  'h-soz-kult-html': 'H-Soz-Kult (Stellen)',
+  'h-soz-kult': 'H-Soz-Kult (Stellen, Feed)',
+  'h-soz-kult-html': 'H-Soz-Kult (Werkverträge, Suche)',
   'h-net': 'H-Net Announcements',
   icom: 'ICOM Deutschland',
   'royal-historical-society': 'Royal Historical Society (London)',
@@ -69,6 +69,7 @@ const SOURCE_NAMES = {
   'stadt-koeln': 'Stadt Köln (Presse)',
   museumsbund: 'Deutscher Museumsbund',
   'kulturstiftung-bund': 'Kulturstiftung des Bundes',
+  'museumsverband-hessen': 'Hessischer Museumsverband',
 }
 
 function load() {
@@ -104,12 +105,25 @@ function line(entry) {
   return `- [${oneLine(entry.title)}](${entry.url}) — ${parts.join(' · ')} · \`${entry.id}\`${description ? `\n  > ${description.slice(0, 240)}` : ''}`
 }
 
+const STATE_TEXT = {
+  ok: (z) => `${z.passend} passend${z.neu ? `, ${z.neu} neu` : ''} (${z.gelesen} gelesen)`,
+  'keine-passenden': (z) => `abgefragt, nichts Passendes (${z.gelesen} gelesen)`,
+  leer: () => 'LEER: die Quelle lieferte keinen einzigen Eintrag (Seite umgebaut?)',
+  'nicht-eingerichtet': (z) => `NICHT EINGERICHTET (${z.fehler})`,
+  fehler: (z) => `NICHT ERREICHBAR (${oneLine(z.fehler)})`,
+}
+
 function printRun(run) {
   if (!run) return console.log('Noch kein Lauf.')
   console.log(`Letzter Lauf: ${run.zeit.slice(0, 16).replace('T', ' ')} UTC, ${run.neu} neu, ${run.entfernt} entfernt (abgelaufen oder aussortiert).`)
-  if (run.fehler?.length) {
-    console.log(`**Nicht abgefragt (${run.fehler.length} von ${run.quellen} Quellen):**`)
-    for (const f of run.fehler) console.log(`- ${SOURCE_NAMES[f.quelle] ?? f.quelle}: ${oneLine(f.fehler)}`)
+  if (run.zustaende?.length) {
+    console.log('')
+    for (const z of run.zustaende) console.log(`- ${SOURCE_NAMES[z.quelle] ?? z.quelle}: ${(STATE_TEXT[z.zustand] ?? (() => z.zustand))(z)}`)
+  }
+  const missing = run.zustaende?.filter((z) => !['ok', 'keine-passenden'].includes(z.zustand)) ?? run.fehler ?? []
+  if (missing.length) {
+    if (!run.zustaende) for (const f of missing) console.log(`- ${SOURCE_NAMES[f.quelle] ?? f.quelle}: ${oneLine(f.fehler)}`)
+    console.log(`\n**Nicht abgefragt (${missing.length} von ${run.quellen} Quellen):** ${missing.map((z) => SOURCE_NAMES[z.quelle] ?? z.quelle).join(', ')}.`)
     console.log('Für diese Quellen heißt „nichts Neues“ nicht, dass es nichts gibt.')
   }
 }
@@ -117,6 +131,7 @@ function printRun(run) {
 if (command === 'sammeln') {
   const args = [join(here, 'sammeln.mjs'), '--datei', file]
   if (values.trocken) args.push('--dry-run')
+  if (values.quelle) args.push('--quelle', values.quelle)
   // The AI proxy reads deadlines out of PDF-only calls. Its URL carries its token, so it
   // is fetched from the museumsufer repo's variables into this process only, never shown.
   let aiProxyUrl = process.env.AI_PROXY_URL
@@ -139,8 +154,9 @@ if (command === 'sammeln') {
       process.exit(1)
     }
     if (values.trocken) {
-      const found = JSON.parse(stdout || '[]')
-      console.log(`Probelauf, nichts gespeichert: ${found.length} neu.`)
+      const { found, states } = JSON.parse(stdout || '{"found":[],"states":[]}')
+      printRun({ zeit: new Date().toISOString(), neu: found.length, entfernt: 0, quellen: states.length, zustaende: states })
+      console.log(`\nProbelauf, nichts gespeichert: ${found.length} neu.`)
       for (const entry of found) console.log(line(entry))
       return
     }

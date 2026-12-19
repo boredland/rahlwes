@@ -12,7 +12,7 @@ import { imjAdapter } from './adapters/imj.ts'
 import { internetArchiveAdapter, internetArchiveFullTextAdapter } from './adapters/internet-archive.ts'
 import { nsdapKarteiAdapter } from './adapters/nsdap-kartei.ts'
 import { linkOutBuilders } from './adapters/linkouts.ts'
-import { createLocalAdapter } from './adapters/local.ts'
+import { gedenkbuchAdapter } from './adapters/gedenkbuch.ts'
 import type { LinkOutBuilder } from './lib/gateway.ts'
 import type { ArchiveAdapter, ProviderInfo } from './types.ts'
 
@@ -29,11 +29,7 @@ import type { ArchiveAdapter, ProviderInfo } from './types.ts'
 export const recordProviders: ArchiveAdapter[] = [
   ehriAdapter,
   arcinsysAdapter,
-  createLocalAdapter(
-    'gedenkbuch',
-    'Bundesarchiv Gedenkbuch',
-    'the local copy holds no entries: import a CSV export with `search.mjs gedenkbuch-import <file>`',
-  ),
+  gedenkbuchAdapter,
   shoahFrankfurtAdapter,
   yadVashemAdapter,
   jmfCollectionAdapter,
