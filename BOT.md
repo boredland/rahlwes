@@ -141,3 +141,6 @@ fehlgeschlagenen Schritt blind.
 - **„Such mal in den Archiven nach …“ / „Gibt es neue Ausschreibungen?“:** Das sind keine
   Änderungen an der Website, sondern die Skills `archivsuche`, `suchabo` und
   `ausschreibungen`. Sie laufen auf deinem Rechner; nichts davon wird veröffentlicht.
+- **„War … in der NSDAP?“ / „Such in der NSDAP-Kartei nach …“:** der Skill `nsdap-kartei`.
+  Treffer sind gelesene Karteikarten, keine Belege für eine bestimmte Person; lies das Bild,
+  bevor du etwas weitergibst.

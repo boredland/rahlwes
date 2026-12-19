@@ -75,7 +75,8 @@ employer merely scanned the mail.
 
 The archive search and the Ausschreibungen are not admin pages any more: both run
 locally as skills (`.claude/skills/archivsuche/`, `.claude/skills/ausschreibungen/`),
-see [Archive search](#archive-search) and [Ausschreibungen](#ausschreibungen).
+see [Archive search](#archive-search) and [Ausschreibungen](#ausschreibungen). So does the
+search in the NSDAP membership cards ([NSDAP membership cards](#nsdap-membership-cards)).
 
 Unauthenticated requests redirect to the GitHub login (pages) or answer `401` (APIs).
 The API routes sit behind Astro's CSRF check, so a manual `curl` needs
@@ -356,6 +357,35 @@ machine all nine passed on 2026-12-19.
 
 The `Archivquellen prüfen` workflow runs it daily at 06:00 UTC, so upstream breakage
 surfaces as a failed scheduled run rather than as an empty result page weeks later.
+
+## NSDAP membership cards
+
+The `nsdap-kartei` skill (`.claude/skills/nsdap-kartei/`) finds a person in NARA's
+digitised NSDAP master file (series 12044361: Ortsgruppenkartei `MFOK`, 2,275 rolls, and
+Zentralkartei `MFKL`, 3,168 rolls, about 3,000 frames each). It runs locally, needs no
+credentials, and changes nothing on the site.
+
+- **Data.** NARA's own per-page OCR text (`catalog.archives.gov/proxy/extractedText/<naId>`,
+  random access with `page`/`limit`) and the TIFFs under `/medialz/…`. There is no full-text
+  search over the rolls through that proxy. The roll list (`rollen.tsv`) comes from
+  `proxy/records/search?ancestorNaId=12044361&abbreviated=true`. NARA hangs over IPv6 here,
+  so the script forces IPv4.
+- **Narrowing.** Each series is alphabetical across all its rolls (the letter in a roll name
+  is not the initial). Bisection runs over roll starts and then over 40-page blocks. A
+  block's key is the majority prefix of the name words on its cards, voted on word tails
+  because NARA misreads initials (Fraktur I as F/L/J, Krebs as Hrebs), and extended by the
+  first name because long surnames are sorted by first name. MFOK files spelling variants
+  together (Hermann/Herrmann). When a first pass finds no surname, a second pass treats that
+  Kölner-phonetic group as "before".
+- **Cards.** A frame often holds two cards of different people; `splitCards` keeps them
+  apart, and fields are only ever read from one card. Fields from NARA's text are guesses
+  marked `[?]`. `bild` fetches the TIFF, crops it to the card with sharp and saves a JPEG
+  for the bot to read itself.
+- **Origin.** The approach comes from the private nzs project. Its transcription API (D1) is
+  offline, and its Gemma/Mistral OCR needs keys this skill does not use.
+- **Tests.** `test/nsdap-kartei.test.ts` runs offline against real NARA OCR text in
+  `test/fixtures/nsdap-kartei/`. Tested live in Dec 2026: 9 of 12 name/series probes found
+  the card. Very common surnames (Müller) are the weak spot; see the skill's *Grenzen*.
 
 ## Ausschreibungen
 
