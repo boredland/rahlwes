@@ -1,10 +1,7 @@
 ---
 import ContentImage from '@components/ContentImage.astro'
-import { MOTTO, MOTTO_DURATION } from '@components/hero-motto'
-import type { Locale } from '@i18n/config'
 
 interface Props {
-  locale: Locale
   heading: string
   text: string
   ctaLabel: string
@@ -13,25 +10,11 @@ interface Props {
   secondaryHref?: string
   src?: string | null
   alt?: string
-  /** A cut-out drawing laid over the portrait's corner; decorative, so it carries no alt text. */
-  accent?: string
 }
 
-const { locale, heading, text, ctaLabel, ctaHref, secondaryLabel, secondaryHref, src, alt = '', accent }: Props = Astro.props
-
-// The pencil's path is measured on this one drawing (its tip sits at 87.7% / 83.3% of the
-// canvas); another accent gets no motto rather than a pencil that misses the line. The motto
-// is placed on the floor of this portrait, under her sandals; a new portrait needs a new place
-// (scripts/build-hero-motto.py).
-const PENCIL = '/uploads/museen-recherchen.webp'
-const writes = accent === PENCIL
-const motto = MOTTO[locale]
-// Generated per language and emitted only for the page's own: the pencil visits every point of
-// the letters, so its keyframes are long.
-const pencilCss = `@media (prefers-reduced-motion: no-preference){.hero .accent.writes{animation:pencil ${MOTTO_DURATION}s 1s linear both}${motto.keyframes}}`
+const { heading, text, ctaLabel, ctaHref, secondaryLabel, secondaryHref, src, alt = '' }: Props = Astro.props
 ---
 
-{writes && <style is:inline set:html={pencilCss} />}
 <section class="hero">
   <div class="container">
     <div class="grid grid-cols-1 items-center gap-12 lg:grid-cols-[1.1fr_1fr] lg:gap-24">
@@ -58,22 +41,6 @@ const pencilCss = `@media (prefers-reduced-motion: no-preference){.hero .accent.
           sizes="(min-width: 1024px) 40vw, 90vw"
           loading="eager"
         />
-        {
-          writes && (
-            <svg class="scribble" viewBox="0 0 100 150" aria-hidden="true" focusable="false">
-              {motto.paths.map((path) => (
-                <path pathLength="1" d={path.d} style={`--start:${path.start}s;--length:${path.length}s`} />
-              ))}
-            </svg>
-          )
-        }
-        {
-          accent && (
-            <div class:list={['accent', { writes }]} aria-hidden="true">
-              <ContentImage src={accent} alt="" widths={[160, 280, 400]} sizes="(min-width: 64rem) 14rem, 9rem" />
-            </div>
-          )
-        }
       </div>
     </div>
   </div>
@@ -135,67 +102,8 @@ const pencilCss = `@media (prefers-reduced-motion: no-preference){.hero .accent.
     block-size: auto;
   }
 
-  .accent {
-    position: absolute;
-    inset-block-end: -2rem;
-    inset-inline-start: -3rem;
-    inline-size: clamp(7rem, 30%, 11rem);
-    pointer-events: none;
-
-    :global(img) {
-      display: block;
-      inline-size: 100%;
-      block-size: auto;
-    }
-
-    // Off the 390px viewport the pencil would hang past the gutter.
-    @media (max-width: 47.99rem) {
-      inset-inline-start: -0.75rem;
-      inset-block-end: -1.5rem;
-      inline-size: 5.5rem;
-    }
-
-    // The writing pencil is placed in container units, so its tip lands on the start of the
-    // stroke at every width: 100cqi is the frame's width and the portrait is 2:3, which is the
-    // 100 x 150 viewBox of the stroke. Tip at 32 x (0.877, 0.833) from the box's corner.
-    &.writes {
-      inset-block-end: -1.3cqi;
-      inset-inline-start: -5cqi;
-      inline-size: 32cqi;
-      transform-origin: 87.7% 83.3%;
-    }
-  }
-
-  .frame:has(.writes) {
-    container-type: inline-size;
-  }
-
-  // With reduced motion the motto stands written and the pencil rests.
-  .scribble {
-    position: absolute;
-    inset: 0;
-    inline-size: 100%;
-    block-size: 100%;
-    overflow: visible;
-    pointer-events: none;
-
-    path {
-      fill: none;
-      // The pencil's own orange, sampled from the drawing.
-      stroke: #ed6e19;
-      stroke-width: 0.9;
-      stroke-linecap: round;
-      stroke-linejoin: round;
-      // A gap longer than the stroke: with a gap of 1, offset 1 leaves a zero-length dash at
-      // the end, which a round cap paints as a dot before the letter is written.
-      stroke-dasharray: 1 2;
-      stroke-dashoffset: 0;
-    }
-  }
-
   @media (prefers-reduced-motion: no-preference) {
-    .copy > *,
-    .frame {
+    .copy > * {
       animation: rise 0.7s var(--ease-smooth-out) both;
     }
 
@@ -207,27 +115,9 @@ const pencilCss = `@media (prefers-reduced-motion: no-preference){.hero .accent.
       animation-delay: 0.16s;
     }
 
-    .frame {
-      animation-delay: 0.12s;
-    }
-
-    // Runs once, after the frame has settled: the pencil lifts, moves to the floor and writes
-    // the motto, lifts and returns (its keyframes are in pencilCss). Each stroke's ink runs in
-    // the window the pencil spends on it, linear like the pencil, whose points are spaced by arc
-    // length, so the tip stays on the growing line. Only transforms and a dash offset move, so
-    // nothing reflows and the portrait's paint is not held back.
-    .scribble path {
-      animation: ink var(--length) calc(1s + var(--start)) linear both;
-    }
-
-    @keyframes ink {
-      from {
-        stroke-dashoffset: 1;
-      }
-    }
-
-    // Movement only, no fade: the heading and the portrait are the largest paint on the page,
-    // and starting them at opacity 0 held back what the visitor (and LCP) sees by ~0.8 s.
+    // Movement only, no fade: the heading is the largest paint on the page, and starting it at
+    // opacity 0 held back what the visitor (and LCP) sees by ~0.8 s. The portrait stays still
+    // (the owner's wish, 2026-12-19).
     @keyframes rise {
       from {
         transform: translateY(var(--distance-medium));
