@@ -22,6 +22,7 @@ import {
   type SceneId,
   type SearchTerm,
 } from './state'
+import { canSound, effect, hush, isOn, music, setOn, wake } from './sound'
 import type { GameText } from './text/de'
 
 interface PageData {
@@ -60,10 +61,30 @@ const speech = h('p', { 'aria-live': 'polite', class: 'speech' })
 function say(message: string, tone: 'plain' | 'good' | 'bad' = 'plain') {
   speech.textContent = message
   speech.dataset.tone = tone
+  if (tone !== 'plain') effect(tone)
 }
 
 const button = (label: string, onclick: () => void, props: Record<string, unknown> = {}) =>
   h('button', { type: 'button', onclick, ...props }, label)
+
+const speaker = (on: boolean) =>
+  `<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 9h4l6-5v16l-6-5H3z"/><path class="line" d="${on ? 'M16 9q2.4 3 0 6M18.6 6.5q4.6 5.5 0 11' : 'M16 9l6 6M22 9l-6 6'}"/></svg>`
+
+/** One button for all scenes: they are rebuilt on every step, and a level moves it to where the player looks. */
+const soundButton = h('button', { type: 'button', class: 'quiet sound', onclick: () => toggleSound() })
+
+function drawSound() {
+  soundButton.innerHTML = speaker(isOn())
+  soundButton.setAttribute('aria-label', isOn() ? t.soundOff : t.soundOn)
+  soundButton.title = isOn() ? t.soundOff : t.soundOn
+}
+
+function toggleSound() {
+  setOn(!isOn())
+  drawSound()
+  // Kept in the history entry, which survives a reload and stores nothing on the device.
+  history.replaceState({ muted: !isOn() }, '')
+}
 
 /** The way on appears where the player is looking, and takes the focus the solved puzzle just lost. */
 function offerNext(place: HTMLElement, step: number, label = t.next) {
@@ -113,7 +134,10 @@ const scenes: Record<SceneId, (place: HTMLElement, step: number) => void> = {
       stage.replaceChildren(
         h('div', { class: 'art', html: attic() }),
         spot(pot, 'at-pot', turn),
-        ...(Object.entries(rest) as [keyof typeof rest, string][]).map(([id, label]) => spot(label, `at-${id}`, () => say(s.says[id]))),
+        ...(Object.entries(rest) as [keyof typeof rest, string][]).map(([id, label]) => spot(label, `at-${id}`, () => {
+            effect('tick')
+            say(s.says[id])
+          })),
       )
     }
 
@@ -283,6 +307,7 @@ const scenes: Record<SceneId, (place: HTMLElement, step: number) => void> = {
       const toggle = h('button', { type: 'button', 'aria-pressed': 'false', html: bagIcons[item] })
       add(toggle, h('span', {}, s.items[item]))
       toggle.addEventListener('click', () => {
+        effect('tick')
         const on = !packed.has(item)
         if (on) packed.add(item)
         else packed.delete(item)
@@ -381,6 +406,7 @@ const scenes: Record<SceneId, (place: HTMLElement, step: number) => void> = {
 
     for (const id of CLAIM_IDS) {
       const claim = button(s.claims[id], () => {
+        effect('tick')
         picked = id
         for (const [other, node] of claims) node.setAttribute('aria-pressed', String(other === id))
         say(s.pickPin)
@@ -417,13 +443,17 @@ const scenes: Record<SceneId, (place: HTMLElement, step: number) => void> = {
 function level(place: HTMLElement, step: number, id: 'flood' | 'stacks') {
   const j = text.jump
   const s = text[id]
-  const lift = (props = {}) => button(j.lift, finish, { class: 'quiet', title: j.liftNote, ...props })
+  const ride = () => {
+    effect('lift')
+    finish()
+  }
+  const lift = (props = {}) => button(j.lift, ride, { class: 'quiet', title: j.liftNote, ...props })
   const canvas = h('canvas', { role: 'img', 'aria-label': j.canvas })
   const stage = h('div', { class: 'stage jump', tabindex: -1 }, canvas)
   const status = h('p', { class: 'hud' })
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
   const play = button(j.play, start, reduced ? { class: 'quiet' } : {})
-  const ways = [play, reduced ? button(j.lift, finish) : lift()]
+  const ways = [play, reduced ? button(j.lift, ride) : lift()]
   const card = h(
     'div',
     { class: 'card' },
@@ -451,7 +481,7 @@ function level(place: HTMLElement, step: number, id: 'flood' | 'stacks') {
   }
   const pads = h('div', { class: 'pads', hidden: true }, hold(j.left, '◀', 'left'), hold(j.right, '▶', 'right'), hold(j.up, '▲', 'jump'))
   const under = h('p', { class: 'actions', hidden: true }, lift())
-  add(place, status, stage, pads, under)
+  add(place, h('div', { class: 'hud-row' }, status, canSound() && soundButton), stage, pads, under)
 
   const KEYS: Record<string, 'left' | 'right' | 'jump'> = {
     ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right', ArrowUp: 'jump', KeyW: 'jump', Space: 'jump',
@@ -460,6 +490,7 @@ function level(place: HTMLElement, step: number, id: 'flood' | 'stacks') {
     if (!running || event.ctrlKey || event.metaKey || event.altKey) return
     // Space on a focused button must still press that button.
     if (event.code === 'Space' && (event.target as HTMLElement).closest?.('button, a, summary, input')) return
+    if (event.key.toLowerCase() === 'm' && event.type === 'keydown' && !event.repeat) return toggleSound()
     if (event.code === 'Escape' && event.type === 'keydown') return pause()
     const key = KEYS[event.code]
     if (!key || stage.querySelector('.card')) return
@@ -471,9 +502,11 @@ function level(place: HTMLElement, step: number, id: 'flood' | 'stacks') {
   function pause() {
     if (!running || stage.querySelector('.card')) return
     running.pause(true)
+    hush(true)
     const resume = button(j.resume, () => {
       stage.querySelector('.card')?.remove()
       running?.pause(false)
+      hush(false)
       stage.focus({ preventScroll: true })
     })
     add(stage, h('div', { class: 'card' }, h('p', {}, h('strong', {}, j.paused)), h('p', { class: 'actions' }, resume, lift())))
@@ -503,10 +536,11 @@ function level(place: HTMLElement, step: number, id: 'flood' | 'stacks') {
     addEventListener('blur', pause)
     document.addEventListener('visibilitychange', onHide)
     stage.focus({ preventScroll: true })
-    status.scrollIntoView({ block: 'start' })
+    status.parentElement!.scrollIntoView({ block: 'start' })
   }
 
   leave = () => {
+    hush(false)
     running?.stop()
     running = undefined
     removeEventListener('keydown', onKey)
@@ -583,6 +617,14 @@ function scene(step: number) {
   scenes[id](place, step)
 }
 
+/** Quieter in the reading room, of course. */
+function tuneFor(step: number): Parameters<typeof music> {
+  const id = SCENES[step - 1]
+  if (id === 'flood' || id === 'stacks') return [id]
+  if (step === LAST_STEP) return ['finale']
+  return ['archive', id === 'reading' ? 0.4 : 1]
+}
+
 function render(focus: boolean) {
   leave?.()
   leave = undefined
@@ -590,6 +632,8 @@ function render(focus: boolean) {
   if (step === 0) title()
   else if (step === LAST_STEP) ending()
   else scene(step)
+  if (canSound() && !soundButton.isConnected) root.insertBefore(soundButton, root.firstChild)
+  music(...tuneFor(step))
   if (!focus) return
   root.scrollIntoView({ block: 'start' })
   root.querySelector<HTMLElement>('h1')!.focus({ preventScroll: true })
@@ -598,9 +642,14 @@ function render(focus: boolean) {
 function go(step: number) {
   const hash = hashFromStep(step)
   // An empty hash cannot be set without a reload or a stray `#`, so the address is written directly.
-  history.pushState(null, '', hash || location.pathname)
+  history.pushState({ muted: !isOn() }, '', hash || location.pathname)
+  effect('page')
   render(true)
 }
 
+if ((history.state as { muted?: boolean } | null)?.muted) setOn(false)
+drawSound()
 addEventListener('popstate', () => render(true))
+// Before the button's own handler, so the very click that starts the game is already heard.
+for (const type of ['click', 'keydown']) root.addEventListener(type, (event) => soundButton.contains(event.target as Node) || wake(), true)
 render(false)

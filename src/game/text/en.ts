@@ -10,7 +10,7 @@ export const en: GameText = {
     'And in an attic stands a teapot nobody can place. Something is brewing.',
   ],
   disclaimer: 'The pot, the people, the street, the archive and the shelfmarks are invented. The research steps are real.',
-  duration: 'Takes 10 to 15 minutes. Mouse, keyboard or fingers. No sound.',
+  duration: 'Takes 10 to 15 minutes. Mouse, keyboard or fingers. With music; the button at the top right turns it off.',
   noscript: 'This game needs JavaScript. You can also do without it: an article in the journal explains the research step by step.',
 
   ui: {
@@ -24,13 +24,15 @@ export const en: GameText = {
     restart: 'Start again',
     choose: 'Please choose',
     check: 'Check',
+    soundOff: 'Turn sound off',
+    soundOn: 'Turn sound on',
   },
 
   jump: {
     play: 'Jump in',
     lift: 'Take the lift',
     liftNote: 'The lift skips this level. All you miss is paper clips.',
-    controls: 'Arrow keys to run, space to jump. On a phone, use the buttons below the picture. Esc pauses the game.',
+    controls: 'Arrow keys to run, space to jump. On a phone, use the buttons below the picture. Esc pauses the game, M turns the sound off and on.',
     stomp: 'Index cards and stamps: jump on them.',
     tea: 'A cup of tea makes you unstoppable for a few seconds.',
     left: 'Left',

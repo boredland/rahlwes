@@ -8,6 +8,7 @@
   --g-paper: #fffaf3;
   --g-dark: #2d2a29;
 
+  position: relative;
   color-scheme: light;
   max-inline-size: 60rem;
   margin: var(--space-l) auto var(--space-2xl);
@@ -734,6 +735,43 @@
       inline-size: 100%;
       block-size: 100%;
       font-family: var(--font-family-default);
+    }
+  }
+
+  .sound {
+    position: absolute;
+    inset-block-start: 0.5rem;
+    inset-inline-end: 0.5rem;
+    z-index: 2;
+    display: grid;
+    place-items: center;
+    inline-size: 44px;
+    padding: 0;
+    border-color: transparent;
+
+    svg {
+      inline-size: 26px;
+      fill: currentcolor;
+    }
+
+    .line {
+      fill: none;
+      stroke: currentcolor;
+      stroke-width: 2.2;
+    }
+  }
+
+  // During a level the top of the page is scrolled away, so the button sits in the line above the picture.
+  .hud-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-xs);
+    min-block-size: 44px;
+
+    .sound {
+      position: static;
+      flex: none;
     }
   }
 

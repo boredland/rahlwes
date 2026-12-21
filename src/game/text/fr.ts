@@ -10,7 +10,7 @@ export const fr: GameText = {
     'Et dans un grenier se trouve une théière dont plus personne ne connaît l’origine. Une histoire à laisser infuser.',
   ],
   disclaimer: 'La théière, les personnes, la rue, les archives et les cotes sont inventées. Les étapes de la recherche sont réelles.',
-  duration: 'Durée : 10 à 15 minutes. Souris, clavier ou doigts. Sans son.',
+  duration: 'Durée : 10 à 15 minutes. Souris, clavier ou doigts. Avec musique, à couper en haut à droite.',
   noscript: 'Ce jeu a besoin de JavaScript. Un article du journal explique aussi la recherche étape par étape.',
 
   ui: {
@@ -24,13 +24,15 @@ export const fr: GameText = {
     restart: 'Recommencer',
     choose: 'Veuillez choisir',
     check: 'Vérifier',
+    soundOff: 'Couper le son',
+    soundOn: 'Activer le son',
   },
 
   jump: {
     play: 'Sauter',
     lift: 'Prendre l’ascenseur',
     liftNote: 'L’ascenseur saute ce niveau. Vous ne manquez que des trombones.',
-    controls: 'Flèches pour courir, espace pour sauter. Sur un téléphone, les boutons sous l’image. Échap met le jeu en pause.',
+    controls: 'Flèches pour courir, espace pour sauter. Sur un téléphone, les boutons sous l’image. Échap met le jeu en pause, M coupe et remet le son.',
     stomp: 'Fiches et tampons : sautez dessus.',
     tea: 'Une tasse de thé vous rend invincible pendant quelques secondes.',
     left: 'À gauche',

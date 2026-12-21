@@ -133,10 +133,13 @@ footer picture and from the 404 page, is `noindex` and is not in the sitemap.
 | Level maps, as characters | `src/game/levels.ts` |
 | Movement; everything that happens in a level | `src/game/physics.ts`, `src/game/sim.ts` |
 | Canvas drawing; scenes; drawings | `src/game/platformer.ts`, `main.ts`, `art.ts` |
+| Tunes, written as notes; synthesiser, effects and mute | `src/game/music.ts`, `sound.ts` |
 | Tests, which play both levels to the end | `test/game.test.ts`, `test/game/` |
 
 No engine and no dependency; the script loads on these two pages only. Progress is in the
-address (`#szene-4`), so nothing is stored on the visitor's device.
+address (`#szene-4`), so nothing is stored on the visitor's device. There are no audio files: the
+browser computes music and effects (Web Audio) after the first click. Mute lives in the history entry,
+so it survives a reload but not a new visit.
 
 The Kurrent line and alphabet (`src/game/kurrent.json`) are outlines from the font "Wiegel
 Kurrent" by Peter Wiegel. The font file names CC BY 3.0 DE; the licence text in its download

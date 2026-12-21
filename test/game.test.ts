@@ -4,6 +4,7 @@ import { LEVELS, type Entity } from '../src/game/levels'
 import { createSim, stepSim } from '../src/game/sim'
 import { BAG_ITEMS, BAG, LAST_STEP, MARKS, MARK_IDS, SCENES, bagMistakes, factsAt, hashFromStep, readName, search, stepFromHash } from '../src/game/state'
 import { gameText } from '../src/game/text'
+import { TUNES, hertz, midi, soundsAt, type Tune } from '../src/game/music'
 
 const FRAMES = 6
 const MOVES: Input[] = [-1, 0, 1].flatMap((dir) => [false, true].map((jump) => ({ left: dir < 0, right: dir > 0, jump })))
@@ -217,5 +218,34 @@ describe.each(Object.entries(gameText))('wording (%s)', (_, text) => {
     const facts = Object.fromEntries(SCENES.map((id) => [id, text[id].facts])) as Record<(typeof SCENES)[number], string[]>
     expect(factsAt(facts, 1)).toEqual([])
     expect(factsAt(facts, 7)).toHaveLength(6)
+  })
+})
+
+describe('music', () => {
+  it('knows its notes', () => {
+    expect(midi('A4')).toBe(69)
+    expect(midi('Bb4')).toBe(midi('A#4'))
+    expect(hertz(81)).toBeCloseTo(880)
+  })
+
+  it.each(Object.entries(TUNES) as [string, Tune][])('%s has eight quavers in every bar and a chord for each', (_, tune) => {
+    expect(tune.chords.split(' ')).toHaveLength(tune.lead.length)
+    expect(tune.lead.length % tune.beat.length).toBe(0)
+    for (const bar of [...tune.lead, ...tune.beat]) expect(bar.split(' ')).toHaveLength(8)
+    const pitches = Array.from({ length: tune.lead.length * 8 }, (_, step) => soundsAt(tune, step)).flat().filter((s) => s.kind !== 'beat')
+    for (const { note } of pitches) {
+      expect(note).toBeGreaterThanOrEqual(midi('C2'))
+      expect(note).toBeLessThanOrEqual(midi('C6'))
+    }
+  })
+
+  it.each(Object.entries(TUNES) as [string, Tune][])('%s starts most bars on a note of the chord', (_, tune) => {
+    const fits = tune.lead.filter((_, bar) => {
+      const now = soundsAt(tune, bar * 8)
+      const lead = now.find((s) => s.kind === 'lead')!.note as number
+      const chord = soundsAt(tune, bar * 8 + 2).filter((s) => s.kind === 'chord').map((s) => (s.note as number) % 12)
+      return chord.includes(lead % 12)
+    })
+    expect(fits.length / tune.lead.length).toBeGreaterThanOrEqual(0.7)
   })
 })

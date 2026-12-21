@@ -354,6 +354,7 @@ See *The game* in the README for the files.
   game text through it.
 - **A level change needs its tests.** They play the maps with the real rules. The first map let a
   player drop past a filter and never get back; the boards after each filter are that way back.
+- **The tunes are original.** Do not quote the film's march or any other known melody in `music.ts`.
 - `Element.append` is typed by the Workers' HTMLRewriter here. Use `add()` in `main.ts`.
 
 ## Translations go through the translate skill

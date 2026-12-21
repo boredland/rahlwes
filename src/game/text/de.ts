@@ -7,7 +7,7 @@ export const de = {
     'Und auf einem Dachboden steht eine Kanne, von der niemand mehr weiß, woher sie kommt. Das kanne doch nicht wahr sein.',
   ],
   disclaimer: 'Kanne, Personen, Straße, Archiv und Signaturen sind erfunden. Die Arbeitsschritte sind echt.',
-  duration: 'Dauer: 10 bis 15 Minuten. Maus, Tastatur oder Finger. Ohne Ton.',
+  duration: 'Dauer: 10 bis 15 Minuten. Maus, Tastatur oder Finger. Mit Musik, oben rechts abschaltbar.',
   noscript: 'Dieses Spiel braucht JavaScript. Ohne geht es auch: Der Artikel „So recherchieren Sie zu verfolgten Frankfurter Familien“ im Journal erklärt die Recherche Schritt für Schritt.',
 
   ui: {
@@ -21,13 +21,15 @@ export const de = {
     restart: 'Von vorn beginnen',
     choose: 'Bitte wählen',
     check: 'Prüfen',
+    soundOff: 'Ton ausschalten',
+    soundOn: 'Ton einschalten',
   },
 
   jump: {
     play: 'Losspringen',
     lift: 'Aufzug nehmen',
     liftNote: 'Der Aufzug überspringt das Level. Sie verpassen nur Büroklammern.',
-    controls: 'Pfeiltasten zum Laufen, Leertaste zum Springen. Auf dem Handy die Knöpfe unter dem Bild. Esc hält das Spiel an.',
+    controls: 'Pfeiltasten zum Laufen, Leertaste zum Springen. Auf dem Handy die Knöpfe unter dem Bild. Esc hält das Spiel an, M schaltet den Ton aus und ein.',
     stomp: 'Karteikarten und Stempel: draufspringen.',
     tea: 'Eine Tasse Tee macht Sie für ein paar Sekunden unaufhaltsam.',
     left: 'Nach links',

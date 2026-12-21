@@ -3,6 +3,7 @@ import { LEVELS, type Entity, type Level } from './levels'
 import { BALL_RADIUS, createSim, stepSim, type Sim, type SimEvent } from './sim'
 import type { GameText } from './text/de'
 import { images, ink } from './art'
+import { effect } from './sound'
 
 export interface Hud {
   clips: number
@@ -77,6 +78,7 @@ export function runLevel({ canvas, id, text, onHud, onSay, onDone }: Options): R
   const pop = (x: number, y: number, word = words[wordAt++ % words.length]) => pops.push({ x, y, word, age: 0 })
 
   function react(event: SimEvent) {
+    effect(event.type)
     switch (event.type) {
       case 'stomp':
       case 'smash':
@@ -519,7 +521,10 @@ export function runLevel({ canvas, id, text, onHud, onSay, onDone }: Options): R
       owed += dt
       while (owed >= STEP) {
         owed -= STEP
+        const vy = sim.body.vy
         stepSim(sim, input)
+        // Stomps, springs and bumps also throw the player up, and have sounds of their own.
+        if (vy - sim.body.vy > 300 && !sim.events.length) effect('jump')
         sim.events.forEach(react)
         if (sim.done) break
       }
