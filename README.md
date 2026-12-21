@@ -120,6 +120,29 @@ request for them is handed back to Assets. The seven articles that were in the o
 feeds keep their Squarespace guids (`LEGACY_GUIDS` in `src/journal-feed.ts`), so
 existing subscribers do not see them again as new.
 
+## The game (easter egg)
+
+`/raiders-of-the-lost-arcinsys/` and `/en/…` are a small point-and-click game with two jump
+levels that teaches how archival research works. It is reached from the left figure in the
+footer picture and from the 404 page, is `noindex` and is not in the sitemap.
+
+| Piece | Where |
+| --- | --- |
+| All wording, one file per language (not in Keystatic) | `src/game/text/` |
+| Puzzle rules, search outcomes, reading room bag | `src/game/state.ts` |
+| Level maps, as characters | `src/game/levels.ts` |
+| Movement; everything that happens in a level | `src/game/physics.ts`, `src/game/sim.ts` |
+| Canvas drawing; scenes; drawings | `src/game/platformer.ts`, `main.ts`, `art.ts` |
+| Tests, which play both levels to the end | `test/game.test.ts`, `test/game/` |
+
+No engine and no dependency; the script loads on these two pages only. Progress is in the
+address (`#szene-4`), so nothing is stored on the visitor's device.
+
+The Kurrent line and alphabet (`src/game/kurrent.json`) are outlines from the font "Wiegel
+Kurrent" by Peter Wiegel. The font file names CC BY 3.0 DE; the licence text in its download
+is a share-alike version. Both allow commercial use with credit, which the ending gives. Treat
+the outlines as CC BY-SA and keep the credit.
+
 ## Newsletter
 
 Self-hosted, no third-party mailing platform. Editorial instructions are in

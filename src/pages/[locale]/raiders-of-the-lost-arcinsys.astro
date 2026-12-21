@@ -1,0 +1,12 @@
+---
+import GamePage from '@layouts/GamePage.astro'
+import { defaultLocale, publishedLocales, type Locale } from '@i18n/config'
+
+export function getStaticPaths() {
+  return publishedLocales.filter((locale) => locale !== defaultLocale).map((locale) => ({ params: { locale } }))
+}
+
+const locale = Astro.params.locale as Locale
+---
+
+<GamePage locale={locale} />

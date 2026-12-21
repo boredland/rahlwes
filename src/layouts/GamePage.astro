@@ -1,0 +1,36 @@
+---
+import '../game/game.scss'
+import DefaultLayout from '@layouts/DefaultLayout.astro'
+import { localizePath, type Locale } from '@i18n/config'
+import { gameText } from '../game/text'
+
+interface Props {
+  locale: Locale
+}
+
+const { locale } = Astro.props
+const text = gameText[locale]
+
+// Only this language is sent; the script reads it from the page instead of importing all three.
+const data = {
+  text,
+  links: {
+    article: localizePath('/journal/familienerforschen/', locale),
+    service: localizePath('/archivrecherche/', locale),
+  },
+}
+---
+
+{/* An easter egg: found through the footer and the 404 page, so it stays out of search engines. */}
+<DefaultLayout title={text.title} description={text.description} noindex>
+  <div class="container">
+    <div id="game" class="game">
+      <h1>{text.title}</h1>
+      <noscript><p>{text.noscript} <a href={data.links.article}>{text.ending.article}</a></p></noscript>
+    </div>
+  </div>
+  <script id="game-data" type="application/json" is:inline set:html={JSON.stringify(data).replaceAll('<', '\\u003c')} />
+  <script>
+    import '../game/main'
+  </script>
+</DefaultLayout>

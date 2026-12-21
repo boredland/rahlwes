@@ -338,6 +338,23 @@ Run it after changing the mark (`src/utils/logo-shapes.ts`), the colours in that
 - No French page: French is hidden, and a page missing in one language simply has no URL there
   (as `impressum` and `datenschutz`).
 
+## The game: what must stay true
+
+See *The game* in the README for the files.
+
+- **Everything in it is invented and stays clear of 1933 to 1945.** Names, street, archive (AGG) and
+  shelfmark were searched for on 2026-12-21 without a match (Kalliope did not answer). The first
+  surname, Kannengießer, was dropped because a ceramics firm is called Kannegießer. Search again before
+  adding a name. No portrait from the illustrations gets an invented name.
+- **The facts are real.** Bag and handling rules come from the Hausordnung (§ 4) and the
+  Lesesaalordnung of the Hessisches Landesarchiv, read on 2026-12-21; "pencil only" is a rule of
+  other archives, hence "in vielen Lesesälen". The rest is from `familienerforschen.mdx`.
+- **English and French are written, not translated.** The puns do not survive DeepL, so do not run the
+  game text through it.
+- **A level change needs its tests.** They play the maps with the real rules. The first map let a
+  player drop past a filter and never get back; the boards after each filter are that way back.
+- `Element.append` is typed by the Workers' HTMLRewriter here. Use `add()` in `main.ts`.
+
 ## Translations go through the translate skill
 
 German is the source. `npm run translate` handles content; for one-off strings use the

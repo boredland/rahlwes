@@ -1,0 +1,762 @@
+// The game keeps the light scheme on a dark page, like the contact band: it is drawn on paper.
+.game {
+  --g-sky: #b4c7e5;
+  --g-blue: #6673b6;
+  --g-deep: #434d92;
+  --g-orange: #f36f14;
+  --g-brown: #836c5d;
+  --g-paper: #fffaf3;
+  --g-dark: #2d2a29;
+
+  color-scheme: light;
+  max-inline-size: 60rem;
+  margin: var(--space-l) auto var(--space-2xl);
+  padding: clamp(1rem, 3vw, 2rem);
+  background: var(--g-paper);
+  color: var(--g-dark);
+  scroll-margin-block-start: 1rem;
+
+  h1,
+  h3,
+  p,
+  li,
+  label,
+  summary,
+  strong {
+    color: inherit;
+  }
+
+  h1 {
+    margin-block: 0 var(--space-s);
+    font-size: var(--font-size-5);
+    line-height: 1.1;
+
+    &:focus {
+      outline: none;
+    }
+  }
+
+  h3 {
+    margin-block: var(--space-m) var(--space-2xs);
+    font-size: var(--font-size-1);
+  }
+
+  p {
+    max-inline-size: 65ch;
+    margin-block: var(--space-2xs);
+  }
+
+  a {
+    color: var(--g-deep);
+  }
+
+  [hidden] {
+    display: none !important;
+  }
+
+  button {
+    min-block-size: 44px;
+    padding: 0.5rem 1.1rem;
+    border: 2px solid var(--g-dark);
+    border-radius: 0;
+    background: var(--g-dark);
+    color: #fff;
+    font: inherit;
+    font-weight: 700;
+    text-align: start;
+    cursor: pointer;
+    touch-action: manipulation;
+
+    &:hover:not(:disabled) {
+      background: var(--g-deep);
+      border-color: var(--g-deep);
+      color: #fff;
+    }
+
+    &:focus-visible {
+      outline: 3px solid var(--g-orange);
+      outline-offset: 3px;
+    }
+
+    &:disabled {
+      cursor: default;
+      opacity: 1;
+    }
+
+    &.quiet {
+      background: transparent;
+      color: var(--g-dark);
+
+      &:hover {
+        background: var(--g-dark);
+        color: #fff;
+      }
+    }
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-xs);
+    margin-block: var(--space-s);
+  }
+
+  .where,
+  .small {
+    font-size: var(--font-size--1);
+  }
+
+  .where {
+    margin-block: 0;
+    font-weight: 700;
+  }
+
+  .lead {
+    font-size: var(--font-size-1);
+  }
+
+  .subtitle {
+    font-size: var(--font-size-2);
+  }
+
+  // Title page: the figure on the orange ground, looking at the pot on the other side.
+  .cover {
+    position: relative;
+    aspect-ratio: 16 / 7;
+    margin: calc(-1 * clamp(1rem, 3vw, 2rem)) calc(-1 * clamp(1rem, 3vw, 2rem)) var(--space-m);
+    background: linear-gradient(var(--g-sky) 82%, var(--g-orange) 82%);
+    overflow: clip;
+
+    // Any taller and the start button falls below a 900 px window.
+    @media (min-width: 48rem) {
+      aspect-ratio: 16 / 5;
+    }
+  }
+
+  .cover-figure {
+    position: absolute;
+    inset-inline-start: 18%;
+    inset-block-end: 6%;
+    block-size: 76%;
+    inline-size: auto;
+    border-radius: 0;
+  }
+
+  .cover-pot {
+    position: absolute;
+    inset-inline-end: 12%;
+    inset-block-end: 11%;
+    inline-size: 38%;
+
+    @media (min-width: 48rem) {
+      inline-size: 29%;
+    }
+  }
+
+  // What a solved step reveals is scrolled to, and must not end up under the speech bar.
+  .scene > *,
+  .go {
+    scroll-margin-block-end: 9rem;
+  }
+
+  .stage {
+    position: relative;
+    aspect-ratio: 3 / 2;
+    overflow: clip;
+    background: var(--g-sky);
+
+    svg {
+      display: block;
+      inline-size: 100%;
+      block-size: 100%;
+    }
+
+    &:focus {
+      outline: none;
+    }
+
+    &:focus-visible {
+      outline: 3px solid var(--g-orange);
+      outline-offset: 3px;
+    }
+
+    &.wide {
+      aspect-ratio: 1200 / 620;
+      margin-block-end: var(--space-m);
+    }
+  }
+
+  .art {
+    position: absolute;
+    inset: 0;
+  }
+
+  // The places to click are invisible until pointed at or focused; the drawing shows what they are.
+  .spot {
+    position: absolute;
+    min-block-size: 44px;
+    min-inline-size: 44px;
+    padding: 0;
+    border: 3px solid transparent;
+    background: transparent;
+
+    span {
+      position: absolute;
+      inset-inline-start: 50%;
+      inset-block-end: 100%;
+      padding: 0.15rem 0.5rem;
+      background: var(--g-dark);
+      color: #fff;
+      font-size: var(--font-size--1);
+      white-space: nowrap;
+      opacity: 0;
+      translate: -50% 0;
+      pointer-events: none;
+    }
+
+    &:hover:not(:disabled),
+    &:focus-visible {
+      border-color: var(--g-orange);
+      background: rgb(255 255 255 / 0.2);
+
+      span {
+        opacity: 1;
+      }
+    }
+  }
+
+  .at-pot {
+    inset: 50% 34% 18% 36%;
+  }
+
+  .at-trunk {
+    inset: 62% 71% 9% 5%;
+
+    span {
+      translate: -40% 0;
+    }
+  }
+
+  .at-note {
+    inset: 37% 69% 46% 18%;
+  }
+
+  .at-spider {
+    inset: 24% 26.5% 65% 63.5%;
+  }
+
+  .at-clock {
+    inset: 36% 10% 14% 77%;
+  }
+
+  .inscription {
+    position: absolute;
+    border-color: transparent;
+    background: transparent;
+    color: var(--g-deep);
+    font-size: clamp(0.95rem, 3.4vw, 2rem);
+    line-height: 1.1;
+    white-space: nowrap;
+    translate: -50% -50%;
+
+    &[data-state='right'] {
+      border-color: transparent;
+      background: transparent;
+      color: var(--g-dark);
+      text-decoration: underline;
+      text-decoration-color: var(--g-orange);
+      text-decoration-thickness: 3px;
+      text-underline-offset: 0.25em;
+    }
+  }
+
+  .on-mark {
+    inset-block-start: 29%;
+    inset-inline-start: 49%;
+  }
+
+  .on-city {
+    inset-block-start: 50%;
+    inset-inline-start: 49%;
+  }
+
+  .on-year {
+    inset-block-start: 71%;
+    inset-inline-start: 49%;
+  }
+
+  // The ring of the magnifier is centred at 76.8% / 21.4% of its picture; the shift puts it on the spot.
+  .lens {
+    position: absolute;
+    inset-block-start: 88%;
+    inset-inline-start: 92%;
+    inline-size: 62%;
+    max-inline-size: none;
+    block-size: auto;
+    border-radius: 0;
+    // The glass is painted white in the picture; the hole lets the inscription show through it.
+    mask: radial-gradient(ellipse 11% 11% at 76.8% 21.4%, transparent 96%, #000 100%);
+    translate: -76.8% -21.4%;
+    pointer-events: none;
+
+    @media (prefers-reduced-motion: no-preference) {
+      transition:
+        left 0.5s var(--ease-smooth-out),
+        top 0.5s var(--ease-smooth-out);
+    }
+  }
+
+  .choices {
+    display: grid;
+    gap: var(--space-2xs);
+    margin-block: var(--space-xs);
+    padding: 0;
+    list-style: none;
+
+    li {
+      margin: 0;
+      padding: 0;
+
+      &::before,
+      &::marker {
+        content: none;
+      }
+    }
+
+    button {
+      inline-size: 100%;
+      background: #fff;
+      color: var(--g-dark);
+      font-weight: 400;
+    }
+  }
+
+  [data-state='right'],
+  .choices button[data-state='right'] {
+    border-color: var(--g-deep);
+    background: #dfe6f6;
+    color: var(--g-dark);
+  }
+
+  .choices button[data-state='wrong'] {
+    border-style: dashed;
+    color: #5c5350;
+    text-decoration: line-through;
+  }
+
+  .volumes {
+    display: flex;
+    gap: var(--space-xs);
+
+    button {
+      display: grid;
+      place-items: center;
+      padding: 0;
+      inline-size: 5.5rem;
+      block-size: 7.5rem;
+      border-width: 0 0 0 10px;
+      border-color: var(--g-deep);
+      background: var(--g-blue);
+      font-size: var(--font-size-2);
+    }
+
+    button[data-state='right'] {
+      background: var(--g-orange);
+      color: var(--g-dark);
+    }
+  }
+
+  .book {
+    display: grid;
+    gap: 2px;
+    margin-block-start: var(--space-s);
+
+    @media (min-width: 48rem) {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  .page {
+    padding: var(--space-s);
+    background: #f3e9da;
+
+    h3 {
+      margin-block-start: 0;
+    }
+  }
+
+  .printed button {
+    border-width: 0 0 1px;
+    background: transparent;
+    font-size: var(--font-size-0);
+  }
+
+  .mask {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-s);
+    align-items: end;
+    margin-block: var(--space-s);
+    padding: var(--space-s);
+    background: var(--g-sky);
+
+    p {
+      display: grid;
+      gap: 0.25rem;
+      margin: 0;
+    }
+
+    label {
+      font-weight: 700;
+    }
+
+    input,
+    select {
+      min-block-size: 44px;
+      padding: 0.4rem 0.6rem;
+      border: 2px solid var(--g-dark);
+      border-radius: 0;
+      background: #fff;
+      color: var(--g-dark);
+      font: inherit;
+      // Below 16 px iOS zooms the page into the field.
+      font-size: max(1rem, 16px);
+    }
+
+    input[inputmode] {
+      inline-size: 6rem;
+    }
+  }
+
+  .hits button {
+    display: grid;
+    gap: 0.15rem;
+
+    @media (min-width: 40rem) {
+      grid-template-columns: 10rem 1fr auto;
+      gap: var(--space-s);
+    }
+  }
+
+  .parts {
+    padding-inline-start: 1.2rem;
+    list-style: square;
+  }
+
+  .bag {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr));
+    gap: var(--space-2xs);
+
+    button {
+      display: grid;
+      justify-items: center;
+      gap: 0.4rem;
+      padding: var(--space-xs);
+      border-color: transparent;
+      background: var(--g-sky);
+      color: var(--g-dark);
+      font-weight: 400;
+      text-align: center;
+
+      &:hover:not(:disabled) {
+        border-color: var(--g-dark);
+        background: var(--g-sky);
+        color: var(--g-dark);
+      }
+
+      &[aria-pressed='true'] {
+        border-color: var(--g-dark);
+        background: #fff;
+        font-weight: 700;
+      }
+    }
+
+    svg {
+      inline-size: 4rem;
+      block-size: 4rem;
+    }
+  }
+
+  .sheet {
+    margin-block: var(--space-s);
+    padding: var(--space-xs);
+    background: #f3e9da;
+    color: #3a2d25;
+    // On a phone the line would shrink to hairlines; it scrolls sideways instead.
+    overflow-x: auto;
+
+    svg {
+      display: block;
+      min-inline-size: 44rem;
+      inline-size: 100%;
+      block-size: auto;
+    }
+  }
+
+  .chart {
+    ul {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(4.2rem, 1fr));
+      gap: 2px;
+      padding: 0;
+      list-style: none;
+    }
+
+    li {
+      margin: 0;
+      padding: 0.25rem;
+      background: #fff;
+      font-weight: 700;
+      text-align: center;
+
+      &::before {
+        content: none;
+      }
+    }
+
+    svg {
+      display: block;
+      inline-size: 100%;
+      block-size: 3.4rem;
+    }
+  }
+
+  .letters {
+    display: flex;
+    flex-wrap: wrap;
+    flex-basis: 100%;
+    gap: 3px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    li {
+      min-inline-size: 1.9rem;
+      margin: 0;
+      padding: 0.2rem 0.3rem;
+      background: #fff;
+      border-block-end: 4px solid var(--g-deep);
+      text-align: center;
+
+      &::before {
+        content: none;
+      }
+
+      &[data-state='wrong'] {
+        border-block-end: 4px dashed var(--g-orange);
+        text-decoration: line-through;
+      }
+    }
+  }
+
+  .board {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1.5fr 1fr;
+    gap: clamp(2rem, 12vw, 8rem);
+    padding: var(--space-s);
+    background-color: #fff;
+    background-image:
+      linear-gradient(rgb(243 111 20 / 0.28) 1px, transparent 1px), linear-gradient(90deg, rgb(243 111 20 / 0.28) 1px, transparent 1px);
+    background-size: 18px 18px;
+
+    > svg {
+      position: absolute;
+      inset: 0;
+      inline-size: 100%;
+      block-size: 100%;
+      pointer-events: none;
+    }
+
+    path {
+      fill: none;
+      stroke: var(--g-orange);
+      stroke-width: 4;
+    }
+
+    button {
+      border-color: transparent;
+      background: var(--g-sky);
+      color: var(--g-dark);
+      font-weight: 400;
+      hyphens: auto;
+
+      &[aria-pressed='true'] {
+        border-color: var(--g-dark);
+        background: #fff;
+      }
+
+      &:hover:not(:disabled) {
+        border-color: var(--g-dark);
+        background: #fff;
+        color: var(--g-dark);
+      }
+
+      @media (max-width: 33.99rem) {
+        padding: 0.5rem;
+        font-size: var(--font-size--1);
+      }
+    }
+  }
+
+  .claims,
+  .pins {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: var(--space-xs);
+  }
+
+  .pins button {
+    background: var(--g-deep);
+    color: #fff;
+    font-weight: 700;
+  }
+
+  .jump {
+    aspect-ratio: 16 / 9;
+    user-select: none;
+
+    @media (max-width: 47.99rem) {
+      aspect-ratio: 1;
+    }
+
+    canvas {
+      display: block;
+      inline-size: 100%;
+      block-size: 100%;
+      font-family: var(--font-family-default);
+    }
+  }
+
+  .hud {
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .card {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: safe center;
+    padding: clamp(0.9rem, 4vw, 3rem);
+    background: rgb(255 250 243 / 0.94);
+    overflow-y: auto;
+  }
+
+  .pads {
+    display: none;
+    grid-template-columns: 1fr 1fr 1.6fr;
+    gap: var(--space-2xs);
+    margin-block-start: var(--space-2xs);
+
+    @media (pointer: coarse) {
+      display: grid;
+    }
+  }
+
+  .pad {
+    min-block-size: 76px;
+    background: var(--g-deep);
+    border-color: var(--g-deep);
+    font-size: 1.6rem;
+    text-align: center;
+    touch-action: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+  }
+
+  .pad-jump {
+    margin-inline-start: var(--space-xs);
+    background: var(--g-orange);
+    border-color: var(--g-orange);
+    color: var(--g-dark);
+  }
+
+  // The player's own voice: the figure and a sheet of squared paper, as in the footer picture.
+  .talk {
+    position: sticky;
+    inset-block-end: 0;
+    z-index: 2;
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    gap: var(--space-xs);
+    align-items: center;
+    margin-block-start: var(--space-s);
+    padding: var(--space-2xs) var(--space-xs);
+    background: var(--g-sky);
+
+    img {
+      block-size: 5.5rem;
+      inline-size: auto;
+      border-radius: 0;
+    }
+
+    @media (max-width: 33.99rem) {
+      grid-template-columns: 1fr auto;
+      font-size: var(--font-size--1);
+
+      img {
+        display: none;
+      }
+
+      button {
+        padding-inline: 0.7rem;
+      }
+    }
+  }
+
+  // Beside a moving picture the bar would cover its lower edge, where the ground is.
+  .scene-flood ~ .talk,
+  .scene-stacks ~ .talk {
+    position: static;
+  }
+
+  .speech {
+    margin: 0;
+    padding: var(--space-2xs) var(--space-xs);
+    border-inline-start: 6px solid var(--g-deep);
+    background: #fff;
+
+    &[data-tone='good'] {
+      border-color: var(--g-deep);
+      background: #eef2fb;
+    }
+
+    &[data-tone='bad'] {
+      border-color: var(--g-orange);
+      background: #fff1e6;
+    }
+  }
+
+  .notebook {
+    margin-block-start: var(--space-s);
+
+    summary {
+      min-block-size: 44px;
+      align-content: center;
+      font-weight: 700;
+      cursor: pointer;
+    }
+  }
+
+  .footnote {
+    margin-block: var(--space-m);
+    padding: var(--space-s);
+    border-block-start: 3px solid var(--g-dark);
+    background: #fff;
+    font-size: var(--font-size-1);
+  }
+
+  .serious {
+    margin-block: var(--space-m);
+    padding-inline-start: var(--space-s);
+    border-inline-start: 3px solid var(--g-brown);
+
+    li {
+      min-block-size: 32px;
+    }
+  }
+}
