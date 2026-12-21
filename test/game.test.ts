@@ -125,6 +125,12 @@ describe('stacks level under full rules', () => {
     expect(sim.body.x).toBeCloseTo(spot(sim.spots[0]).x)
   })
 
+  it('walls off every sector up to the ceiling, so a door is the only way on', () => {
+    const { grid, entities } = LEVELS.stacks
+    const flags = entities.filter((e) => e.kind === 'checkpoint').slice(0, 3)
+    for (const flag of flags) expect(grid.tiles.every((row) => row[flag.col - 2] === '#')).toBe(true)
+  })
+
   it('catches somebody who does not run', () => {
     const sim = createSim(LEVELS.stacks)
     sim.spot = 2
