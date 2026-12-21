@@ -28,7 +28,7 @@ const t = useTranslations(currentLocale(Astro.currentLocale))
       {/* Outside both menus so it renders once: each copy inlines its own 3 kB script. */}
       {
         themeConfig.navigation.darkmode && (
-          <DarkMode>
+          <DarkMode label={t('nav.darkmode')}>
             <Icon aria-hidden="true" name="lucide:moon" slot="light" />
             <Icon aria-hidden="true" name="lucide:sun" slot="dark" />
           </DarkMode>
@@ -104,6 +104,25 @@ const t = useTranslations(currentLocale(Astro.currentLocale))
       display: flex;
       align-items: center;
       gap: var(--space-m);
+    }
+
+    // At full size logo, switch and menu button only just fit side by side at 372px; on narrower
+    // phones the row wrapped and the buttons stuck to the underside of the logo. The narrowest
+    // ones also drop the word "Menü", which the button's label still carries.
+    @media (max-width: 23.99rem) {
+      .logo {
+        zoom: 0.9;
+      }
+
+      .wrapper {
+        gap: var(--space-2xs);
+      }
+    }
+
+    @media (max-width: 21.49rem) {
+      .responsive-toggle span {
+        display: none;
+      }
     }
 
     a,

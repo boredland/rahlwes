@@ -42,16 +42,28 @@ const labels = {
   const openPath = `<path d="M2 1.667h24m-24 8h24m-24 8h24" stroke="var(--foreground-color)" stroke-width="2.667" stroke-linecap="round" stroke-linejoin="round"/>`
   const closePath = `<path d="M10 10 2 2m8 8 8 8m-8-8 8-8m-8 8-8 8" stroke="var(--foreground-color)" stroke-width="2.667" stroke-linecap="round" stroke-linejoin="round"/>`
 
-  responsiveToggle?.addEventListener('click', () => {
-    if (!mobileNavigation || !icon) return
+  const setOpen = (isOpen: boolean) => {
+    if (!responsiveToggle || !mobileNavigation || !icon) return
 
-    const isOpen = mobileNavigation.classList.toggle('show')
+    mobileNavigation.classList.toggle('show', isOpen)
     responsiveToggle.setAttribute('aria-expanded', String(isOpen))
     responsiveToggle.setAttribute(
       'aria-label',
       (isOpen ? responsiveToggle.dataset.labelClose : responsiveToggle.dataset.labelOpen) ?? '',
     )
     icon.innerHTML = isOpen ? closePath : openPath
+  }
+
+  const isMenuOpen = () => mobileNavigation?.classList.contains('show') ?? false
+
+  responsiveToggle?.addEventListener('click', () => setOpen(!isMenuOpen()))
+
+  document.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape' || !isMenuOpen()) return
+
+    setOpen(false)
+    // The link that had focus is gone with the menu.
+    responsiveToggle?.focus()
   })
 </script>
 
