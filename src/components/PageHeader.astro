@@ -5,9 +5,11 @@ interface Props {
   title: string
   /** Plain text: page subtitles come from Keystatic's plain-text fields. */
   subtitle?: string
+  /** Label of the button to the contact form; the page has to carry the form. */
+  cta?: string
 }
 
-const { title, subtitle } = Astro.props
+const { title, subtitle, cta } = Astro.props
 ---
 
 {/* The empty my-3 row keeps the spacing the breadcrumb slot used to reserve. */}
@@ -16,5 +18,12 @@ const { title, subtitle } = Astro.props
   <div class="space-content container py-16">
     <Heading level="h1">{title}</Heading>
     {subtitle && <p class="text-2xl">{subtitle}</p>}
+    {cta && <p class="cta"><a class="btn btn-primary" href="#kontakt">{cta}</a></p>}
   </div>
 </section>
+
+<style lang="scss">
+  .cta {
+    margin-block-start: var(--space-l);
+  }
+</style>

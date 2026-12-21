@@ -6,7 +6,7 @@ import { Icon } from 'astro-icon/components'
 import themeConfig from '@theme-config'
 import { currentLocale, localizePath, stripLocale } from '@i18n/config'
 import { useTranslations } from '@i18n/ui'
-import { getNavItems } from '@i18n/nav'
+import { contactHref, getNavItems } from '@i18n/nav'
 
 /**
  * The page ends in an illustration: the sky of the contact band above it, the orange ground and the two
@@ -27,10 +27,16 @@ const HANDS = { x: 1802, y: 413 - CROP_TOP, w: 630, h: 506 }
 const GAME = '/raiders-of-the-lost-arcinsys/'
 const pct = (n: number, of: number, digits = 3) => `${((n / of) * 100).toFixed(digits)}%`
 
+interface Props {
+  hasContactForm: boolean
+}
+
+const { hasContactForm } = Astro.props
 const locale = currentLocale(Astro.currentLocale)
 const t = useTranslations(locale)
 const navItems = getNavItems(locale)
 const inGame = stripLocale(Astro.url.pathname).startsWith(GAME.slice(0, -1))
+const enquire = t('footer.enquire')
 const currentYear = new Date().getFullYear()
 ---
 
@@ -56,7 +62,10 @@ const currentYear = new Date().getFullYear()
     <div class="container grid grid-cols-1 gap-8 md:grid-cols-3">
       <div class="flex flex-col gap-4">
         <Logo />
-        <p class="text-sm">{t('site.description')}</p>
+        <p class="text-sm">
+          {t('site.description').replace(enquire, '').trimEnd()}{' '}
+          <a class="enquire" href={contactHref(locale, hasContactForm)}>{enquire}</a>
+        </p>
       </div>
       <div class="flex flex-col gap-4">
         <Heading level="h3" size="h6">{t('nav.main')}</Heading>
@@ -151,6 +160,10 @@ const currentYear = new Date().getFullYear()
       // underline keeps the links recognisable (the contact band above does the same).
       color: var(--color-neutral-900);
     }
+  }
+
+  .enquire {
+    font-weight: 700;
   }
 
   // Pinned to the bottom, as wide as the footer: the frame's height follows from its ratio, and the sky

@@ -8,14 +8,15 @@ import type { Locale } from '@i18n/config'
 interface Props {
   /** The languages this page exists in; see DefaultLayout. */
   alternates: readonly Locale[]
+  hasContactForm: boolean
 }
 
-const { alternates } = Astro.props
+const { alternates, hasContactForm } = Astro.props
 
 const t = useTranslations(currentLocale(Astro.currentLocale))
 ---
 
 <header>
   <SkipLink text={t('skip.content')} />
-  <Navigation alternates={alternates} />
+  <Navigation alternates={alternates} hasContactForm={hasContactForm} />
 </header>

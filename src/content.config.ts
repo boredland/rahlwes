@@ -69,6 +69,8 @@ const pages = defineCollection({
     translated: z.boolean().default(true),
     updatedAt,
     intro: z.string().default(''),
+    /** Label of the button under the intro that leads to the contact form; empty means no button. */
+    introCta: z.string().default(''),
     ...contactCtaFields,
     seo: seoSchema,
   }),

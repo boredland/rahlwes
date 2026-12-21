@@ -38,6 +38,7 @@ const TRANSLATABLE_KEYS = new Set([
   'title',
   'excerpt',
   'intro',
+  'introCta',
   'coverAlt',
   'description',
   'text',

@@ -111,6 +111,7 @@ function pagesFor(locale: Locale) {
     schema: {
       title: fields.slug({ name: { label: 'Titel' } }),
       intro: fields.text({ label: 'Einleitung', multiline: true }),
+      introCta: fields.text({ label: 'Knopf unter der Einleitung', description: 'Führt zum Kontaktformular der Seite. Leer lassen: kein Knopf.' }),
       updatedAt: fields.date({ label: 'Zuletzt aktualisiert', description: 'Nur ausfüllen, wenn der Text inhaltlich überarbeitet wurde.' }),
       contactCta,
       body,

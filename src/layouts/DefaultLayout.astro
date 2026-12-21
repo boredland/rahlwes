@@ -30,6 +30,8 @@ interface Props {
   alternates?: readonly Locale[]
   /** Keeps the page out of search engines on every host, production included. */
   noindex?: boolean
+  /** The page carries the contact form, so the enquiry links stay on it. */
+  hasContactForm?: boolean
 }
 
 const locale = currentLocale(Astro.currentLocale)
@@ -47,6 +49,7 @@ const {
   schema,
   alternates = publishedLocales,
   noindex = false,
+  hasContactForm = false,
 } = Astro.props
 
 const basePath = stripLocale(Astro.url.pathname)
@@ -168,13 +171,13 @@ const analyticsToken = import.meta.env.PUBLIC_CF_BEACON_TOKEN
     <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} is:inline />
   </head>
   <body>
-    <Header alternates={alternates} />
+    <Header alternates={alternates} hasContactForm={hasContactForm} />
     {/* Page changes cross-fade through the browser's own view transition, declared in
         _general.scss; no client router, so every page script runs on plain load. */}
     <main id="main-content">
       <slot />
     </main>
-    <Footer />
+    <Footer hasContactForm={hasContactForm} />
     {/* Safari before 26 and Firefox have no scroll-driven animation; this gives them the
         same rise through IntersectionObserver. Elements are only hidden here, by script,
         so a failed script leaves the page fully visible. */}

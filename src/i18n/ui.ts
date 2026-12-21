@@ -3,6 +3,7 @@ import type { Locale } from './config'
 /**
  * Chrome strings only — page copy lives in Keystatic content so she can edit it.
  * Keys are flat and explicit so a missing translation is a type error, not a silent fallback.
+ * `site.description` ends in the words of `footer.enquire`, which the footer turns into a link.
  */
 export const ui = {
   de: {
@@ -15,6 +16,7 @@ export const ui = {
     'nav.projects': 'Projekte',
     'nav.journal': 'Journal',
     'nav.contact': 'Kontakt',
+    'nav.enquire': 'Anfragen',
     'nav.main': 'Hauptnavigation',
     'nav.language': 'Sprache wählen',
     'nav.menu': 'Menü',
@@ -60,6 +62,7 @@ export const ui = {
     'journal.description': 'Beiträge zu historischer Forschung, Biografien, Ausstellungen und der digitalen Vermittlung von Geschichte.',
     'journal.intro': 'Ich kläre auf, wie historisches Wissen entsteht; worüber aktuell diskutiert wird und inwiefern Geschichte unser Leben beeinflusst. Ich möchte Sie ermutigen, auf Spurensuche zu gehen und Geschichte(n) zu entdecken.',
     'projects.description': 'Ausstellungsprojekte, digitale Kulturvermittlung und pädagogisches Material aus meiner Arbeit.',
+    'footer.enquire': 'Jetzt anfragen!',
     'footer.imprint': 'Impressum',
     'footer.privacy': 'Datenschutz',
     'footer.title': 'Fußzeile',
@@ -99,6 +102,7 @@ export const ui = {
     'nav.projects': 'Projects',
     'nav.journal': 'Journal',
     'nav.contact': 'Contact',
+    'nav.enquire': 'Enquire',
     'nav.main': 'Main navigation',
     'nav.language': 'Choose language',
     'nav.menu': 'Menu',
@@ -144,6 +148,7 @@ export const ui = {
     'journal.description': 'Articles on historical research, biographies, exhibitions and the digital communication of history.',
     'journal.intro': 'I explain how historical knowledge is created, what is currently being discussed and how history influences our lives. I want to encourage you to go in search of clues and discover history(s).',
     'projects.description': 'Exhibition projects, digital cultural mediation and educational material from my work.',
+    'footer.enquire': 'Get in touch!',
     'footer.imprint': 'Imprint',
     'footer.privacy': 'Privacy',
     'footer.title': 'Footer',
@@ -183,6 +188,7 @@ export const ui = {
     'nav.projects': 'Projets',
     'nav.journal': 'Journal',
     'nav.contact': 'Contact',
+    'nav.enquire': 'Me contacter',
     'nav.main': 'Navigation principale',
     'nav.language': 'Choisir la langue',
     'nav.menu': 'Menu',
@@ -228,6 +234,7 @@ export const ui = {
     'journal.description': 'Articles sur la recherche historique, les biographies, les expositions et la m\u00e9diation num\u00e9rique de l\u2019histoire.',
     'journal.intro': 'Je vous explique comment le savoir historique est cr\u00e9\u00e9, quels sont les sujets de discussion actuels et dans quelle mesure l\u2019histoire influence notre vie. J\u2019aimerais vous encourager \u00e0 partir \u00e0 la recherche de traces et \u00e0 d\u00e9couvrir l\u2019histoire ou les histoires.',
     'projects.description': 'Projets d\u2019exposition, m\u00e9diation culturelle num\u00e9rique et mat\u00e9riel p\u00e9dagogique issus de mon travail.',
+    'footer.enquire': 'Contactez-moi !',
     'footer.imprint': 'Mentions l\u00e9gales',
     'footer.privacy': 'Confidentialit\u00e9',
     'footer.title': 'Pied de page',

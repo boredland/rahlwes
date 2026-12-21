@@ -69,6 +69,7 @@ const section =
   image={coverImage}
   imageAlt={coverAlt}
   alternates={alternates}
+  hasContactForm={showContactCta}
   schema={[
     articleSchema({
       kind: entry.collection === 'journal' ? 'BlogPosting' : 'WebPage',
@@ -91,6 +92,7 @@ const section =
   <PageHeader
     title={entry.data.title}
     subtitle={isProject ? undefined : excerpt}
+    cta={showContactCta && 'introCta' in entry.data ? entry.data.introCta : undefined}
   />
 
   {/* The contact band is full-bleed and meets the footer's sky: a bottom margin would put a white strip

@@ -6,16 +6,19 @@ import themeConfig from '@theme-config'
 import { DarkMode } from 'accessible-astro-components'
 import { Icon } from 'astro-icon/components'
 import { currentLocale } from '@i18n/config'
+import { contactHref } from '@i18n/nav'
 import { useTranslations } from '@i18n/ui'
 import type { Locale } from '@i18n/config'
 
 interface Props {
   alternates: readonly Locale[]
+  hasContactForm: boolean
 }
 
-const { alternates } = Astro.props
+const { alternates, hasContactForm } = Astro.props
 
-const t = useTranslations(currentLocale(Astro.currentLocale))
+const locale = currentLocale(Astro.currentLocale)
+const t = useTranslations(locale)
 ---
 
 <div id="main-navigation" class="py-8">
@@ -36,6 +39,7 @@ const t = useTranslations(currentLocale(Astro.currentLocale))
       }
       <ResponsiveToggle />
     </div>
+    <a class="btn btn-primary enquire" href={contactHref(locale, hasContactForm)}>{t('nav.enquire')}</a>
     <nav class="mobile-menu" id="mobile-menu" aria-label={t('nav.main')}>
       <NavigationItems idPrefix="mobile" alternates={alternates} />
     </nav>
@@ -95,8 +99,18 @@ const t = useTranslations(currentLocale(Astro.currentLocale))
         display: none;
       }
 
+      // The container stops at 1200 px, and six links, the picker and the button share it with the logo.
       .desktop-menu {
         display: block;
+        font-size: 1rem;
+
+        > ul {
+          gap: var(--space-s);
+        }
+      }
+
+      .wrapper {
+        gap: var(--space-s);
       }
     }
 
@@ -104,6 +118,10 @@ const t = useTranslations(currentLocale(Astro.currentLocale))
       display: flex;
       align-items: center;
       gap: var(--space-m);
+
+      @media (min-width: 36rem) {
+        margin-inline-start: auto;
+      }
     }
 
     // At full size logo, switch and menu button only just fit side by side at 372px; on narrower
@@ -125,9 +143,23 @@ const t = useTranslations(currentLocale(Astro.currentLocale))
       }
     }
 
-    a,
+    a:not(.btn),
     button {
       color: var(--foreground-color);
+    }
+
+    // Outside the menu, so it is reachable without opening it. Logo, theme switch and menu button fill
+    // the row on a phone, so there it takes a row of its own; from 36rem it stands at the end of the first.
+    .enquire {
+      flex-basis: 100%;
+      margin-block-start: var(--space-s);
+      padding-inline: var(--space-s);
+
+      @media (min-width: 36rem) {
+        flex-basis: auto;
+        margin-block-start: 0;
+        margin-inline-start: var(--space-s);
+      }
     }
 
     nav > ul {
