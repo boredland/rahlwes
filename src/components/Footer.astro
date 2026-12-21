@@ -4,7 +4,7 @@ import ContentImage from './ContentImage.astro'
 import { Heading, Link } from 'accessible-astro-components'
 import { Icon } from 'astro-icon/components'
 import themeConfig from '@theme-config'
-import { currentLocale, localizePath } from '@i18n/config'
+import { currentLocale, localizePath, stripLocale } from '@i18n/config'
 import { useTranslations } from '@i18n/ui'
 import { getNavItems } from '@i18n/nav'
 
@@ -23,11 +23,14 @@ const PICTURE = { w: 2500, h: 1100 }
 const CROP_TOP = 400
 const FRAME = { w: PICTURE.w, h: PICTURE.h - CROP_TOP }
 const HANDS = { x: 1802, y: 413 - CROP_TOP, w: 630, h: 506 }
+/** The way into the game (src/game), over the left of the two figures. */
+const GAME = '/raiders-of-the-lost-arcinsys/'
 const pct = (n: number, of: number, digits = 3) => `${((n / of) * 100).toFixed(digits)}%`
 
 const locale = currentLocale(Astro.currentLocale)
 const t = useTranslations(locale)
 const navItems = getNavItems(locale)
+const inGame = stripLocale(Astro.url.pathname).startsWith(GAME.slice(0, -1))
 const currentYear = new Date().getFullYear()
 ---
 
@@ -103,6 +106,17 @@ const currentYear = new Date().getFullYear()
       <p>&copy; {currentYear} {themeConfig.name}. {t('footer.rights')}</p>
     </div>
   </section>
+
+  {
+    !inGame && (
+      <div class="secret">
+        <a href={localizePath(GAME, locale)}>
+          <span class="whisper" aria-hidden="true">Psst!</span>
+          <span class="sr-only">{t('footer.game')}</span>
+        </a>
+      </div>
+    )
+  }
 </footer>
 
 <style lang="scss">
@@ -179,6 +193,56 @@ const currentYear = new Date().getFullYear()
       inline-size: auto;
       block-size: calc(12rem * 1100 / 700);
       inset-block-start: calc(-12rem * 400 / 700);
+    }
+  }
+
+  // The same frame as `.scene`, but above the links and outside the hidden picture, so the figure can be
+  // clicked and focused. Everything in it is measured in the frame's own pixels, of which `--u` is one.
+  .secret {
+    position: absolute;
+    inset-inline: 0;
+    inset-block-end: 0;
+    aspect-ratio: 2500 / 700;
+    container-type: inline-size;
+    pointer-events: none;
+
+    @media (max-width: 33.99rem) {
+      aspect-ratio: auto;
+      block-size: 12rem;
+    }
+
+    a {
+      --u: calc(100cqi / 2500);
+      position: absolute;
+      // The figure is 100 wide, 22 px on a small tablet; the box is widened evenly to a full target.
+      inline-size: max(calc(100 * var(--u)), var(--target-size-max));
+      block-size: calc(408 * var(--u));
+      inset-inline-start: calc(156 * var(--u));
+      inset-block-start: calc(240 * var(--u));
+      translate: -50% 0;
+      pointer-events: auto;
+
+      @media (max-width: 33.99rem) {
+        --u: calc(12rem / 700);
+      }
+    }
+  }
+
+  // Said into the empty speech bubble the picture already has above the figure.
+  .whisper {
+    position: absolute;
+    inset-block-start: calc(-112 * var(--u));
+    inset-inline-start: calc(50% + 162 * var(--u));
+    translate: -50% -50%;
+    font-size: calc(46 * var(--u));
+    font-weight: 700;
+    line-height: 1;
+    opacity: 0;
+    transition: opacity var(--duration-quick);
+
+    a:hover > &,
+    a:focus-visible > & {
+      opacity: 1;
     }
   }
 

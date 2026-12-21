@@ -15,6 +15,7 @@ const t = useTranslations(locale)
       <h1>{t('error.title')}</h1>
       <p>{t('error.body')}</p>
       <Link href={localizePath('/', locale)} isButton type="primary">{t('error.home')}</Link>
+      <p>{t('error.game')} <a href={localizePath('/raiders-of-the-lost-arcinsys/', locale)}>{t('error.gameLink')}</a></p>
     </div>
   </section>
 </DefaultLayout>
