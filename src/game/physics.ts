@@ -11,8 +11,8 @@ const RUN = 210
 const ACCEL = 1700
 const MAX_FALL = 760
 /** Grace after walking off an edge, and for a press just before landing. Without both, jumps feel ignored. */
-const COYOTE = 0.09
-const BUFFER = 0.12
+const COYOTE = 0.15
+const BUFFER = 0.18
 
 export interface Input {
   left: boolean

@@ -36,6 +36,8 @@ export interface Sim {
   ball: { x: number; wait: number } | null
   done: boolean
   lockedFor: number
+  /** Failures since the last checkpoint. Each one slows the water and the ball, see `mercy`. */
+  tries: number
   events: SimEvent[]
 }
 
@@ -76,9 +78,13 @@ export function createSim(level: Level): Sim {
     ball: null,
     done: false,
     lockedFor: 0,
+    tries: 0,
     events: [],
   }
 }
+
+/** 1 on the first try, then a fifth less each time, down to 0.4. Nobody is told; it just gets kinder. */
+const mercy = (sim: Sim) => Math.max(0.4, 1 - sim.tries * 0.2)
 
 const phase = (sim: Sim) => sim.filters.filter(Boolean).length
 
@@ -109,12 +115,12 @@ function moveFoes(sim: Sim) {
     if (!foe.alive) continue
     foe.time += STEP
     if (foe.kind === 'stamp') {
-      const beat = foe.time % 1.7
+      const beat = foe.time % 2.3
       foe.y = foe.floor - (beat < 0.6 ? Math.sin((beat / 0.6) * Math.PI) * 62 : 0)
       continue
     }
     const { w, h } = FOE.card
-    const x = foe.x + foe.dir * 45 * STEP
+    const x = foe.x + foe.dir * 34 * STEP
     const edge = Math.floor((foe.dir > 0 ? x + w : x) / TILE)
     const row = Math.floor((foe.floor + h - 1) / TILE)
     if (tileAt(sim.level.grid, edge, row) !== '.' || tileAt(sim.level.grid, edge, row + 1) === '.') foe.dir *= -1
@@ -127,18 +133,19 @@ function meetFoes(sim: Sim, input: Input) {
   for (const foe of sim.foes) {
     if (!foe.alive) continue
     const { w, h } = FOE[foe.kind]
-    if (!overlaps(body, foe.x, foe.y, w, h)) continue
+    // Drawn a little larger than it hits: a near miss should look like one and be one.
+    if (!overlaps(body, foe.x + 5, foe.y + 3, w - 10, h - 3)) continue
     const at = { x: foe.x + w / 2, y: foe.y }
     if (sim.power > 0) {
       foe.alive = false
       sim.events.push({ type: 'smash', ...at })
-    } else if (body.vy > 0 && body.y + BODY.h - foe.y < 24) {
+    } else if (body.vy > 0 && body.y + BODY.h - foe.y < 30) {
       foe.alive = false
       body.vy = input.jump ? -600 : -420
       sim.events.push({ type: 'stomp', ...at })
     } else if (sim.hurt <= 0) {
-      body.vx = body.x + BODY.w / 2 < foe.x + w / 2 ? -280 : 280
-      body.vy = -300
+      body.vx = body.x + BODY.w / 2 < foe.x + w / 2 ? -170 : 170
+      body.vy = -240
       sim.hurt = 1.4
       sim.clips = Math.max(0, sim.clips - 3)
       sim.events.push({ type: 'bump', ...at })
@@ -169,12 +176,14 @@ function touch(sim: Sim, e: Entity): boolean {
       const spot = sim.spots.indexOf(e)
       if (spot <= sim.spot) return false
       sim.spot = spot
+      sim.tries = 0
       sim.events.push({ type: 'checkpoint', ...at })
       return false
     }
     case 'door': {
       const sector = sim.spot
       if (sim.level.doors?.[sector].right === e.index) {
+        sim.tries = 0
         goTo(sim, sector + 1)
         sim.events.push({ type: 'doorRight', index: sector })
       } else {
@@ -198,6 +207,7 @@ function touch(sim: Sim, e: Entity): boolean {
 }
 
 function lose(sim: Sim, type: 'drowned' | 'fell' | 'rolled') {
+  sim.tries++
   goTo(sim, sim.spot)
   sim.events.push({ type })
 }
@@ -229,7 +239,7 @@ export function stepSim(sim: Sim, input: Input) {
 
   if (level.flood) {
     const { to, rate } = level.flood[phase(sim)]
-    if (sim.water > to) sim.water = Math.max(to, sim.water - rate * STEP)
+    if (sim.water > to) sim.water = Math.max(to, sim.water - rate * mercy(sim) * STEP)
     if (body.y + BODY.h > sim.water + 14) return lose(sim, 'drowned')
   }
   if (body.y > level.grid.rows * TILE) return lose(sim, 'fell')
@@ -238,7 +248,7 @@ export function stepSim(sim: Sim, input: Input) {
     if (sim.ball.wait > 0) sim.ball.wait -= STEP
     else {
       // It catches up when far behind, so a good player still sees it, but never when close.
-      sim.ball.x += (body.x - sim.ball.x > 420 ? 205 : level.ball.speed) * STEP
+      sim.ball.x += (body.x - sim.ball.x > 420 ? level.ball.chase : level.ball.speed) * mercy(sim) * STEP
       if (body.x < sim.ball.x + BALL_RADIUS - 12) return lose(sim, 'rolled')
     }
   }

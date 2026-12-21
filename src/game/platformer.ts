@@ -33,7 +33,8 @@ interface Pop {
   age: number
 }
 
-const VIEW_H = 360
+/** Tiles are drawn smaller in the square picture on phones, or an obstacle appears one second before it is hit. */
+const VIEW_H = { wide: 360, square: 460 }
 
 const load = (src: string) => {
   const img = new Image()
@@ -131,22 +132,23 @@ export function runLevel({ canvas, id, text, onHud, onSay, onDone }: Options): R
 
   function draw(dt: number) {
     fit()
-    const k = canvas.height / VIEW_H
+    const viewH = canvas.width > canvas.height * 1.3 ? VIEW_H.wide : VIEW_H.square
+    const k = canvas.height / viewH
     const viewW = canvas.width / k
     const { body } = sim
     // A sector of the stacks is a room: the camera must not show the next one through the wall.
-    const lead = sim.facing * viewW * 0.1
-    const wantX = Math.max(0, Math.min(mapW - viewW, body.x + BODY.w / 2 - viewW * 0.42 + lead))
+    const lead = sim.facing * viewW * 0.12
+    const wantX = Math.max(0, Math.min(mapW - viewW, body.x + BODY.w / 2 - viewW * 0.4 + lead))
     // Room above the map, or the sign over the highest door is cut off.
-    const wantY = Math.max(-44, Math.min(mapH - VIEW_H, body.y - VIEW_H * 0.45))
+    const wantY = Math.min(mapH - viewH, Math.max(-44, body.y - viewH * 0.45))
     const jump = Math.abs(wantX - camera.x) > viewW || dt === 0
     const ease = jump ? 1 : 1 - Math.exp(-dt * 6)
     camera = { x: camera.x + (wantX - camera.x) * ease, y: camera.y + (wantY - camera.y) * ease }
 
     ctx.setTransform(k, 0, 0, k, 0, 0)
     ctx.fillStyle = ink.sky
-    ctx.fillRect(0, 0, viewW, VIEW_H)
-    backdrop(viewW)
+    ctx.fillRect(0, 0, viewW, viewH)
+    backdrop(viewW, viewH)
     ctx.translate(-camera.x, -camera.y)
 
     const from = Math.max(0, Math.floor(camera.x / TILE) - 1)
@@ -160,7 +162,7 @@ export function runLevel({ canvas, id, text, onHud, onSay, onDone }: Options): R
     effects(dt)
   }
 
-  function backdrop(viewW: number) {
+  function backdrop(viewW: number, viewH: number) {
     const shift = reduced ? 0 : camera.x * 0.25
     for (let i = Math.floor(shift / 420); i <= (shift + viewW) / 420; i++) {
       const x = i * 420 - shift
@@ -170,8 +172,8 @@ export function runLevel({ canvas, id, text, onHud, onSay, onDone }: Options): R
       ctx.moveTo(x + 20, top + 60)
       ctx.lineTo(x + 150 + noise(i, 2) * 60, top)
       ctx.lineTo(x + 350, top + 40)
-      ctx.lineTo(x + 330 + noise(i, 3) * 50, VIEW_H)
-      ctx.lineTo(x + 40, VIEW_H)
+      ctx.lineTo(x + 330 + noise(i, 3) * 50, viewH)
+      ctx.lineTo(x + 40, viewH)
       ctx.closePath()
       ctx.fillStyle = ink.paper
       ctx.fill()
@@ -181,7 +183,9 @@ export function runLevel({ canvas, id, text, onHud, onSay, onDone }: Options): R
       ctx.beginPath()
       for (let g = 0; g < 420; g += 14) {
         ctx.moveTo(x + g, 0)
-        ctx.lineTo(x + g, VIEW_H)
+        ctx.lineTo(x + g, viewH)
+      }
+      for (let g = 0; g < viewH; g += 14) {
         ctx.moveTo(x, g)
         ctx.lineTo(x + 420, g)
       }
