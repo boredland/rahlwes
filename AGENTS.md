@@ -76,6 +76,12 @@ posts depend on the narrow measure.
 `0` and the element hangs off to one side. The prose column is left-aligned inside
 `.container`, so breakouts grow rightward rather than centring.
 
+The header's content stops at 1168 px, and with the enquiry button the English navigation leaves
+65 px next to the logo in a 1200 px wide window. A seventh entry or a longer button label
+needs measuring at 1200. Below 36rem the button has a row of its own, because logo, theme switch and
+menu button already fill the first one. Links to `#kontakt` scroll smoothly for up to 2 s, so measure where they land
+after that. A heading "Kontakt" in a page's text would take the id `kontakt` from the form.
+
 ## Moving the illustrations
 
 The drawings are flat rasters by Pauline Wernig, who no longer has the source files; Ann-Kathrin
@@ -148,7 +154,7 @@ measure what visitors actually see:
   the page loads. The bubble sits in the first figure on `/fuer-museen/`, which starts 475 px down,
   so on windows from 900 px high it stood at 0.26 to 0.96 progress with the page unscrolled, i.e.
   enlarged on arrival. No `cover` or `entry` range fixed that on every window (best: 2 of 7 sizes
-  failed). It runs on the page scroll instead (`scroll(root block)`, `0px 500px`), which is 0 at
+  failed). It runs on the page scroll instead (`scroll(root block)`, `84px 404px`, on a phone `136px 456px`), which is 0 at
   load whatever the window. That suits only a figure near the top of its page. For every other
   part, check at load (`scrollY` 0) that progress is 0 or 1; the teapot, note, cable, spark and
   the lines of `museen-verstehen` are, on windows up to 3840x2160.

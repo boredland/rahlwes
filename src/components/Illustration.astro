@@ -863,12 +863,18 @@ const pct = (n: number, of: number) => `${((n / of) * 100).toFixed(3)}%`
       // timeline tied to where the bubble sits in the window then started at 0.26 to 0.96 with the
       // page unscrolled (1440x900 up to 2560x1600), and the bubble stood enlarged until the first
       // scroll. The page scroll starts at 0 whatever the window. The figure is on screen over the
-      // first 500 px on every window measured, and the bubble plays over the first 320 of them, so
+      // first 500 px on every window measured, and the bubble plays over 320 of them, so
       // it is done well before the figure leaves. This only suits a figure near the top of its page.
       .part-bubble {
         animation: bubble-breathe linear both;
         animation-timeline: scroll(root block);
-        animation-range: 0px 320px;
+        // Starts late by the height the enquiry buttons above it added (about 85 px, on a phone about 136,
+        // where the header button has its own row), so the figure is as far into view as before.
+        animation-range: 136px 456px;
+
+        @media (min-width: 36rem) {
+          animation-range: 84px 404px;
+        }
       }
     }
   }

@@ -197,6 +197,11 @@ Datenschutz ist es deshalb bereits abgewählt.
 Eine eigene Kontaktseite gibt es nicht mehr, weil das Formular jetzt ohnehin überall
 steht. Alte Links auf `/kontakt` leiten automatisch weiter.
 
+Der Knopf **Anfragen** in der Kopfzeile und „Jetzt anfragen!“ im Footer führen zu diesem
+Formular, auf Seiten ohne Formular zu dem der Startseite. Unter der Einleitung einer Seite
+kann ein weiterer Knopf stehen: sein Text steht im Feld **Knopf unter der Einleitung**, ein
+leeres Feld heißt kein Knopf.
+
 ## Bilder
 
 Bilder direkt in Keystatic hochladen. Sie landen in `src/assets/uploads/` und
