@@ -270,19 +270,126 @@
     }
   }
 
+  // The drawn finds keep a light ground: on the dark hover colour the blue and brown lines vanish.
+  .on-mark:hover:not(:disabled),
+  .on-wear:hover:not(:disabled) {
+    background: #dfe6f6;
+  }
+
   .on-mark {
-    inset-block-start: 29%;
+    inset-block-start: 34%;
     inset-inline-start: 49%;
+    padding: 0.2rem 1rem;
+
+    svg {
+      inline-size: clamp(3.4rem, 11vw, 7rem);
+      block-size: auto;
+    }
   }
 
-  .on-city {
-    inset-block-start: 50%;
-    inset-inline-start: 49%;
+  .on-number {
+    inset-block-start: 58%;
+    inset-inline-start: 40%;
   }
 
-  .on-year {
-    inset-block-start: 71%;
-    inset-inline-start: 49%;
+  .on-wear {
+    inset-block-start: 62%;
+    inset-inline-start: 57%;
+
+    svg {
+      inline-size: clamp(3.4rem, 12vw, 7rem);
+      block-size: auto;
+    }
+  }
+
+  // The stamp on the pot stays beside the book, or comparing them would mean scrolling back and forth.
+  .lookup {
+    display: grid;
+    gap: var(--space-xs);
+
+    @media (min-width: 40rem) {
+      grid-template-columns: 12rem 1fr;
+    }
+
+    figure {
+      margin: 0;
+      padding: var(--space-xs);
+      background: var(--g-paper);
+      text-align: center;
+    }
+
+    figure svg {
+      display: block;
+      margin-inline: auto;
+      inline-size: 100%;
+      max-inline-size: 9rem;
+      block-size: auto;
+    }
+
+    figcaption {
+      font-weight: 700;
+    }
+  }
+
+  .marks {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 2px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    @media (min-width: 40rem) {
+      grid-template-columns: repeat(3, 1fr);
+    }
+
+    .line {
+      display: block;
+    }
+
+    li {
+      display: grid;
+      margin: 0;
+      padding: 0;
+
+      &::before {
+        content: none;
+      }
+    }
+
+    button {
+      display: grid;
+      align-content: start;
+      justify-items: center;
+      gap: 0.4rem;
+      padding: var(--space-xs) 0.5rem;
+      border-color: transparent;
+      background: #f3e9da;
+      color: var(--g-dark);
+      font-size: var(--font-size--1);
+      font-weight: 400;
+      text-align: center;
+
+      &:hover:not(:disabled) {
+        border-color: var(--g-dark);
+        background: #fff;
+        color: var(--g-dark);
+      }
+
+      &[data-state='right'] {
+        border-color: var(--g-deep);
+        background: #dfe6f6;
+      }
+
+      &[data-state='wrong'] {
+        border: 2px dashed var(--g-dark);
+      }
+    }
+
+    svg {
+      inline-size: 5rem;
+      block-size: auto;
+    }
   }
 
   // The ring of the magnifier is centred at 76.8% / 21.4% of its picture; the shift puts it on the spot.

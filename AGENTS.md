@@ -348,7 +348,8 @@ See *The game* in the README for the files.
   adding a name. No portrait from the illustrations gets an invented name.
 - **The facts are real.** Bag and handling rules come from the Hausordnung (§ 4) and the
   Lesesaalordnung of the Hessisches Landesarchiv, read on 2026-12-21; "pencil only" is a rule of
-  other archives, hence "in vielen Lesesälen". The rest is from `familienerforschen.mdx`.
+  other archives, hence "in vielen Lesesälen". A stamp is a Punze on metal and a Bodenmarke on ceramics,
+  and a bare number on a base is usually a model number (checked 2026-12-22); hence the 1832 trap. The rest is from `familienerforschen.mdx`.
 - **English and French are written, not translated.** The puns do not survive DeepL, so do not run the
   game text through it.
 - **A level change needs its tests.** They play the maps with the real rules. The first map let a

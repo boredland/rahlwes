@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { BODY, STEP, TILE, createBody, stepBody, type Body, type Grid, type Input } from '../src/game/physics'
 import { LEVELS, type Entity } from '../src/game/levels'
 import { createSim, stepSim } from '../src/game/sim'
-import { BAG_ITEMS, BAG, LAST_STEP, SCENES, bagMistakes, factsAt, hashFromStep, readName, search, stepFromHash } from '../src/game/state'
+import { BAG_ITEMS, BAG, LAST_STEP, MARKS, MARK_IDS, SCENES, bagMistakes, factsAt, hashFromStep, readName, search, stepFromHash } from '../src/game/state'
 import { gameText } from '../src/game/text'
 
 const FRAMES = 6
@@ -173,6 +173,11 @@ describe('puzzles', () => {
     ['blue', 1887, 1927, 'tooManyBlue'],
   ] as const)('explains what is wrong with %s, %i to %i', (term, from, to, outcome) => {
     expect(search(term, from, to)).toBe(outcome)
+  })
+
+  it('has only one entry in the book of marks that looks like the stamp on the pot', () => {
+    const looks = MARK_IDS.map((id) => JSON.stringify(MARKS[id]))
+    expect(new Set(looks).size).toBe(MARK_IDS.length)
   })
 
   it('reads the name with or without the first name, umlaut or oe', () => {

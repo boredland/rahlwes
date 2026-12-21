@@ -48,7 +48,7 @@ export const de = {
     hints: [
       'Fragen Sie zuerst das Objekt. Es war dabei.',
       'Die Kanne ist von oben nur blau. Interessant wird sie von unten.',
-      'Klicken Sie auf die Kanne, dann auf alle drei Stellen am Boden, und wählen Sie die Frage nach Herstellung und Besitz.',
+      'Klicken Sie auf die Kanne und auf alle drei Stellen. Fragen Sie nach Herstellung und Besitz. Im Markenbuch passt der Eintrag mit gekreuzten Löffeln und zwei Punkten am Stielende, 1906–1912.',
     ],
     spots: {
       pot: 'Blaue Kanne',
@@ -65,11 +65,11 @@ export const de = {
     },
     under: {
       lead: 'Unter der Lupe zeigt der Boden drei Stellen. Sehen Sie sich alle an.',
-      spots: { mark: 'Marke', city: 'Schrift', year: 'Zahl' },
+      spots: { mark: 'Eingedrücktes Zeichen', number: 'Zahl', wear: 'Kratzer' },
       says: {
-        mark: '„Tüllenhenkel & T…“, der Rest ist abgerieben. Ein Name! Damit kann man suchen.',
-        city: '„Frankfurt a. M.“ Damit wissen Sie, welche Stadt und welche Archive infrage kommen.',
-        year: '„1907“. Goethe starb 1832. Tante Hedwig hat jetzt ein Problem.',
+        mark: 'Kein Name, nur ein eingedrücktes Zeichen, halb abgewetzt. Bei Silber und Zinn heißt so etwas Punze, bei Keramik Bodenmarke. Man kann es nachschlagen.',
+        number: '„1832“. Goethes Todesjahr! Tante Hedwig jubelt. Aber Vorsicht: Eine Zahl auf dem Boden ist meist kein Jahr, sondern eine Modellnummer.',
+        wear: 'Kratzer vom vielen Abstellen. Die Kanne stand nicht in der Vitrine, sie hat gearbeitet.',
       },
     },
     question: {
@@ -82,24 +82,54 @@ export const de = {
       },
       says: {
         worth: 'Das weiß ein Auktionshaus. Akten kennen selten den Preis, aber oft die Menschen.',
-        origin: 'Eine gute Frage: Es gibt einen Namen, einen Ort und ein Jahr, an denen sie sich prüfen lässt.',
-        goethe: 'Er hätte dafür 75 Jahre nach seinem Tod noch Durst haben müssen.',
+        origin: 'Eine gute Frage, denn mit dem Zeichen gibt es eine Spur. Ab ins Markenbuch.',
+        goethe: 'Dazu müsste man erst wissen, wie alt die Kanne ist. Und die Zahl allein sagt es nicht.',
       },
     },
-    facts: ['Die Kanne trägt die Marke „Tüllenhenkel & T…“, Frankfurt a. M., 1907. Quelle: die Kanne selbst.'],
+    book: {
+      title: 'Das Markenbuch',
+      lead: 'Fabriken und manche Händler zeichneten ihre Ware und änderten das Zeichen über die Jahre ein wenig. Markenbücher und Datenbanken sammeln sie. Welcher Eintrag passt zu Ihrer Kanne? Sehen Sie genau hin.',
+      yours: 'Ihre Kanne',
+      shapes: {
+        pot: 'Abgewetztes Zeichen: zwei gekreuzte Löffel, am Stielende zwei Punkte, einer davon kaum zu sehen.',
+        fork: 'Gekreuzte Gabeln, zwei Punkte am Stielende.',
+        early: 'Gekreuzte Löffel, kein Punkt.',
+        down: 'Gekreuzte Löffel, zwei Punkte an der Seite der Löffelschalen.',
+        single: 'Ein einzelner Löffel, zwei Punkte am Stielende.',
+        right: 'Gekreuzte Löffel, zwei Punkte am Stielende.',
+        oneDot: 'Gekreuzte Löffel, ein Punkt am Stielende.',
+      },
+      entries: {
+        fork: 'Zinn & Söhne, Kannstadt, 1895–1910',
+        early: 'J. Tüllenhenkel, Frankfurt a. M., 1884–1898',
+        down: 'Gebr. Löffler, Topfstadt, 1901–1914',
+        single: 'A. Kessel, Topfstadt, 1910–1925',
+        right: 'Tüllenhenkel & T., Frankfurt a. M., 1906–1912',
+        oneDot: 'J. Tüllenhenkel Wwe., Frankfurt a. M., 1899–1905',
+      },
+      says: {
+        fork: 'Das sind Gabeln. Für Tee ungeeignet.',
+        early: 'Die Löffel stimmen. Aber auf Ihrer Kanne ist da noch etwas, am Ende der Stiele.',
+        down: 'Knapp daneben. Eine runde Kanne hat kein Oben: Drehen Sie das Zeichen im Kopf. Liegen die Punkte bei den Stielen oder bei den Löffelschalen?',
+        single: 'Ein Löffel zu wenig.',
+        right: 'Tüllenhenkel & T., Frankfurt, 1906 bis 1912. Die 1832 war also eine Modellnummer, und Goethe damals schon mindestens 74 Jahre tot.',
+        oneDot: 'Fast! Der zweite Punkt ist nur abgewetzt. Und ein Punkt mehr heißt hier: ein paar Jahre später.',
+      },
+    },
+    facts: ['Die Bodenmarke gehört zu „Tüllenhenkel & T.“, Frankfurt a. M., verwendet 1906 bis 1912. Quelle: die Kanne und das Markenbuch.'],
   },
 
   directory: {
     title: 'Das Adressbuch',
-    lead: 'Wer hieß 1907 in Frankfurt Tüllenhenkel? Alte Adressbücher wissen es, und viele sind online. Die Frankfurter Bände von 1834 bis 1943 hat die Universitätsbibliothek digitalisiert.',
+    lead: 'Die Marke führt zu einer Firma Tüllenhenkel in Frankfurt. Wer steckt dahinter? Alte Adressbücher wissen es, und viele sind online. Die Frankfurter Bände von 1834 bis 1943 hat die Universitätsbibliothek digitalisiert.',
     hints: [
-      'Auf der Kanne steht eine Jahreszahl. Nehmen Sie den Band dazu.',
+      'Das Markenbuch nennt einen Zeitraum, 1906 bis 1912. Nur ein Band liegt darin.',
       'Im Namenregister suchen Sie die Person, im Straßenregister das Haus. Erst das eine, dann das andere.',
       'Band 1907, Auguste Tüllenhenkel, dann das Haus Nr. 7. Das E heißt Eigentümer.',
     ],
     volume: 'Welcher Band?',
     volumes: ['1893', '1907', '1929'],
-    wrongVolume: 'Ein schöner Band. Aber nicht der aus dem Jahr der Kanne.',
+    wrongVolume: 'Ein schöner Band. Aber in diesem Jahr gab es Ihre Marke nicht.',
     names: 'Namenregister 1907',
     namesLead: 'Welcher Eintrag passt zu einer Kanne?',
     entries: {
@@ -167,7 +197,7 @@ export const de = {
     says: {
       noDates: 'Bitte zwei Jahreszahlen, vierstellig. Archive denken in Jahren.',
       reversed: 'Der Zeitraum läuft rückwärts. Das kann nicht einmal ein Archiv.',
-      wrongYears: 'In diesem Zeitraum fehlt ausgerechnet das Jahr der Kanne.',
+      wrongYears: 'In diesem Zeitraum fehlt ausgerechnet das Jahr des Adressbuchs, 1907.',
       tooWide: '312 Treffer, vom Ritter bis zum Radrennfahrer. Der Zeitraum ist zu weit.',
       tooMany: '1.264 Treffer, darunter Gießkannen, Milchkannen und eine Beschwerde über Kannen. Nehmen Sie etwas Selteneres.',
       tooManyBlue: '9.870 Treffer. Halb Preußen trug Blau.',
@@ -181,7 +211,7 @@ export const de = {
     },
     hitSays: {
       teacher: 'Das ist Emil. Gleicher Name, andere Geschichte. Vielleicht ein Neffe, aber vielleicht ist kein Beleg.',
-      trade: 'Name, Zeit und Fach passen. Und „& T…“ ist geklärt: „& Tochter“.',
+      trade: 'Name, Zeit und Fach passen. Und „& T.“ ist geklärt: „& Tochter“.',
       noise: 'Verlockend. Aber erst die Frage, dann das Vergnügen.',
     },
     markTitle: 'So lesen Sie die Signatur',
@@ -191,7 +221,7 @@ export const de = {
     purposeLead: 'Zum Bestellen brauchen Sie ein Konto und einen Nutzungsantrag. Darin steht, wozu Sie die Akte einsehen wollen. Was schreiben Sie?',
     purposes: {
       historian: '„Ich bin leider keine Historikerin und kein Historiker. Darf ich trotzdem?“',
-      origin: '„Ich möchte klären, woher eine Kanne von 1907 stammt und wem sie gehörte.“',
+      origin: '„Ich möchte klären, woher eine blaue Kanne von Tüllenhenkel stammt und wem sie gehörte.“',
       because: '„Darum.“',
     },
     purposeSays: {
@@ -283,27 +313,27 @@ export const de = {
     hints: [
       'Fragen Sie bei jeder Aussage: Woher weiß ich das?',
       'Die Akte nennt eine blaue Kanne. Wie sie auf den Dachboden kam, steht nirgends.',
-      'Marke: Kanne. Haus: Adressbuch. Emma: Akte. Goethe: Ablage P. Dachboden: offen.',
+      'Herkunft: Bodenmarke. Haus: Adressbuch. Emma: Akte. Goethe: Ablage P. Dachboden: offen.',
     ],
     claims: {
-      mark: 'Die Kanne stammt von Tüllenhenkel und trägt die Zahl 1907.',
+      mark: 'Die Kanne stammt von Tüllenhenkel, aus den Jahren 1906 bis 1912.',
       house: 'Auguste Tüllenhenkel gehörte das Haus Deckelgasse 7.',
       cook: 'Emma Zuckerlöffel bekam 1907 eine blaue Kanne.',
       goethe: 'Goethe hat aus der Kanne getrunken.',
       attic: 'So kam die Kanne auf den Dachboden: …',
     },
-    pins: { pot: 'Die Kanne', directory: 'Adressbuch 1907', file: 'Akte A 38, Nr. 117', open: 'Offene Frage', bin: 'Ablage P' },
+    pins: { pot: 'Bodenmarke', directory: 'Adressbuch 1907', file: 'Akte A 38, Nr. 117', open: 'Offene Frage', bin: 'Ablage P' },
     pickClaim: 'Wählen Sie zuerst eine Aussage.',
     pickPin: 'Und womit belegen Sie das?',
     wrong: {
-      pot: 'Das steht nicht auf der Kanne. Porzellan ist eher wortkarg.',
+      pot: 'Das verrät die Marke nicht. Porzellan ist eher wortkarg.',
       directory: 'Das Adressbuch kennt Häuser, Berufe und Namen. Mehr nicht.',
       file: 'In der Akte steht davon nichts. Und Sie haben sie gelesen.',
       open: 'Dafür haben Sie einen Beleg, oder einen guten Grund, es zu verwerfen.',
       bin: 'Nicht so schnell. Das wäre schade.',
     },
     right: {
-      mark: 'Steht unten drauf. Das Objekt ist selbst eine Quelle.',
+      mark: 'Das Objekt ist selbst eine Quelle, das Markenbuch hat sie übersetzt. Ein Zeitraum genügt.',
       house: 'Ein E, ein Haus.',
       cook: 'Eine blaue Kanne. Ob es genau diese war, sagt die Akte nicht. Schreiben Sie es auch so.',
       goethe: 'Kein Beleg, falsches Jahrhundert. Tante Hedwig wird es überleben.',

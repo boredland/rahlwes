@@ -51,7 +51,7 @@ export const fr: GameText = {
     hints: [
       'Interrogez d’abord l’objet. Il y était.',
       'Vue d’en haut, la théière est seulement bleue. C’est dessous qu’elle devient intéressante.',
-      'Cliquez sur la théière, puis sur les trois marques, et choisissez la question de la fabrication et de la propriété.',
+      'Cliquez sur la théière et sur les trois marques. Demandez qui l’a fabriquée et possédée. Dans le livre, c’est l’entrée aux cuillères croisées avec deux points du côté des manches, 1906–1912.',
     ],
     spots: { pot: 'Théière bleue', trunk: 'Valise', note: 'Billet', spider: 'Araignée', clock: 'Horloge' },
     says: {
@@ -62,11 +62,11 @@ export const fr: GameText = {
     },
     under: {
       lead: 'Sous la loupe, le fond montre trois marques. Regardez-les toutes.',
-      spots: { mark: 'Marque', city: 'Inscription', year: 'Nombre' },
+      spots: { mark: 'Signe estampé', number: 'Nombre', wear: 'Rayures' },
       says: {
-        mark: '« Tüllenhenkel & T… », le reste est effacé. Un nom ! (Tülle, c’est le bec, Henkel, l’anse.)',
-        city: '« Frankfurt a. M. », Francfort-sur-le-Main. Vous savez maintenant dans quelle ville chercher.',
-        year: '« 1907 ». Goethe est mort en 1832. Tante Hedwig a un problème.',
+        mark: 'Pas de nom, seulement un signe pressé dans la pâte, à moitié effacé. Sur l’argent, ce serait un poinçon, sur la céramique, c’est une marque de fabrique. Cela se vérifie dans un livre.',
+        number: '« 1832 ». L’année de la mort de Goethe ! Tante Hedwig exulte. Mais attention : sous une théière, un nombre est rarement une année, plutôt un numéro de modèle.',
+        wear: 'Des rayures, à force d’être posée. Cette théière n’est pas restée en vitrine, elle a travaillé.',
       },
     },
     question: {
@@ -79,24 +79,54 @@ export const fr: GameText = {
       },
       says: {
         worth: 'Demandez à une maison de ventes. Les dossiers connaissent rarement le prix, mais souvent les personnes.',
-        origin: 'Bonne question : vous avez un nom, un lieu et une année pour la vérifier.',
-        goethe: 'Il aurait fallu qu’il ait encore soif 75 ans après sa mort.',
+        origin: 'Bonne question, car ce signe est une piste. Direction le livre des marques.',
+        goethe: 'Il faudrait d’abord savoir de quand date la théière. Et le nombre seul ne le dit pas.',
       },
     },
-    facts: ['La théière porte la marque « Tüllenhenkel & T… », Frankfurt a. M., 1907. Source : la théière elle-même.'],
+    book: {
+      title: 'Le livre des marques',
+      lead: 'Les fabriques et certains marchands signaient leurs pièces et modifiaient un peu le signe au fil des ans. Des livres et des bases de données les rassemblent. Quelle entrée correspond à votre théière ? Regardez bien.',
+      yours: 'Votre théière',
+      shapes: {
+        pot: 'Signe usé : deux cuillères croisées, deux points du côté des manches, dont un à peine visible.',
+        fork: 'Fourchettes croisées, deux points du côté des manches.',
+        early: 'Cuillères croisées, sans point.',
+        down: 'Cuillères croisées, deux points du côté des cuillerons.',
+        single: 'Une seule cuillère, deux points du côté du manche.',
+        right: 'Cuillères croisées, deux points du côté des manches.',
+        oneDot: 'Cuillères croisées, un point du côté des manches.',
+      },
+      entries: {
+        fork: 'Zinn & Söhne, Kannstadt, 1895–1910',
+        early: 'J. Tüllenhenkel, Frankfurt a. M., 1884–1898',
+        down: 'Gebr. Löffler, Topfstadt, 1901–1914',
+        single: 'A. Kessel, Topfstadt, 1910–1925',
+        right: 'Tüllenhenkel & T., Frankfurt a. M., 1906–1912',
+        oneDot: 'J. Tüllenhenkel Wwe., Frankfurt a. M., 1899–1905',
+      },
+      says: {
+        fork: 'Ce sont des fourchettes. Peu pratique pour le thé.',
+        early: 'Les cuillères sont bonnes. Mais votre théière porte autre chose, au bout des manches.',
+        down: 'Presque. Une théière ronde n’a pas de haut : tournez le signe dans votre tête. Les points sont-ils du côté des manches ou des cuillerons ?',
+        single: 'Il manque une cuillère.',
+        right: 'Tüllenhenkel & T., Francfort, 1906 à 1912. (Tülle, c’est le bec, Henkel, l’anse.) 1832 était donc un numéro de modèle, et Goethe était mort depuis au moins 74 ans.',
+        oneDot: 'Presque ! Le second point est seulement usé. Et ici, un point de plus signifie quelques années plus tard.',
+      },
+    },
+    facts: ['La marque de fabrique est celle de « Tüllenhenkel & T. », Frankfurt a. M., utilisée de 1906 à 1912. Source : la théière et le livre des marques.'],
   },
 
   directory: {
     title: 'L’annuaire',
-    lead: 'Qui s’appelait Tüllenhenkel à Francfort en 1907 ? Les vieux annuaires d’adresses le savent, et beaucoup sont en ligne. La bibliothèque universitaire a numérisé ceux de Francfort de 1834 à 1943.',
+    lead: 'La marque mène à une maison Tüllenhenkel à Francfort. Qui se cache derrière ? Les vieux annuaires d’adresses le savent, et beaucoup sont en ligne. La bibliothèque universitaire a numérisé ceux de Francfort de 1834 à 1943.',
     hints: [
-      'Il y a une année sur la théière. Prenez le volume correspondant.',
+      'Le livre des marques donne une période, de 1906 à 1912. Un seul volume s’y trouve.',
       'Le registre des noms donne la personne, le registre des rues donne la maison. L’un après l’autre.',
       'Volume 1907, Auguste Tüllenhenkel, puis le numéro 7. Le E signifie Eigentümer, propriétaire.',
     ],
     volume: 'Quel volume ?',
     volumes: ['1893', '1907', '1929'],
-    wrongVolume: 'Un beau volume. Mais pas celui de l’année de la théière.',
+    wrongVolume: 'Un beau volume. Mais votre marque n’existait pas cette année-là.',
     names: 'Registre des noms, 1907',
     namesLead: 'Quelle entrée va avec une théière ?',
     entries: {
@@ -164,7 +194,7 @@ export const fr: GameText = {
     says: {
       noDates: 'Deux années, s’il vous plaît, à quatre chiffres. Les archives pensent en années.',
       reversed: 'Cette période va à reculons. Même des archives n’y arrivent pas.',
-      wrongYears: 'Il manque à cette période justement l’année de la théière.',
+      wrongYears: 'Il manque à cette période justement l’année de l’annuaire, 1907.',
       tooWide: '312 résultats, du chevalier au coureur cycliste. La période est trop large.',
       tooMany: '1 264 résultats, dont des arrosoirs, des bidons de lait et une plainte. Prenez un mot plus rare.',
       tooManyBlue: '9 870 résultats. La moitié de la Prusse portait du bleu.',
@@ -178,7 +208,7 @@ export const fr: GameText = {
     },
     hitSays: {
       teacher: 'C’est Emil. Même nom, autre histoire. Un neveu peut-être, mais peut-être n’est pas une preuve.',
-      trade: 'Le nom, l’époque et le métier concordent. Et « & T… » est résolu : « & Tochter », et fille.',
+      trade: 'Le nom, l’époque et le métier concordent. Et « & T. » est résolu : « & Tochter », et fille.',
       noise: 'Tentant. Mais d’abord la question, ensuite le plaisir.',
     },
     markTitle: 'Comment lire la cote',
@@ -188,7 +218,7 @@ export const fr: GameText = {
     purposeLead: 'Pour commander, il faut un compte et une demande qui explique pourquoi vous souhaitez voir le dossier. Qu’écrivez-vous ?',
     purposes: {
       historian: '« Hélas, l’histoire n’est pas mon métier. Puis-je venir quand même ? »',
-      origin: '« Je voudrais savoir d’où vient une théière de 1907 et à qui elle appartenait. »',
+      origin: '« Je voudrais savoir d’où vient une théière bleue de Tüllenhenkel et à qui elle appartenait. »',
       because: '« Parce que. »',
     },
     purposeSays: {
@@ -280,27 +310,27 @@ export const fr: GameText = {
     hints: [
       'Pour chaque affirmation, demandez-vous : comment est-ce que je le sais ?',
       'Le dossier mentionne une théière bleue. Comment elle est arrivée au grenier n’est écrit nulle part.',
-      'Marque : théière. Maison : annuaire. Emma : dossier. Goethe : corbeille. Grenier : question ouverte.',
+      'Origine : marque de fabrique. Maison : annuaire. Emma : dossier. Goethe : corbeille. Grenier : question ouverte.',
     ],
     claims: {
-      mark: 'La théière vient de chez Tüllenhenkel et porte l’année 1907.',
+      mark: 'La théière vient de chez Tüllenhenkel, entre 1906 et 1912.',
       house: 'La maison du 7, Deckelgasse appartenait à Auguste Tüllenhenkel.',
       cook: 'Emma Zuckerlöffel a reçu une théière bleue en 1907.',
       goethe: 'Goethe a bu dans la théière.',
       attic: 'Voici comment la théière est arrivée au grenier : …',
     },
-    pins: { pot: 'La théière', directory: 'Annuaire 1907', file: 'Dossier A 38, Nr. 117', open: 'Question ouverte', bin: 'Corbeille' },
+    pins: { pot: 'Marque de fabrique', directory: 'Annuaire 1907', file: 'Dossier A 38, Nr. 117', open: 'Question ouverte', bin: 'Corbeille' },
     pickClaim: 'Choisissez d’abord une affirmation.',
     pickPin: 'Et quelle est votre preuve ?',
     wrong: {
-      pot: 'La théière n’en dit rien. La porcelaine est peu bavarde.',
+      pot: 'La marque n’en dit rien. La porcelaine est peu bavarde.',
       directory: 'L’annuaire connaît les maisons, les métiers et les noms. Rien de plus.',
       file: 'Le dossier n’en dit rien. Et vous l’avez lu.',
       open: 'Vous avez une preuve, ou une bonne raison de l’écarter.',
       bin: 'Pas si vite. Ce serait dommage.',
     },
     right: {
-      mark: 'C’est écrit dessous. L’objet est lui aussi une source.',
+      mark: 'L’objet est lui aussi une source, et le livre des marques l’a traduite. Une période suffit.',
       house: 'Un E, une maison.',
       cook: 'Une théière bleue. Le dossier ne dit pas si c’était celle-ci. Écrivez-le ainsi.',
       goethe: 'Aucune preuve, mauvais siècle. Tante Hedwig s’en remettra.',

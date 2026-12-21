@@ -51,7 +51,7 @@ export const en: GameText = {
     hints: [
       'Ask the object first. It was there.',
       'From above the pot is merely blue. It gets interesting underneath.',
-      'Click the pot, then all three marks on its base, and choose the question about who made and owned it.',
+      'Click the pot and all three marks. Ask who made and owned it. In the book, the match is the entry with crossed spoons and two dots at the handle end, 1906–1912.',
     ],
     spots: { pot: 'Blue teapot', trunk: 'Suitcase', note: 'Note', spider: 'Spider', clock: 'Clock' },
     says: {
@@ -62,11 +62,11 @@ export const en: GameText = {
     },
     under: {
       lead: 'Under the magnifying glass the base shows three marks. Look at all of them.',
-      spots: { mark: 'Maker’s mark', city: 'Lettering', year: 'Number' },
+      spots: { mark: 'Stamped sign', number: 'Number', wear: 'Scratches' },
       says: {
-        mark: '“Tüllenhenkel & T…”, the rest has worn off. A name! (Tülle is a spout, Henkel a handle. Some people are born into the trade.)',
-        city: '“Frankfurt a. M.” is Frankfurt am Main. Now you know the city, and which archives to ask.',
-        year: '“1907”. Goethe died in 1832. Aunt Hedwig is in hot water.',
+        mark: 'No name, just a sign pressed into the clay, half worn away. On silver it would be a hallmark, on ceramics it is a maker’s mark. You can look it up.',
+        number: '“1832”. The year Goethe died! Aunt Hedwig is overjoyed. But careful: a number on the base is usually not a year but a model number.',
+        wear: 'Scratches from being put down many times. This pot did not sit in a cabinet, it went to work.',
       },
     },
     question: {
@@ -79,24 +79,54 @@ export const en: GameText = {
       },
       says: {
         worth: 'Ask an auction house. Files seldom know the price, but they often know the people.',
-        origin: 'A good question: you have a name, a place and a year to test it against.',
-        goethe: 'He would have had to be thirsty 75 years after his death.',
+        origin: 'A good question, because the sign is a lead. Off to the book of marks.',
+        goethe: 'First you would have to know how old the pot is. And the number alone will not tell you.',
       },
     },
-    facts: ['The pot is marked “Tüllenhenkel & T…”, Frankfurt a. M., 1907. Source: the pot itself.'],
+    book: {
+      title: 'The book of marks',
+      lead: 'Factories and some dealers marked their wares and changed the sign a little over the years. Books and databases collect these marks. Which entry matches your pot? Look closely.',
+      yours: 'Your pot',
+      shapes: {
+        pot: 'A worn sign: two crossed spoons, two dots at the handle end, one of them barely visible.',
+        fork: 'Crossed forks, two dots at the handle end.',
+        early: 'Crossed spoons, no dot.',
+        down: 'Crossed spoons, two dots on the side of the bowls.',
+        single: 'A single spoon, two dots at the handle end.',
+        right: 'Crossed spoons, two dots at the handle end.',
+        oneDot: 'Crossed spoons, one dot at the handle end.',
+      },
+      entries: {
+        fork: 'Zinn & Söhne, Kannstadt, 1895–1910',
+        early: 'J. Tüllenhenkel, Frankfurt a. M., 1884–1898',
+        down: 'Gebr. Löffler, Topfstadt, 1901–1914',
+        single: 'A. Kessel, Topfstadt, 1910–1925',
+        right: 'Tüllenhenkel & T., Frankfurt a. M., 1906–1912',
+        oneDot: 'J. Tüllenhenkel Wwe., Frankfurt a. M., 1899–1905',
+      },
+      says: {
+        fork: 'Those are forks. A poor choice for tea.',
+        early: 'The spoons are right. But your pot has something more, at the end of the handles.',
+        down: 'Very close. A round pot has no right way up: turn the sign in your head. Are the dots by the handles or by the bowls?',
+        single: 'One spoon short.',
+        right: 'Tüllenhenkel & T., Frankfurt, 1906 to 1912. (Tülle is a spout, Henkel a handle.) So 1832 was a model number, and Goethe had been dead for at least 74 years.',
+        oneDot: 'Nearly! The second dot is only worn. And here, one more dot means a few years later.',
+      },
+    },
+    facts: ['The maker’s mark belongs to “Tüllenhenkel & T.”, Frankfurt a. M., used from 1906 to 1912. Source: the pot and the book of marks.'],
   },
 
   directory: {
     title: 'The address book',
-    lead: 'Who was called Tüllenhenkel in Frankfurt in 1907? Old German address books know, and many are online. The university library has digitised the Frankfurt volumes from 1834 to 1943.',
+    lead: 'The mark leads to a firm called Tüllenhenkel in Frankfurt. Who was behind it? Old German address books know, and many are online. The university library has digitised the Frankfurt volumes from 1834 to 1943.',
     hints: [
-      'There is a year on the pot. Take the volume to match.',
+      'The book of marks gives a period, 1906 to 1912. Only one volume falls within it.',
       'The register of names finds the person, the register of streets finds the house. One after the other.',
       'Volume 1907, Auguste Tüllenhenkel, then house no. 7. The E stands for Eigentümer, the owner.',
     ],
     volume: 'Which volume?',
     volumes: ['1893', '1907', '1929'],
-    wrongVolume: 'A handsome volume. But not from the year of the pot.',
+    wrongVolume: 'A handsome volume. But your mark was not in use that year.',
     names: 'Register of names, 1907',
     namesLead: 'Which entry goes with a teapot?',
     entries: {
@@ -164,7 +194,7 @@ export const en: GameText = {
     says: {
       noDates: 'Two years, please, four digits each. Archives think in years.',
       reversed: 'This period runs backwards. Not even an archive can do that.',
-      wrongYears: 'This period leaves out the one year on the pot.',
+      wrongYears: 'This period leaves out the very year of the address book, 1907.',
       tooWide: '312 hits, from knights to racing cyclists. The period is too wide.',
       tooMany: '1,264 hits, including watering cans, milk churns and a complaint about pots. Try something rarer.',
       tooManyBlue: '9,870 hits. Half of Prussia wore blue.',
@@ -178,7 +208,7 @@ export const en: GameText = {
     },
     hitSays: {
       teacher: 'That is Emil. Same name, different story. A nephew perhaps, but perhaps is not evidence.',
-      trade: 'Name, period and trade all fit. And “& T…” is solved: “& Tochter”, and daughter.',
+      trade: 'Name, period and trade all fit. And “& T.” is solved: “& Tochter”, and daughter.',
       noise: 'Tempting. But first the question, then the fun.',
     },
     markTitle: 'How to read the shelfmark',
@@ -188,7 +218,7 @@ export const en: GameText = {
     purposeLead: 'To order files you need an account and an application saying what you want to see them for. What do you write?',
     purposes: {
       historian: '“I am afraid I am not a historian. May I come anyway?”',
-      origin: '“I would like to find out where a teapot of 1907 came from and who owned it.”',
+      origin: '“I would like to find out where a blue teapot by Tüllenhenkel came from and who owned it.”',
       because: '“Because.”',
     },
     purposeSays: {
@@ -280,27 +310,27 @@ export const en: GameText = {
     hints: [
       'Ask of every statement: how do I know?',
       'The file mentions a blue pot. How it got into the attic is written nowhere.',
-      'Mark: pot. House: address book. Emma: file. Goethe: bin. Attic: open.',
+      'Origin: maker’s mark. House: address book. Emma: file. Goethe: bin. Attic: open.',
     ],
     claims: {
-      mark: 'The pot is from Tüllenhenkel and bears the year 1907.',
+      mark: 'The pot is from Tüllenhenkel, made between 1906 and 1912.',
       house: 'Auguste Tüllenhenkel owned the house at Deckelgasse 7.',
       cook: 'Emma Zuckerlöffel was given a blue pot in 1907.',
       goethe: 'Goethe drank from the pot.',
       attic: 'This is how the pot got into the attic: …',
     },
-    pins: { pot: 'The pot', directory: 'Address book 1907', file: 'File A 38, Nr. 117', open: 'Open question', bin: 'The bin' },
+    pins: { pot: 'Maker’s mark', directory: 'Address book 1907', file: 'File A 38, Nr. 117', open: 'Open question', bin: 'The bin' },
     pickClaim: 'Choose a statement first.',
     pickPin: 'And what is your evidence?',
     wrong: {
-      pot: 'The pot does not say so. China keeps its own counsel.',
+      pot: 'The mark does not say so. China keeps its own counsel.',
       directory: 'The address book knows houses, trades and names. Nothing more.',
       file: 'The file says nothing about that. And you have read it.',
       open: 'You have evidence for this one, or a good reason to drop it.',
       bin: 'Not so fast. That would be a pity.',
     },
     right: {
-      mark: 'It says so underneath. The object is a source too.',
+      mark: 'The object is a source too, and the book of marks translated it. A period will do.',
       house: 'One E, one house.',
       cook: 'A blue pot. Whether it was this one, the file does not say. So write it that way.',
       goethe: 'No evidence, wrong century. Aunt Hedwig will get over it.',

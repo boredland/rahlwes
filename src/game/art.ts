@@ -6,6 +6,7 @@ import hand from '../assets/uploads/familienerforschen.png'
 import stamp from '../assets/uploads/biografie-aufbauen-stempel.webp'
 import star from '../assets/uploads/biografie-stiften-stern-orange.webp'
 import kurrent from './kurrent.json'
+import type { Mark } from './state'
 
 export const images = {
   figure: figure.src,
@@ -102,7 +103,30 @@ export const attic = () =>
     </g>`,
   )
 
-/** The pot seen from below. The three inscriptions are HTML buttons on top of it. */
+/**
+ * A factory mark. `worn` is the one pressed into the pot: tilted, because a round base has no top,
+ * and with the second dot nearly gone.
+ */
+export function markArt({ tool, up, dots, single }: Mark, worn = false) {
+  const end =
+    tool === 'spoon'
+      ? '<ellipse cx="50" cy="20" rx="10" ry="15"/>'
+      : '<path d="M39 6H43V22H48V6H52V22H57V6H61V28Q50 38 39 28Z"/>'
+  const one = (turn: number) =>
+    `<g transform="rotate(${turn} 50 54)${up ? '' : ' rotate(180 50 54)'}">${end}<path d="M47.5 30H52.5L54 100H46Z"/></g>`
+  const spots = dots === 2 ? [40, 60] : dots === 1 ? [50] : []
+  const wear = worn
+    ? `<path d="M-2 40 104 66M10 92 96 28" stroke="${ink.paper}" stroke-width="5"/><path d="M4 78 70 112" stroke="${ink.paper}" stroke-width="4"/>`
+    : ''
+  return `<svg viewBox="-6 -6 112 132" aria-hidden="true" focusable="false"><g fill="${worn ? ink.blue : ink.dark}"${worn ? ' transform="rotate(152 50 60)"' : ''}>${
+    single ? one(0) : one(-36) + one(36)
+  }${spots.map((x, i) => `<circle cx="${x}" cy="114" r="5"${worn && i ? ' opacity=".45"' : ''}/>`).join('')}${wear}</g></svg>`
+}
+
+export const scratches = () =>
+  `<svg viewBox="0 0 120 44" aria-hidden="true" focusable="false"><path d="M6 30 54 8M22 38 82 12M48 36 112 6M70 38 104 24" stroke="${ink.brown}" stroke-width="2.5" fill="none"/></svg>`
+
+/** The pot seen from below. What is on it are HTML buttons on top of the drawing. */
 export const underside = () =>
   svg(
     1200,

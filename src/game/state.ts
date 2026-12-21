@@ -3,7 +3,29 @@
 export const SCENES = ['attic', 'directory', 'flood', 'search', 'stacks', 'reading', 'board'] as const
 export type SceneId = (typeof SCENES)[number]
 
-/** The year on the pot. Everything the player searches for hangs on it. */
+/**
+ * The stamps in the book of marks. They differ in one detail each, as real factory marks do, and the
+ * pot only gives a period (1906 to 1912), never a year.
+ */
+export const MARKS = {
+  fork: { tool: 'fork', up: true, dots: 2 },
+  early: { tool: 'spoon', up: true, dots: 0 },
+  down: { tool: 'spoon', up: false, dots: 2 },
+  single: { tool: 'spoon', up: true, dots: 2, single: true },
+  right: { tool: 'spoon', up: true, dots: 2 },
+  oneDot: { tool: 'spoon', up: true, dots: 1 },
+} as const satisfies Record<string, Mark>
+export interface Mark {
+  tool: 'spoon' | 'fork'
+  /** Bowls or prongs at the far end from the dots. */
+  up: boolean
+  dots: 0 | 1 | 2
+  single?: boolean
+}
+export type MarkId = keyof typeof MARKS
+export const MARK_IDS = Object.keys(MARKS) as MarkId[]
+
+/** The volume of the address book that lies in the period of the mark. The later searches hang on it. */
 export const YEAR = 1907
 
 /**

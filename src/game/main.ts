@@ -1,4 +1,4 @@
-import { attic, bagIcons, images, kurrentLetters, kurrentLine, potArt, treasure, underside } from './art'
+import { attic, bagIcons, images, kurrentLetters, kurrentLine, markArt, potArt, scratches, treasure, underside } from './art'
 import { runLevel, type Running } from './platformer'
 import {
   BAG_ITEMS,
@@ -6,10 +6,11 @@ import {
   CLAIM_IDS,
   HITS,
   LAST_STEP,
+  MARKS,
+  MARK_IDS,
   PINS,
   RIGHT_HIT,
   SCENES,
-  YEAR,
   bagMistakes,
   factsAt,
   hashFromStep,
@@ -119,11 +120,11 @@ const scenes: Record<SceneId, (place: HTMLElement, step: number) => void> = {
     function turn() {
       say(s.under.lead)
       const lens = h('img', { class: 'lens', src: images.hand, alt: '' })
-      const marks = { mark: 'Tüllenhenkel & T…', city: 'Frankfurt a. M.', year: String(YEAR) }
+      const finds = { mark: markArt(MARKS.right, true), number: '1832', wear: scratches() }
       stage.replaceChildren(
         h('div', { class: 'art', html: underside() }),
-        ...(Object.entries(marks) as [keyof typeof marks, string][]).map(([id, value]) => {
-          const mark = h('button', { type: 'button', class: `inscription on-${id}`, 'aria-label': s.under.spots[id] }, value)
+        ...(Object.entries(finds) as [keyof typeof finds, string][]).map(([id, drawn]) => {
+          const mark = h('button', { type: 'button', class: `inscription on-${id}`, 'aria-label': s.under.spots[id], html: drawn })
           mark.addEventListener('click', () => {
             say(s.under.says[id], 'good')
             mark.dataset.state = 'right'
@@ -136,7 +137,7 @@ const scenes: Record<SceneId, (place: HTMLElement, step: number) => void> = {
               add(below, 
                 heading(s.question.title),
                 h('p', {}, s.question.lead),
-                choices(s.question.options, 'origin', s.question.says, () => offerNext(below, step)),
+                choices(s.question.options, 'origin', s.question.says, lookUp),
               )
               show(below)
             }
@@ -146,6 +147,32 @@ const scenes: Record<SceneId, (place: HTMLElement, step: number) => void> = {
         lens,
       )
       stage.querySelector<HTMLElement>('.inscription')!.focus({ preventScroll: true })
+    }
+
+    function lookUp() {
+      const b = s.book
+      const marks = h('ul', { class: 'marks', role: 'list' })
+      for (const id of MARK_IDS) {
+        const entry = h('button', { type: 'button' }, h('span', { html: markArt(MARKS[id]) }), h('span', { class: 'sr-only' }, b.shapes[id]), h('span', {}, ...b.entries[id].split(', ').map((line) => h('span', { class: 'line' }, line))))
+        entry.addEventListener('click', () => {
+          const good = id === 'right'
+          say(b.says[id], good ? 'good' : 'bad')
+          entry.dataset.state = good ? 'right' : 'wrong'
+          if (!good) return
+          for (const other of marks.querySelectorAll('button')) other.disabled = true
+          offerNext(box, step)
+        })
+        add(marks, h('li', {}, entry))
+      }
+      const box = h(
+        'div',
+        {},
+        heading(b.title),
+        h('p', {}, b.lead),
+        h('div', { class: 'lookup' }, h('figure', {}, h('div', { role: 'img', 'aria-label': b.shapes.pot, html: markArt(MARKS.right, true) }), h('figcaption', {}, b.yours)), marks),
+      )
+      add(place, box)
+      show(box)
     }
 
     room()
