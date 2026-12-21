@@ -70,7 +70,8 @@ export default defineConfig({
     keystatic(),
     sitemap({
       i18n: { defaultLocale: 'de', locales: { de: 'de-DE', en: 'en-GB' } },
-      filter: (page) => !page.includes('/admin/'),
+      // The unsubscribe page is only useful from the link in a newsletter, so no search should lead there.
+      filter: (page) => !page.includes('/admin/') && !page.endsWith('/newsletter/abmelden/'),
       // Only pages whose entry carries an editorial date get one; the index pages and the home page have none.
       serialize(item) {
         const date = lastmod.get(new URL(item.url).pathname.slice(1))
