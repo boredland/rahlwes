@@ -60,6 +60,11 @@ const sitekey = import.meta.env.PUBLIC_TURNSTILE_SITEKEY ?? ''
   <p class="field consent">
     <input id={`${uid}-consent`} name="consent" type="checkbox" required />
     <label for={`${uid}-consent`}>{t('form.consent')} <span aria-hidden="true">*</span></label>
+    {/* Outside the label, so opening the policy cannot tick the box; in a new tab, so
+        nothing typed into the form is lost. The policy exists in German only. */}
+    <span class="consent-note">
+      {t('form.privacyBefore')}<a href="/datenschutz/" hreflang="de" target="_blank" rel="noopener">{t('form.privacyLink')}<span class="sr-only"> {t('footer.newTab')}</span></a>{t('form.privacyAfter')}
+    </span>
   </p>
 
   {/* Separate and unticked on purpose: bundling a newsletter opt-in into the
@@ -185,6 +190,25 @@ const sitekey = import.meta.env.PUBLIC_TURNSTILE_SITEKEY ?? ''
   // The only form wider than the shared 34rem: it also carries a name row and a message.
   .contact-form {
     max-inline-size: 46rem;
+  }
+
+  // Lines up with the consent text, not with the box.
+  .consent-note {
+    grid-column: 2;
+    font-size: var(--font-size--1);
+    line-height: 1.5;
+  }
+
+  // The form sits on a tinted band that stays light in dark mode, where the theme's link
+  // colour reaches 3.3:1 and 1.3:1. The text colour passes, and the underline marks the link.
+  .consent-note a,
+  .consent-note a:is(:hover, :focus-visible) {
+    // Narrow enough to stay off the words on either side.
+    outline-width: 2px;
+    outline-offset: 1px;
+    outline-color: currentcolor;
+    color: inherit;
+    text-decoration-color: currentcolor;
   }
 
   // First and last name are short; side by side they save a full field on a phone, and

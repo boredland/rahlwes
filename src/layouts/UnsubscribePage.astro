@@ -22,7 +22,8 @@ const token = Astro.url.searchParams.get('token')
 const done = Astro.url.searchParams.get('status') === 'done'
 ---
 
-<DefaultLayout title={t('newsletter.unsubscribe')} description={t('newsletter.unsubscribeIntro')}>
+{/* Only useful from the link in a newsletter, so no search should lead here. */}
+<DefaultLayout title={t('newsletter.unsubscribe')} description={t('newsletter.unsubscribeIntro')} noindex>
   <PageHeader title={t('newsletter.unsubscribe')} />
   {/* No top margin: see NewsletterPage; the page header already ends in 4rem of padding. */}
   <section class="mb-16">

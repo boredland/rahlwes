@@ -28,6 +28,8 @@ interface Props {
    * translated (the legal texts, the 404) pass fewer so no alternate points at a 404.
    */
   alternates?: readonly Locale[]
+  /** Keeps the page out of search engines on every host, production included. */
+  noindex?: boolean
 }
 
 const locale = currentLocale(Astro.currentLocale)
@@ -44,6 +46,7 @@ const {
   useTitleTemplate = true,
   schema,
   alternates = publishedLocales,
+  noindex = false,
 } = Astro.props
 
 const basePath = stripLocale(Astro.url.pathname)
@@ -157,7 +160,7 @@ const analyticsToken = import.meta.env.PUBLIC_CF_BEACON_TOKEN
         image: ogImage,
       }}
       twitter={{ card: 'summary_large_image', title, description, image: ogImage.url, imageAlt: ogImage.alt }}
-      noindex={!isProduction}
+      noindex={noindex || !isProduction}
       nofollow={!isProduction}
       extend={{ meta: [{ name: 'author', content: author }] }}
     />
