@@ -65,6 +65,12 @@ flat and listed in `src/redirects.ts` (`/nal`, `/uebermich`, `/familie-frank`, �
 renamed everything, and a name match once hid a duplicated photo. Check for
 byte-identical files first — she reuses illustrations, and Astro deduplicates them anyway.
 
+Facts in the articles were checked against sources on 2026-12-22 (Fritz Bauer Institut for the
+Auschwitz trial, Institut für Stadtgeschichte for the registers, the brochure itself for the six
+biographies). The register years in `familienerforschen` move every two years, next in 2028. The
+Landeszentrale moved to `politischebildung.hessen.de`; its old `hlz.hessen.de` links answer 200 but
+land on the home page, so a status check does not find them.
+
 ## Layout: `.prose` is capped at the reading measure
 
 `ArticlePage.astro` sets `max-inline-size: var(--font-measure)` (70ch). That is right

@@ -5,7 +5,7 @@ describe('sitemap lastmod', () => {
   const dates = contentDates()
 
   it('dates a journal entry by its publication when nobody has updated it', () => {
-    expect(dates.get('journal/familienerforschen/')?.toISOString().slice(0, 10)).toBe('2023-02-28')
+    expect(dates.get('journal/digitale-spiele/')?.toISOString().slice(0, 10)).toBe('2023-05-30')
   })
 
   it('prefers the editorial update over the publication date', () => {
