@@ -64,6 +64,10 @@ Dans un fichier, ne toucher qu'à la prose : ni code, ni clés, ni chemins, ni U
 
 ## Pièges constatés dans ce dépôt
 
+- **Glossaire et conventions** : lire `references/glossaire-rahlwes.md` avant tout texte du site.
+- **Contenus (`src/content/*/fr/`)** : taper des espaces ordinaires et lancer
+  `python3 .claude/skills/redaction/scripts/espaces.py --ecrire` à la fin. Le script pose les
+  insécables et compare structure, liens et ancres avec l'allemand.
 - **Espaces insécables.** Dans `src/i18n/ui.ts`, elles s'écrivent `\u00a0`. Dans le texte du
   jeu (`src/game/text/fr.ts`), on tape des espaces ordinaires : `src/game/text/index.ts` les
   rend insécables.

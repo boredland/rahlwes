@@ -376,6 +376,11 @@ Human translations already in the repo beat machine output: when restructuring a
 The French skills `redaction` and `boileau` are third-party (MIT) and changed for this repo: parts
 were removed on purpose, see the top of each `SKILL.md`. Do not overwrite them with the originals.
 
+All French texts were copy-edited against the German and proofread by a second reader on 2026-12-22,
+by agents, not by a native speaker. Terms and names are in `redaction/references/glossaire-rahlwes.md`.
+After editing a French file run `python3 .claude/skills/redaction/scripts/espaces.py --ecrire`: it sets
+the no-break spaces and reports headings, links, images and anchors that differ from `de`.
+
 ## Astro gotchas that cost time here
 
 - **Stale content cache.** After deleting or renaming anything under `src/content/`,
