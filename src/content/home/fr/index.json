@@ -1,6 +1,6 @@
 {
-  "heroHeading": "Quelle est l'histoire qui vous touche ?",
-  "heroText": "Bonjour, je suis Ann-Kathrin Rahlwes, historienne à Francfort-sur-le-Main. Depuis 2013, j'aide les familles, les entreprises et les musées à trouver des témoignages historiques, à faire des recherches sur l'histoire et à la transmettre de manière simple, claire et passionnante.",
+  "heroHeading": "Quelle histoire vous tient à cœur ?",
+  "heroText": "Bonjour, je suis Ann-Kathrin Rahlwes, historienne à Francfort-sur-le-Main. Depuis 2013, j’aide les familles, les entreprises et les musées à retrouver des traces du passé, à étudier l’histoire et à la raconter de façon simple, claire et captivante.",
   "heroCta": "Écrivez-moi",
   "heroImage": "/uploads/portrait-ann-kathrin-rahlwes.jpg",
   "heroImageAlt": "Ann-Kathrin Rahlwes, historienne",
@@ -8,33 +8,33 @@
     {
       "eyebrow": "Familles",
       "title": "Généalogie",
-      "text": "Qui étaient vos ancêtres, où vivaient-ils et quel sort leur a-t-on réservé ? Je retrace l'histoire de votre famille, en particulier si elle a vécu à Francfort et a été persécutée sous le régime nazi.",
+      "text": "Qui étaient vos ancêtres, où ont-ils vécu et que leur est-il arrivé ? Je retrace l’histoire de votre famille, en particulier si elle a vécu à Francfort et a été persécutée sous le régime nazi.",
       "link": "/biografieforschung/",
       "image": "/uploads/museen-bildmaterial.webp"
     },
     {
       "eyebrow": "Musées et institutions",
       "title": "Pour les musées",
-      "text": "Vous prévoyez une exposition ? Je vous accompagne dans vos recherches, dans l'élaboration du concept d'exposition et dans la médiation, même si le projet est déjà en cours.",
+      "text": "Vous préparez une exposition ? Je vous accompagne dans la recherche, la conception de l’exposition et la médiation, même si le projet est déjà en cours.",
       "link": "/fuer-museen/",
       "image": "/uploads/design-ohne-titel-3.webp"
     },
     {
       "eyebrow": "Entreprises et rédactions",
-      "title": "Archives",
-      "text": "Vous recherchez des dossiers, des documents ou des photos concernant votre entreprise, un bâtiment ou un objet ? Je mène pour vous des recherches dans les archives, les bibliothèques et les musées de Francfort, de la Hesse et au-delà.",
+      "title": "Recherche en archives",
+      "text": "Vous cherchez des dossiers, des documents ou des photos sur votre entreprise, un bâtiment ou un objet ? Je mène pour vous des recherches dans les archives, les bibliothèques et les musées de Francfort, de Hesse et d’ailleurs.",
       "link": "/archivrecherche/",
       "image": "/uploads/8733886.webp"
     }
   ],
-  "proofLabel": "De mes projets",
+  "proofLabel": "Parmi mes projets",
   "institutions": [
     {
-      "name": "Lieu d'apprentissage et de mémoire Notaufnahmelager Gießen",
+      "name": "Lern- und Erinnerungsort Notaufnahmelager Gießen",
       "project": "notaufnahmelager-giessen"
     },
     {
-      "name": "Musée juif de Francfort",
+      "name": "Jüdisches Museum Frankfurt",
       "project": "wir-sind-jetzt"
     },
     {
@@ -46,64 +46,64 @@
       "project": "unterrichtsmaterial"
     }
   ],
-  "servicesHeading": "Comment puis-je vous aider ?",
-  "servicesText": "Je décharge les conservatrices et conservateurs, les institutions, les rédactions, les entreprises et les familles de recherches chronophages et les aide à valoriser les connaissances historiques et à les transmettre de manière simple, claire et passionnante.",
+  "servicesHeading": "Comment puis-je vous aider ?",
+  "servicesText": "Je décharge les commissaires d’exposition, les institutions, les rédactions, les entreprises et les familles de recherches qui prennent beaucoup de temps. Je les aide aussi à mettre en forme le savoir historique et à le transmettre de façon simple, claire et captivante.",
   "services": [
     {
       "title": "Trouver des documents historiques",
-      "text": "Je fais des recherches dans les archives, les collections de musées et les bibliothèques en Hesse, mais aussi dans toute l'Allemagne et, si nécessaire, en Suisse, en France et en Angleterre, et je trouve des sources sur l'histoire qui vous tient à cœur.",
+      "text": "Je fais des recherches dans les archives, les collections de musées et les bibliothèques de Hesse, mais aussi dans toute l’Allemagne et, si besoin, en Suisse, en France et en Angleterre. J’y trouve des sources sur l’histoire qui vous tient à cœur.",
       "icon": "lucide:search",
       "image": "/uploads/museen-forschen.webp",
-      "imageAlt": "Une femme examine quelque chose au microscope, une autre tient une boîte de livres."
+      "imageAlt": "Une femme examine quelque chose au microscope, une autre porte une caisse de livres."
     },
     {
-      "title": "Comprendre les documents & photographies anciens",
-      "text": "Je lis des écritures anciennes comme la Kurrent, j'interprète des lettres, des dossiers et des photographies et je les replace dans leur contexte historique.",
+      "title": "Comprendre documents et photographies d’autrefois",
+      "text": "Je lis les écritures anciennes comme la Kurrent, j’interprète lettres, dossiers et photographies et je les replace dans leur contexte historique.",
       "icon": "lucide:book-open",
       "image": "/uploads/museen-verstehen.webp",
-      "imageAlt": "Une théière au centre, une main tenant un carnet."
+      "imageAlt": "Une théière au centre, une main tient un carnet."
     },
     {
-      "title": "Transmettre l'histoire",
-      "text": "Je raconte l'histoire de manière simple, claire et passionnante : dans des textes d'exposition, des formats numériques et du matériel pédagogique.",
+      "title": "Transmettre l’histoire",
+      "text": "Je raconte l’histoire de façon simple, claire et captivante : dans des textes d’exposition, des formats numériques et du matériel pédagogique.",
       "icon": "lucide:message-circle",
       "image": "/uploads/museen-konzepte.webp",
-      "imageAlt": "Une main tient un livre ouvert. Il s’agit de la médiation de l’histoire."
+      "imageAlt": "Une main tient un livre ouvert. Il est question ici de la médiation de l’histoire."
     }
   ],
-  "aboutHeading": "La personne derrière vos recherches",
+  "aboutHeading": "Qui mène vos recherches",
   "aboutBlocks": [
     {
       "title": "Mon approche",
-      "text": "Je souhaite passionner les gens pour l'histoire. C'est pourquoi je la transmets de manière simple, claire et passionnante, en m'appuyant sur des connaissances approfondies et des méthodes telles que le storytelling."
+      "text": "Je voudrais donner le goût de l’histoire. C’est pourquoi je la transmets de façon simple, claire et captivante, avec des connaissances solides et des méthodes comme le storytelling."
     },
     {
       "title": "Ma formation",
-      "text": "J'ai étudié les sciences politiques, l'histoire médiévale et moderne ainsi que la philosophie, et je me suis engagée pendant dix ans dans l'éducation historique et politique. C'est pourquoi mes concepts d'exposition sont inclusifs et participatifs."
+      "text": "J’ai étudié la science politique, l’histoire médiévale, moderne et contemporaine ainsi que la philosophie, et je me suis engagée pendant dix ans dans l’éducation historique et politique. C’est pourquoi mes concepts d’exposition sont inclusifs et participatifs."
     },
     {
-      "title": "Mon axe de recherche",
-      "text": "J'explore les biographies et l'histoire des familles, les souvenirs, les correspondances et les récits de mémoire. Qui étaient les personnes qui nous ont précédés ? Qu'est-ce qui comptait pour elles ?"
+      "title": "Mes sujets",
+      "text": "J’étudie des biographies et des histoires de famille, des objets-souvenirs, des correspondances et des témoignages écrits. Qui étaient les personnes qui nous ont précédés ? Qu’est-ce qui comptait pour elles ?"
     }
   ],
   "testimonials": [
     {
-      "quote": "Ann-Kathrin Rahlwes est une professionnelle absolue, extrêmement créative et adopte un style de communication très agréable. C'est amusant et intéressant de travailler avec elle.",
+      "quote": "Ann-Kathrin Rahlwes est une vraie professionnelle, extrêmement créative, et sa façon de communiquer est très agréable. Travailler avec elle est un plaisir, et c’est intéressant.",
       "author": "Judith Rosenthal",
       "role": ""
     },
     {
-      "quote": "Ann-Kathrin Rahlwes est intervenue à un stade avancé dans la conception de notre exposition permanente et a sensiblement enrichi le processus ultérieur grâce à sa solide expertise et à son expérience dans la transmission de l'histoire récente de la migration. Il convient de souligner son sens aigu de l'initiative ainsi que sa capacité à identifier les défis à un stade précoce et à les traiter de manière constructive. La collaboration avec elle a toujours été productive et, en plus, très amusante.",
+      "quote": "Ann-Kathrin Rahlwes nous a rejoints alors que la conception de notre exposition permanente était déjà bien avancée. Elle a sensiblement enrichi la suite du travail par ses solides compétences et son expérience de la médiation de l’histoire récente des migrations. Je tiens à souligner son grand esprit d’initiative et sa capacité à repérer tôt les difficultés et à les traiter de manière constructive. Travailler avec elle a toujours été productif et, en plus, très agréable.",
       "author": "PD Dr. Florian Greiner",
-      "role": "Gérant du lieu d'apprentissage et de mémoire Notaufnahmelager Gießen gGmbH"
+      "role": "Directeur du Lern- und Erinnerungsort Notaufnahmelager Gießen gGmbH"
     }
   ],
   "seo": {
-    "title": "Parlons de l'histoire ! | Ann-Kathrin Rahlwes, historienne",
-    "description": "J'aide les familles, les entreprises & les musées à trouver des témoignages historiques, à explorer l'histoire & à la raconter. Demandez maintenant !"
+    "title": "Historienne à Francfort : archives et histoire familiale",
+    "description": "À Francfort et dans la région Rhin-Main, j’aide familles, entreprises et musées à retrouver des traces du passé, à étudier l’histoire et à la raconter."
   },
-  "aboutText": "Depuis 2013, j'exerce en tant qu'historienne indépendante. Je relie l'histoire des objets à celle des personnes et à leur vie afin de découvrir qui elles étaient, comment elles vivaient et ce qui comptait pour elles.",
+  "aboutText": "Je suis historienne indépendante depuis 2013. Je relie l’histoire des objets aux personnes et à leur vie pour savoir qui elles étaient, comment elles vivaient et ce qui comptait pour elles.",
   "journalHeading": "Journal",
-  "journalText": "Dans mon journal, je fais régulièrement état de mon travail et donne des conseils pour la recherche historique sur les biographies et la transmission des connaissances historiques.",
-  "contactText": "Dites-moi en quelques mots de quoi il s'agit. Je vous répondrai avec une première estimation."
+  "journalText": "Dans mon journal, je parle régulièrement de mon travail et je donne des conseils sur la recherche biographique et la médiation de l’histoire.",
+  "contactText": "Dites-moi en quelques mots de quoi il s’agit. Je vous répondrai avec un premier avis."
 }

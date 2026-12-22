@@ -38,18 +38,18 @@ export const newsletterMessages = {
   },
   fr: {
     confirmSubject: 'Veuillez confirmer votre abonnement à la newsletter',
-    confirmIntro: 'Vous souhaitez recevoir la newsletter d’Ann-Kathrin Rahlwes. Veuillez confirmer votre adresse en un clic :',
+    confirmIntro: 'Vous souhaitez recevoir la newsletter d’Ann-Kathrin Rahlwes. Veuillez confirmer votre adresse en un clic\u00a0:',
     confirmButton: 'Confirmer l’abonnement',
-    confirmIgnore: 'Si vous ne vous êtes pas inscrit, ignorez simplement cet e-mail — sans confirmation, nous ne vous enverrons rien.',
+    confirmIgnore: 'Si vous n’avez pas demandé cet abonnement, ignorez simplement cet e-mail. Sans confirmation, nous ne vous enverrons rien.',
     signup: {
-      ok: 'Presque terminé ! Veuillez confirmer le lien dans l’e-mail que nous venons de vous envoyer.',
+      ok: 'Vous y êtes presque. Veuillez cliquer sur le lien de confirmation dans l’e-mail que nous venons de vous envoyer.',
       invalid: 'Veuillez indiquer une adresse e-mail valide.',
-      consent: 'Veuillez consentir à recevoir la newsletter.',
-      rateLimited: 'Trop de requêtes en peu de temps. Veuillez réessayer dans une minute.',
+      consent: 'Veuillez accepter de recevoir la newsletter.',
+      rateLimited: 'Trop de demandes en peu de temps. Veuillez réessayer dans une minute.',
       error: 'L’inscription a échoué. Veuillez réessayer plus tard.',
     },
     unsubscribeLabel: 'Se désabonner',
-    unsubscribeNote: 'Vous recevez cet e-mail parce que vous êtes abonné à la newsletter.',
+    unsubscribeNote: 'Vous recevez cet e-mail car votre adresse est abonnée à la newsletter.',
   },
 } satisfies Record<Locale, unknown>
 

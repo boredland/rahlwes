@@ -44,12 +44,12 @@ const replies = {
     rateLimited: 'Too many requests in a short time. Please try again in a minute.',
   },
   fr: {
-    ok: 'Merci ! Votre message est bien arrivé. Vous recevrez une confirmation par e-mail.',
+    ok: 'Merci\u00a0! Votre message est bien arrivé. Vous recevrez une confirmation par e-mail.',
     invalid: 'Veuillez remplir tous les champs obligatoires.',
-    consent: 'Veuillez consentir au traitement de vos données.',
+    consent: 'Veuillez accepter le traitement de vos données.',
     captcha: 'La vérification anti-spam a échoué. Veuillez recharger la page.',
     error: 'Le message n’a pas pu être envoyé. Écrivez-moi directement à letstalk@rahlwes.eu.',
-    rateLimited: 'Trop de requêtes en peu de temps. Veuillez réessayer dans une minute.',
+    rateLimited: 'Trop de demandes en peu de temps. Veuillez réessayer dans une minute.',
   },
 } satisfies Record<Locale, Record<string, string>>
 
@@ -70,8 +70,8 @@ const confirmations = {
   fr: {
     subject: 'Votre message à Ann-Kathrin Rahlwes',
     greeting: (name: string) => `Bonjour ${name},`,
-    body: 'merci pour votre message. Je vous répondrai dès que possible.\n\nVotre message :',
-    signature: 'Ann-Kathrin Rahlwes — Historienne',
+    body: 'Merci pour votre message. Je vous répondrai dès que possible.\n\nVotre message\u00a0:',
+    signature: 'Ann-Kathrin Rahlwes, historienne',
   },
 } satisfies Record<Locale, unknown>
 
