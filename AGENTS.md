@@ -351,7 +351,8 @@ See *The game* in the README for the files.
   other archives, hence "in vielen Lesesälen". A stamp is a Punze on metal and a Bodenmarke on ceramics,
   and a bare number on a base is usually a model number (checked 2026-12-22); hence the 1832 trap. The rest is from `familienerforschen.mdx`.
 - **English and French are written, not translated.** The puns do not survive DeepL, so do not run the
-  game text through it.
+  game text through it. French edits go through the `redaction` skill. In `fr.ts` type ordinary spaces:
+  `src/game/text/index.ts` makes the ones before `: ; ! ?` and inside « » no-break.
 - **A level change needs its tests.** They play the maps with the real rules. The first map let a
   player drop past a filter and never get back; the boards after each filter are that way back.
 - **The tunes are original.** Do not quote the film's march or any other known melody in `music.ts`.
@@ -365,6 +366,9 @@ DeepLX worker rather than translating inline. `/translate` rejects `EN-GB` — u
 
 Human translations already in the repo beat machine output: when restructuring an
 `en`/`fr` page, keep its existing prose and only translate what is genuinely new.
+
+The French skills `redaction` and `boileau` are third-party (MIT) and changed for this repo: parts
+were removed on purpose, see the top of each `SKILL.md`. Do not overwrite them with the originals.
 
 ## Astro gotchas that cost time here
 

@@ -1,7 +1,7 @@
 # Markenbrief: Ann-Kathrin Rahlwes, Historikerin
 
 Gilt für die Text-Skills (`texten-de`, `copy-polish`, `lokalisieren-de`, `humanizer-de`,
-`typografie-de`, `du-sie-check`) und für jeden, der Text für rahlwes.eu schreibt. Er
+`typografie-de`, `du-sie-check`, für Französisch `redaction` und `boileau`) und für jeden, der Text für rahlwes.eu schreibt. Er
 beschreibt, wie die Seite heute klingt; Regeln aus den Skills, die dem widersprechen,
 gelten hier nicht.
 
@@ -171,3 +171,7 @@ Deutsch ist die Quelle. Übersetzt wird mit `npm run translate` bzw. dem DeepLX-
 Fassung von `/journal/orteerforschen/` ist ihr eigener Text und wird nicht aus dem
 Deutschen neu erzeugt. Für alle Sprachen gilt dieselbe Haltung: erste Person, sachlich,
 Eigennamen und Titel deutsch.
+
+Französische Texte lektorieren die Skills `redaction` (Sprache, Typografie, getrennte
+Gegenlese) und `boileau` (KI-Marker). Vor einer Veröffentlichung liest trotzdem jemand mit
+Französisch als Muttersprache.
