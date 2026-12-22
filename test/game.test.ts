@@ -3,7 +3,7 @@ import { BODY, STEP, TILE, createBody, stepBody, type Body, type Grid, type Inpu
 import { LEVELS, type Entity } from '../src/game/levels'
 import { createSim, stepSim } from '../src/game/sim'
 import { BAG_ITEMS, BAG, LAST_STEP, MARKS, MARK_IDS, SCENES, bagMistakes, factsAt, hashFromStep, readName, search, stepFromHash } from '../src/game/state'
-import { gameText } from '../src/game/text'
+import { frenchSpaces, gameText } from '../src/game/text'
 import { TUNES, hertz, midi, soundsAt, type Tune } from '../src/game/music'
 
 const FRAMES = 6
@@ -247,5 +247,13 @@ describe('music', () => {
       return chord.includes(lead % 12)
     })
     expect(fits.length / tune.lead.length).toBeGreaterThanOrEqual(0.7)
+  })
+})
+
+describe('French spaces', () => {
+  it('fixes them where French needs them and nowhere else', () => {
+    expect(frenchSpaces('« Toute ? Non ! »')).toBe('«\u00a0Toute\u00a0? Non\u00a0!\u00a0»')
+    expect(frenchSpaces('48 112 résultats, de 1887 à 1927')).toBe('48\u00a0112 résultats, de 1887 à 1927')
+    expect(JSON.stringify(gameText.fr)).not.toMatch(/ [:;!?»]|« /)
   })
 })

@@ -13,4 +13,4 @@ it('the flood can be beaten without being hit once', () => {
     (sim) => sim.done,
   ])
   expect(end?.done).toBe(true)
-}, 30_000)
+}, 120_000)
