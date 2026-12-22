@@ -4,7 +4,7 @@ import type { GameText } from './de'
 export const fr: GameText = {
   title: 'Raiders of the Lost Arcinsys',
   subtitle: 'Les aventuriers du dossier perdu',
-  description: 'Un petit jeu sur la recherche en archives : une théière bleue, un nom et beaucoup de dossiers.',
+  description: 'Un petit jeu sur la recherche en archives : une théière bleue, une marque à moitié effacée et beaucoup de dossiers.',
   intro: [
     'Nous sommes au XXIe siècle. Tout Francfort est numérisé. Tout ? Non ! Dans les magasins, des kilomètres d’irréductibles dossiers résistent encore au moteur de recherche.',
     'Et dans un grenier se trouve une théière dont plus personne ne connaît l’origine. Une histoire à laisser infuser.',
@@ -184,7 +184,7 @@ export const fr: GameText = {
     title: 'Le formulaire de recherche',
     lead: 'Arcinsys recense les fonds de nombreux services d’archives de Hesse. Ce formulaire est une imitation, le vrai est plus pâle et n’a pas de théières.',
     hints: [
-      'Prenez le mot qui concerne le moins de monde : le nom.',
+      'Prenez le mot qui donne le moins de résultats : le nom.',
       'La règle du journal : environ 20 ans avant et après l’année que vous connaissez.',
       'Tüllenhenkel, de 1887 à 1927. Puis le résultat sur le magasin de porcelaine, et comme motif l’origine de la théière.',
     ],

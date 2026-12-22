@@ -4,7 +4,7 @@ import type { GameText } from './de'
 export const en: GameText = {
   title: 'Raiders of the Lost Arcinsys',
   subtitle: 'The quest for the missing file',
-  description: 'A small game about archival research in Germany: a blue teapot, a name and a great many files.',
+  description: 'A small game about archival research in Germany: a blue teapot, a half-worn mark and a great many files.',
   intro: [
     'It is the 21st century. All of Frankfurt has been digitised. All of it? No! In the stacks, miles of indomitable files still hold out against the search engine.',
     'And in an attic stands a teapot nobody can place. Something is brewing.',
@@ -53,7 +53,7 @@ export const en: GameText = {
     hints: [
       'Ask the object first. It was there.',
       'From above the pot is merely blue. It gets interesting underneath.',
-      'Click the pot and all three marks. Ask who made and owned it. In the book, the match is the entry with crossed spoons and two dots at the handle end, 1906–1912.',
+      'Click the pot and all three spots on its base. Ask who made and owned it. In the book, the match is the entry with crossed spoons and two dots at the handle end, 1906–1912.',
     ],
     spots: { pot: 'Blue teapot', trunk: 'Suitcase', note: 'Note', spider: 'Spider', clock: 'Clock' },
     says: {
@@ -63,10 +63,10 @@ export const en: GameText = {
       clock: 'It has stopped. At least it is right twice a day.',
     },
     under: {
-      lead: 'Under the magnifying glass the base shows three marks. Look at all of them.',
-      spots: { mark: 'Stamped sign', number: 'Number', wear: 'Scratches' },
+      lead: 'There are three things to see on the base. Put each of them under the magnifying glass.',
+      spots: { mark: 'Stamped mark', number: 'Number', wear: 'Scratches' },
       says: {
-        mark: 'No name, just a sign pressed into the clay, half worn away. On silver it would be a hallmark, on ceramics it is a maker’s mark. You can look it up.',
+        mark: 'No name, just a symbol pressed into the clay, half worn away. On silver it would be a hallmark, on ceramics it is a maker’s mark. You can look it up.',
         number: '“1832”. The year Goethe died! Aunt Hedwig is overjoyed. But careful: a number on the base is usually not a year but a model number.',
         wear: 'Scratches from being put down many times. This pot did not sit in a cabinet, it went to work.',
       },
@@ -81,19 +81,19 @@ export const en: GameText = {
       },
       says: {
         worth: 'Ask an auction house. Files seldom know the price, but they often know the people.',
-        origin: 'A good question, because the sign is a lead. Off to the book of marks.',
-        goethe: 'First you would have to know how old the pot is. And the number alone will not tell you.',
+        origin: 'Good question. And the mark is your first lead. Off to the book of marks.',
+        goethe: 'First you would have to know how old the pot is. The number alone will not tell you.',
       },
     },
     book: {
       title: 'The book of marks',
-      lead: 'Factories and some dealers marked their wares and changed the sign a little over the years. Books and databases collect these marks. Which entry matches your pot? Look closely.',
+      lead: 'Factories and some dealers marked their wares and changed the mark a little over the years. Books and databases collect these marks. Which entry matches your pot? Look closely.',
       yours: 'Your pot',
       shapes: {
-        pot: 'A worn sign: two crossed spoons, two dots at the handle end, one of them barely visible.',
+        pot: 'A worn mark: two crossed spoons, two dots at the handle end, one of them barely visible.',
         fork: 'Crossed forks, two dots at the handle end.',
         early: 'Crossed spoons, no dot.',
-        down: 'Crossed spoons, two dots on the side of the bowls.',
+        down: 'Crossed spoons, two dots by the bowls.',
         single: 'A single spoon, two dots at the handle end.',
         right: 'Crossed spoons, two dots at the handle end.',
         oneDot: 'Crossed spoons, one dot at the handle end.',
@@ -109,7 +109,7 @@ export const en: GameText = {
       says: {
         fork: 'Those are forks. A poor choice for tea.',
         early: 'The spoons are right. But your pot has something more, at the end of the handles.',
-        down: 'Very close. A round pot has no right way up: turn the sign in your head. Are the dots by the handles or by the bowls?',
+        down: 'Very close. A round pot has no right way up: turn the mark in your head. Are the dots by the handles or by the bowls?',
         single: 'One spoon short.',
         right: 'Tüllenhenkel & T., Frankfurt, 1906 to 1912. (Tülle is a spout, Henkel a handle.) So 1832 was a model number, and Goethe had been dead for at least 74 years.',
         oneDot: 'Nearly! The second dot is only worn. And here, one more dot means a few years later.',
@@ -165,7 +165,7 @@ export const en: GameText = {
     title: 'The flood of hits',
     lead: 'You type “Kanne”, pot, into the search. A mistake: 48,112 hits, and rising. Collect the three filters, each one lowers the flood.',
     hints: [
-      'The three filters are Name, Period and Archive. The search stays shut until you have all of them.',
+      'The three filters are Name, Period and Archive. You cannot finish without all of them.',
       'The ink pad on the ground is springy. There is no other way up.',
       'Missed one? The boards lead back to every filter. Or take the lift.',
     ],
@@ -176,7 +176,7 @@ export const en: GameText = {
     goal: 'Search',
     locked: 'All three filters first!',
     drowned: 'Drowned in results. It happens to the best of us.',
-    done: 'From 48,112 hits to 3. That is the whole trick: do not search more, search narrower.',
+    done: 'From 48,112 hits to 3. That is the whole trick: search narrower, not longer.',
     facts: ['A good search has three filters: name, period, archive.'],
   },
 
@@ -184,7 +184,7 @@ export const en: GameText = {
     title: 'The search form',
     lead: 'Arcinsys lists the holdings of many archives in Hesse. This form is a replica; the real one is paler and has no teapots.',
     hints: [
-      'Take the word that applies to the fewest people: the name.',
+      'Take the word that brings the fewest hits: the name.',
       'The journal’s rule of thumb: about 20 years either side of the year you know.',
       'Tüllenhenkel, 1887 to 1927. Then the hit about the china shop, and as purpose the origin of the pot.',
     ],

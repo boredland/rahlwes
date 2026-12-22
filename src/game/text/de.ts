@@ -1,7 +1,7 @@
 export const de = {
   title: 'Raiders of the Lost Arcinsys',
   subtitle: 'Jäger der verlorenen Akte',
-  description: 'Ein kleines Spiel über Archivrecherche: eine blaue Kanne, ein Name und sehr viele Akten.',
+  description: 'Ein kleines Spiel über Archivrecherche: eine blaue Kanne, eine halb abgewetzte Marke und sehr viele Akten.',
   intro: [
     'Wir befinden uns im 21. Jahrhundert. Ganz Frankfurt ist digitalisiert. Ganz Frankfurt? Nein! In den Magazinen leisten kilometerweise unbeugsame Akten der Suchmaschine Widerstand.',
     'Und auf einem Dachboden steht eine Kanne, von der niemand mehr weiß, woher sie kommt. Das kanne doch nicht wahr sein.',
@@ -50,7 +50,7 @@ export const de = {
     hints: [
       'Fragen Sie zuerst das Objekt. Es war dabei.',
       'Die Kanne ist von oben nur blau. Interessant wird sie von unten.',
-      'Klicken Sie auf die Kanne und auf alle drei Stellen. Fragen Sie nach Herstellung und Besitz. Im Markenbuch passt der Eintrag mit gekreuzten Löffeln und zwei Punkten am Stielende, 1906–1912.',
+      'Klicken Sie auf die Kanne und auf alle drei Stellen. Fragen Sie, wer die Kanne herstellte und wem sie gehörte. Im Markenbuch passt der Eintrag mit gekreuzten Löffeln und zwei Punkten am Stielende, 1906–1912.',
     ],
     spots: {
       pot: 'Blaue Kanne',
@@ -66,10 +66,10 @@ export const de = {
       clock: 'Sie steht. Das ist bei Standuhren so.',
     },
     under: {
-      lead: 'Unter der Lupe zeigt der Boden drei Stellen. Sehen Sie sich alle an.',
+      lead: 'Auf dem Kannenboden gibt es drei Stellen zu sehen. Nehmen Sie alle unter die Lupe.',
       spots: { mark: 'Eingedrücktes Zeichen', number: 'Zahl', wear: 'Kratzer' },
       says: {
-        mark: 'Kein Name, nur ein eingedrücktes Zeichen, halb abgewetzt. Bei Silber und Zinn heißt so etwas Punze, bei Keramik Bodenmarke. Man kann es nachschlagen.',
+        mark: 'Kein Name, nur ein eingedrücktes Zeichen, halb abgewetzt. Bei Silber und Zinn heißt so etwas Punze, bei Keramik Bodenmarke. Und die kann man nachschlagen.',
         number: '„1832“. Goethes Todesjahr! Tante Hedwig jubelt. Aber Vorsicht: Eine Zahl auf dem Boden ist meist kein Jahr, sondern eine Modellnummer.',
         wear: 'Kratzer vom vielen Abstellen. Die Kanne stand nicht in der Vitrine, sie hat gearbeitet.',
       },
@@ -84,19 +84,19 @@ export const de = {
       },
       says: {
         worth: 'Das weiß ein Auktionshaus. Akten kennen selten den Preis, aber oft die Menschen.',
-        origin: 'Eine gute Frage, denn mit dem Zeichen gibt es eine Spur. Ab ins Markenbuch.',
-        goethe: 'Dazu müsste man erst wissen, wie alt die Kanne ist. Und die Zahl allein sagt es nicht.',
+        origin: 'Gute Frage. Und die Marke ist Ihre erste Spur. Ab ins Markenbuch.',
+        goethe: 'Dazu müsste man erst wissen, wie alt die Kanne ist. Die Zahl allein verrät es nicht.',
       },
     },
     book: {
       title: 'Das Markenbuch',
-      lead: 'Fabriken und manche Händler zeichneten ihre Ware und änderten das Zeichen über die Jahre ein wenig. Markenbücher und Datenbanken sammeln sie. Welcher Eintrag passt zu Ihrer Kanne? Sehen Sie genau hin.',
+      lead: 'Fabriken und manche Händler versahen ihre Ware mit einer Marke und änderten sie im Lauf der Jahre ein wenig. Markenbücher und Datenbanken sammeln diese Marken. Welcher Eintrag passt zu Ihrer Kanne? Sehen Sie genau hin.',
       yours: 'Ihre Kanne',
       shapes: {
         pot: 'Abgewetztes Zeichen: zwei gekreuzte Löffel, am Stielende zwei Punkte, einer davon kaum zu sehen.',
         fork: 'Gekreuzte Gabeln, zwei Punkte am Stielende.',
         early: 'Gekreuzte Löffel, kein Punkt.',
-        down: 'Gekreuzte Löffel, zwei Punkte an der Seite der Löffelschalen.',
+        down: 'Gekreuzte Löffel, zwei Punkte bei den Löffelschalen.',
         single: 'Ein einzelner Löffel, zwei Punkte am Stielende.',
         right: 'Gekreuzte Löffel, zwei Punkte am Stielende.',
         oneDot: 'Gekreuzte Löffel, ein Punkt am Stielende.',
@@ -111,21 +111,21 @@ export const de = {
       },
       says: {
         fork: 'Das sind Gabeln. Für Tee ungeeignet.',
-        early: 'Die Löffel stimmen. Aber auf Ihrer Kanne ist da noch etwas, am Ende der Stiele.',
+        early: 'Die Löffel stimmen. Aber auf Ihrer Kanne ist am Stielende noch etwas.',
         down: 'Knapp daneben. Eine runde Kanne hat kein Oben: Drehen Sie das Zeichen im Kopf. Liegen die Punkte bei den Stielen oder bei den Löffelschalen?',
         single: 'Ein Löffel zu wenig.',
         right: 'Tüllenhenkel & T., Frankfurt, 1906 bis 1912. Die 1832 war also eine Modellnummer, und Goethe damals schon mindestens 74 Jahre tot.',
-        oneDot: 'Fast! Der zweite Punkt ist nur abgewetzt. Und ein Punkt mehr heißt hier: ein paar Jahre später.',
+        oneDot: 'Fast! Der zweite Punkt ist nur abgewetzt. Ein Punkt mehr heißt hier: ein paar Jahre später.',
       },
     },
-    facts: ['Die Bodenmarke gehört zu „Tüllenhenkel & T.“, Frankfurt a. M., verwendet 1906 bis 1912. Quelle: die Kanne und das Markenbuch.'],
+    facts: ['Die Bodenmarke gehört zu „Tüllenhenkel & T.“, Frankfurt a. M., in Gebrauch von 1906 bis 1912. Quelle: die Kanne und das Markenbuch.'],
   },
 
   directory: {
     title: 'Das Adressbuch',
     lead: 'Die Marke führt zu einer Firma Tüllenhenkel in Frankfurt. Wer steckt dahinter? Alte Adressbücher wissen es, und viele sind online. Die Frankfurter Bände von 1834 bis 1943 hat die Universitätsbibliothek digitalisiert.',
     hints: [
-      'Das Markenbuch nennt einen Zeitraum, 1906 bis 1912. Nur ein Band liegt darin.',
+      'Das Markenbuch nennt einen Zeitraum, 1906 bis 1912. Nur einer der Bände fällt hinein.',
       'Im Namenregister suchen Sie die Person, im Straßenregister das Haus. Erst das eine, dann das andere.',
       'Band 1907, Auguste Tüllenhenkel, dann das Haus Nr. 7. Das E heißt Eigentümer.',
     ],
@@ -157,7 +157,7 @@ export const de = {
     letter: 'Vor ihrem Namen steht ein „E“. Was bedeutet es?',
     letters: { owner: 'Eigentümer', floor: 'Erdgeschoss', enamel: 'Emaille' },
     letterSays: {
-      owner: 'Ihr gehörte also das Haus. Ein einziger Buchstabe, und schon haben Sie den Weg zu weiteren Akten.',
+      owner: 'Ihr gehörte also das Haus. Ein einziger Buchstabe, und schon haben Sie eine Spur zu weiteren Akten.',
       floor: 'Naheliegend, aber die Stockwerke stehen als Zahlen dabei.',
       enamel: 'Das wäre eine Beleidigung für jede Porzellanhändlerin.',
     },
@@ -168,7 +168,7 @@ export const de = {
     title: 'Die Trefferflut',
     lead: 'Sie geben „Kanne“ in die Suche ein. Ein Fehler: 48.112 Treffer, und der Pegel steigt. Sammeln Sie die drei Filter, jeder senkt die Flut.',
     hints: [
-      'Die drei Filter heißen Name, Zeitraum und Archiv. Ohne alle drei bleibt die Suche zu.',
+      'Die drei Filter heißen Name, Zeitraum und Archiv. Ohne alle drei geht es am Ziel nicht weiter.',
       'Das Stempelkissen am Boden federt. Höher kommen Sie anders nicht.',
       'Verpasst? Über die Bretter kommen Sie zu jedem Filter zurück. Oder Sie nehmen den Aufzug.',
     ],
@@ -179,7 +179,7 @@ export const de = {
     goal: 'Suchen',
     locked: 'Erst alle drei Filter!',
     drowned: 'Untergegangen in Treffern. Das passiert den Besten.',
-    done: 'Aus 48.112 Treffern sind 3 geworden. Genau darum geht es: nicht mehr suchen, sondern enger.',
+    done: 'Aus 48.112 Treffern sind 3 geworden. Genau darum geht es: enger suchen, nicht länger.',
     facts: ['Eine gute Suche hat drei Filter: Name, Zeitraum, Archiv.'],
   },
 
@@ -187,7 +187,7 @@ export const de = {
     title: 'Die Suchmaske',
     lead: 'In Arcinsys sind die Bestände vieler hessischer Archive verzeichnet. Diese Maske ist nachgebaut, die echte ist blasser und hat keine Kannen.',
     hints: [
-      'Nehmen Sie das Wort, das am wenigsten Menschen betrifft: den Namen.',
+      'Nehmen Sie das Wort, das die wenigsten Treffer bringt: den Namen.',
       'Faustregel aus dem Journal: rund 20 Jahre vor und nach dem Jahr, das Sie kennen.',
       'Tüllenhenkel, 1887 bis 1927. Dann der Treffer zur Porzellanhandlung, und als Zweck die Herkunft der Kanne.',
     ],
@@ -222,7 +222,7 @@ export const de = {
     purposeTitle: 'Der Nutzungsantrag',
     purposeLead: 'Zum Bestellen brauchen Sie ein Konto und einen Nutzungsantrag. Darin steht, wozu Sie die Akte einsehen wollen. Was schreiben Sie?',
     purposes: {
-      historian: '„Ich bin leider keine Historikerin und kein Historiker. Darf ich trotzdem?“',
+      historian: '„Ich habe leider nicht Geschichte studiert. Darf ich trotzdem?“',
       origin: '„Ich möchte klären, woher eine blaue Kanne von Tüllenhenkel stammt und wem sie gehörte.“',
       because: '„Darum.“',
     },
@@ -253,7 +253,7 @@ export const de = {
     ball: 'Vom Papierkram überrollt. Noch einmal!',
     fell: 'Zwischen zwei Regale gefallen. So verschwinden sonst nur Akten.',
     goal: 'Akte',
-    done: 'Sie haben die Akte, der Papierkram hat das Nachsehen. Bitte die Büroklammern in echten Akten übrigens immer dort lassen, wo sie sind.',
+    done: 'Sie haben die Akte, der Papierkram hat das Nachsehen. Übrigens: In echten Akten bleiben die Büroklammern bitte dort, wo sie sind.',
     facts: ['Eine Signatur besteht aus Archiv, Bestand und Nummer. Ohne sie findet niemand die Akte wieder.'],
   },
 
@@ -276,9 +276,9 @@ export const de = {
       coat: 'Mantel',
     },
     itemSays: {
-      pencil: 'Der Bleistift gehört dazu, in vielen Lesesälen ist nichts anderes erlaubt.',
+      pencil: 'Der Bleistift gehört dazu: In vielen Lesesälen ist nichts anderes erlaubt.',
       laptop: 'Der Laptop darf mit, nur nicht als Buchstütze.',
-      camera: 'Fotografieren geht oft, unter Aufsicht und ohne Blitz.',
+      camera: 'Fotografieren ist oft erlaubt, unter Aufsicht und ohne Blitz.',
       pen: 'Füller bleiben draußen: Tinte ist für die Ewigkeit, auch die eigene.',
       tea: 'Speisen und Getränke bleiben draußen. Die Kanne ist erschüttert.',
       cream: 'Akten fasst man mit sauberen, trockenen und fettfreien Händen an.',
@@ -293,7 +293,7 @@ export const de = {
     chart: 'Alphabet zum Vergleichen',
     nameLabel: 'Emmas Nachname',
     letterState: { right: 'stimmt', wrong: 'noch einmal hinsehen' },
-    wrongName: 'Fast lesbar. Die angekreuzten Buchstaben stimmen noch nicht.',
+    wrongName: 'Fast lesbar. Die durchgestrichenen Buchstaben stimmen noch nicht.',
     rightName: 'Emma Zuckerlöffel! Neben dem Namen steht: „Köchin, zum Dienstjubiläum, Oktober 1907“.',
     citeTitle: 'Was schreiben Sie in Ihre Notiz?',
     cites: {
@@ -331,11 +331,11 @@ export const de = {
       pot: 'Das verrät die Marke nicht. Porzellan ist eher wortkarg.',
       directory: 'Das Adressbuch kennt Häuser, Berufe und Namen. Mehr nicht.',
       file: 'In der Akte steht davon nichts. Und Sie haben sie gelesen.',
-      open: 'Dafür haben Sie einen Beleg, oder einen guten Grund, es zu verwerfen.',
+      open: 'Dafür haben Sie einen Beleg oder einen guten Grund, sie zu verwerfen.',
       bin: 'Nicht so schnell. Das wäre schade.',
     },
     right: {
-      mark: 'Das Objekt ist selbst eine Quelle, das Markenbuch hat sie übersetzt. Ein Zeitraum genügt.',
+      mark: 'Das Objekt ist selbst eine Quelle, und das Markenbuch übersetzt sie. Ein Zeitraum genügt.',
       house: 'Ein E, ein Haus.',
       cook: 'Eine blaue Kanne. Ob es genau diese war, sagt die Akte nicht. Schreiben Sie es auch so.',
       goethe: 'Kein Beleg, falsches Jahrhundert. Tante Hedwig wird es überleben.',
