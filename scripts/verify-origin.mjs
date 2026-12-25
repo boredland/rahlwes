@@ -114,10 +114,11 @@ await check('4 sitemap hosts', async () => {
     const body = await (await fetch(sitemap)).text()
     urls.push(...[...body.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]))
   }
-  // 50 with French held back (it was 67 with it). Raise this when French is published again.
-  if (urls.length < 45) problems.push(`only ${urls.length} URLs, expected at least 45`)
-  const french = urls.filter((u) => /\/fr\//.test(new URL(u).pathname))
-  if (french.length) problems.push(`${french.length} French URLs in the sitemap, e.g. ${french[0]}`)
+  // 74 on 2026-12-26, with three languages published.
+  if (urls.length < 68) problems.push(`only ${urls.length} URLs, expected at least 68`)
+  for (const locale of ['en', 'fr']) {
+    if (!urls.some((u) => new URL(u).pathname.startsWith(`/${locale}/`))) problems.push(`no /${locale}/ URLs in the sitemap`)
+  }
   const wrongHost = urls.filter((u) => hostOf(u) !== host)
   if (wrongHost.length) problems.push(`${wrongHost.length} URLs on another host, e.g. ${wrongHost[0]}`)
   const leaked = urls.filter((u) => /\/(admin|keystatic)/.test(u))
