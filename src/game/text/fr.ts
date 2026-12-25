@@ -1,8 +1,7 @@
 import type { GameText } from './de'
 
 /**
- * Not published, like the rest of the French site; see `publishedLocales`. Edited on 2026-12-22 with the
- * `redaction` skill, not yet read by a native speaker. Type ordinary spaces, `index.ts` makes them fixed.
+ * Edited on 2026-12-22 with the `redaction` skill, not yet read by a native speaker. Type ordinary spaces, `index.ts` makes them fixed.
  */
 export const fr: GameText = {
   title: 'Raiders of the Lost Arcinsys',

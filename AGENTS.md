@@ -82,9 +82,10 @@ posts depend on the narrow measure.
 `0` and the element hangs off to one side. The prose column is left-aligned inside
 `.container`, so breakouts grow rightward rather than centring.
 
-The header's content stops at 1168 px, and with the enquiry button the English navigation leaves
-65 px next to the logo in a 1200 px wide window. A seventh entry or a longer button label
-needs measuring at 1200. Below 36rem the button has a row of its own, because logo, theme switch and
+The header's content stops at 1168 px, and with the enquiry button and three languages the English navigation leaves
+23 px next to the logo in a 1200 px wide window, 8 px with a visible scrollbar. A seventh entry or a longer label
+needs measuring at 1200 with scrollbars on. The French menu says "Archives" and "Biographies" for that reason: the pages'
+full titles pushed the button into a second row on every desktop width. Below 36rem the button has a row of its own, because logo, theme switch and
 menu button already fill the first one. Links to `#kontakt` scroll smoothly for up to 2 s, so measure where they land
 after that. A heading "Kontakt" in a page's text would take the id `kontakt` from the form.
 
@@ -297,7 +298,7 @@ visitors and crawlers, and Anka maintains it in Keystatic.
 - A date belongs to the language file whose text changed. A commit that fixed the German
   text is no reason to date the English page: layout, the spelling of proper names and alt
   texts do not count either.
-- Undated is correct for a page nobody has revised. 28 of the 50 URLs carry a date; the
+- Undated is correct for a page nobody has revised. 40 of the 74 URLs carry a date; the
   rest are the project pages that were only copy-edited, the three imported pages and the
   index pages.
 
@@ -347,7 +348,7 @@ Run it after changing the mark (`src/utils/logo-shapes.ts`), the colours in that
 - **Do not mix preview shapes in one `CardGrid`.** Cards in a row are stretched to the tallest
   one, so a wide logo next to a square mark left a hole. Wide, square and tall cards each have
   their own group; `compact` keeps two tall cards at the width of two columns of three.
-- No French page: French is hidden, and a page missing in one language simply has no URL there
+- No French page: the French footer links the German one, and a page missing in one language simply has no URL there
   (as `impressum` and `datenschutz`).
 
 ## The game: what must stay true
@@ -490,13 +491,12 @@ one, use it rather than writing the insert again.
   per-language tables, `Record<string, true>` for small static lookups over `Set`.
 - Every user-facing string exists in `de`, `en` and `fr`. A missing key is a type
   error by design — keep it that way.
-- French is translated but not published. `publishedLocales` in `src/i18n/config.ts`
-  decides what is routed, linked, mailed and put in the sitemap; `locales` stays the
-  full set so the files, the UI strings and the Keystatic entries keep type-checking.
-  To publish it: add `'fr'` to `publishedLocales`, to `i18n.locales` and the sitemap
-  `locales` in `astro.config.mjs`, and restore `'/fr/kontakt': '/fr/#kontakt'` in
-  `src/redirects.ts`. New code that lists languages for a reader uses
-  `publishedLocales`, not `locales`.
+- All three languages are published, French since 2026-12-26 (not yet read by a native speaker).
+  `publishedLocales` in `src/i18n/config.ts` decides what is routed, linked, mailed and put in
+  the sitemap; `locales` is the full set that keeps files, UI strings and Keystatic entries
+  type-checking. To hold a language back, take it out of `publishedLocales` and out of
+  `i18n.locales` and the sitemap `locales` in `astro.config.mjs`. New code that lists languages
+  for a reader uses `publishedLocales`, not `locales`.
 - Legal pages (`impressum`, `datenschutz`) are German-only on purpose; every locale
   links the original.
 - Never add `Co-Authored-By` or attribution lines to commits.

@@ -36,8 +36,8 @@ Ausnahmen, die keine Fehler sind:
 - **„Let’s talk!“** und „Let’s talk about history!“ sind ihre eigenen Aufrufe auf der
   Startseite und auf `/fuer-museen/`. Nicht eindeutschen, ohne sie zu fragen.
 
-Englisch: neutrales „you“. Französisch: „vous“ (Französisch ist übersetzt, aber noch
-nicht veröffentlicht).
+Englisch: neutrales „you“. Französisch: „vous“ (seit dem 26.12.2026
+veröffentlicht).
 
 ## Ton
 
@@ -173,5 +173,5 @@ Deutschen neu erzeugt. Für alle Sprachen gilt dieselbe Haltung: erste Person, s
 Eigennamen und Titel deutsch.
 
 Französische Texte lektorieren die Skills `redaction` (Sprache, Typografie, getrennte
-Gegenlese) und `boileau` (KI-Marker). Vor einer Veröffentlichung liest trotzdem jemand mit
-Französisch als Muttersprache.
+Gegenlese) und `boileau` (KI-Marker). Die Fassung ging am 26.12.2026 online, ohne dass
+jemand mit Französisch als Muttersprache sie gelesen hat; das steht noch aus.

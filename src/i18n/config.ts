@@ -4,21 +4,20 @@ export const defaultLocale = 'de' satisfies Locale
 export type Locale = (typeof locales)[number]
 
 /**
- * The locales the public site serves. French is translated but held back until it has
- * been proofread; its content, UI strings and Keystatic entries stay, so publishing it
- * is one entry here plus the same in `astro.config.mjs`. `Locale` keeps the full set so
- * the per-language tables stay exhaustive.
+ * The locales the public site serves. Separate from `locales` so a language can be held back
+ * while its content, UI strings and Keystatic entries stay (French was, until 2026-12-26):
+ * take it out here and in `astro.config.mjs`. `Locale` keeps the full set so the
+ * per-language tables stay exhaustive.
  */
-export const publishedLocales = ['de', 'en'] as const satisfies readonly Locale[]
+export const publishedLocales = ['de', 'en', 'fr'] as const satisfies readonly Locale[]
 
 export function isPublished(value: string | null | undefined): value is (typeof publishedLocales)[number] {
   return !!value && (publishedLocales as readonly string[]).includes(value)
 }
 
 /**
- * For anything a reader is sent to or mailed in: a stored `fr` (a subscriber who signed
- * up before French was held back) must land on a page that exists, never on a 404, since
- * the unsubscribe link has to keep working.
+ * For anything a reader is sent to or mailed in: a stored locale that is no longer published
+ * must land on a page that exists, never on a 404, since the unsubscribe link has to keep working.
  */
 export function publishedLocale(value: string | null | undefined): (typeof publishedLocales)[number] {
   return isPublished(value) ? value : defaultLocale

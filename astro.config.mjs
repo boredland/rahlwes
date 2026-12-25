@@ -69,7 +69,7 @@ export default defineConfig({
     react(),
     keystatic(),
     sitemap({
-      i18n: { defaultLocale: 'de', locales: { de: 'de-DE', en: 'en-GB' } },
+      i18n: { defaultLocale: 'de', locales: { de: 'de-DE', en: 'en-GB', fr: 'fr-FR' } },
       // The unsubscribe page is only useful from the link in a newsletter, so no search should lead there.
       // The game is an easter egg, reached from the footer and the 404 page.
       filter: (page) =>
@@ -87,7 +87,7 @@ export default defineConfig({
   // 301s from the Squarespace URLs; see src/redirects.ts.
   redirects: legacyRedirects,
   i18n: {
-    locales: ['de', 'en'],
+    locales: ['de', 'en', 'fr'],
     defaultLocale: 'de',
     routing: { prefixDefaultLocale: false, redirectToDefaultLocale: false },
   },

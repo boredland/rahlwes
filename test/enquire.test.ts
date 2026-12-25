@@ -11,8 +11,7 @@ describe('enquiry links', () => {
   it('lead to a home page that exists where the page has no form', () => {
     expect(contactHref('de', false)).toBe('/#kontakt')
     expect(contactHref('en', false)).toBe('/en/#kontakt')
-    // French is translated but not routed, so /fr/ would be a 404.
-    expect(contactHref('fr', false)).toBe('/#kontakt')
+    expect(contactHref('fr', false)).toBe('/fr/#kontakt')
   })
 
   // The footer cuts the call out of the description and links it; reworded in only one place it would

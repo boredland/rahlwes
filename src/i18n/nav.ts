@@ -18,7 +18,7 @@ const routes: NavRoute[] = [
 
 /**
  * Where an "enquire" button leads: the form on the page itself, or the one on the home page where there
- * is none (legal pages, newsletter, 404). `publishedLocale` keeps French off a home page that is not routed.
+ * is none (legal pages, newsletter, 404). `publishedLocale` keeps a held-back language off a home page that is not routed.
  */
 export function contactHref(locale: Locale, onThisPage: boolean): string {
   return onThisPage ? '#kontakt' : `${localizePath('/', publishedLocale(locale))}#kontakt`

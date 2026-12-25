@@ -47,9 +47,10 @@ export const legacyRedirects = {
   // on is gone. The original Squarespace site had no contact page either.
   '/kontakt': '/#kontakt',
   '/en/kontakt': '/en/#kontakt',
+  '/fr/kontakt': '/fr/#kontakt',
 
   // Family research was merged into the biography page on 2026-12-19; its heading there
-  // keeps the anchor. French is unpublished, so it has no /fr/ entry.
+  // keeps the anchor. French was unpublished then, so no /fr/ address ever existed.
   '/familienforschung': '/biografieforschung/#familienforschung',
   '/en/familienforschung': '/en/biografieforschung/#family-research',
 } as const satisfies Record<string, string>

@@ -97,10 +97,8 @@ await check('3 canonical and hreflang host', async () => {
   if (!canonical) problems.push('no canonical link')
   else if (hostOf(canonical[1]) !== host) problems.push(`canonical host is ${hostOf(canonical[1])}`)
   const alternates = [...homeHtml.matchAll(/<link rel="alternate"[^>]*hreflang="([^"]*)"[^>]*href="([^"]+)"/g)].map((m) => [m[1], m[2]])
-  // de, en and x-default. French is held back (publishedLocales in src/i18n/config.ts): a `fr`
-  // alternate would name a page that answers 404.
-  if (alternates.length < 3) problems.push(`only ${alternates.length} hreflang alternates`)
-  if (alternates.some(([lang]) => lang.toLowerCase().startsWith('fr'))) problems.push('a French hreflang alternate is published')
+  // de, en, fr (publishedLocales in src/i18n/config.ts) and x-default.
+  if (alternates.length < 4) problems.push(`only ${alternates.length} hreflang alternates`)
   for (const [, href] of alternates) if (hostOf(href) !== host) problems.push(`hreflang points at ${hostOf(href)}`)
   return problems
 })
