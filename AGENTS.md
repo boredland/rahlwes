@@ -301,7 +301,8 @@ measure what visitors actually see:
   half of the man's face and the child's head, which the picture does not contain. The way it swings uncovers squared paper (copied whole periods,
   91 x 90.5 px), the photo's frame (mirrored from its right half) and the photo's upper left corner, scaled back by 1.3 from what the lens shows. `-grund.webp`
   is transparent wherever the arm always covers it. More than 5 degrees needs a new cut. On `/fuer-museen/` the card with it (`ImageCard moving`) swings
-  the same way when touched, and once by itself when scrolled to the middle of the window.
+  the same way when touched, and once by itself when scrolled to the middle of the window. The small one in the overview
+  (`familienerforschen.png`) has a transparent ground and nothing behind it, so `ImageCard` turns the whole picture with the scroll.
 ## Dates in the sitemap come from `updatedAt`, never from git
 
 `src/sitemap-lastmod.ts` gives a page its `<lastmod>` from the entry's `updatedAt`, else its

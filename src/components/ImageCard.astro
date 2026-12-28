@@ -25,18 +25,20 @@ const SIZES = '(min-width: 52rem) 20rem, 45vw'
 const { src, alt, title, aspect = '1/1', level = 'h3', moving = false } = Astro.props
 // Swings when touched or scrolled to instead of with the scroll, so it has a component of its own.
 const MAGNIFIER = '/uploads/museen-bildmaterial.webp'
-const Still = moving ? Magnifier : Fragment
+const Still = moving && src === MAGNIFIER ? Magnifier : Fragment
+// One drawing on a transparent ground: it moves whole, with nothing cut out and nothing behind it.
+const swings = moving && src === '/uploads/familienerforschen.png'
 ---
 
 <figure class="image-card">
   {
-    moving && src !== MAGNIFIER ? (
+    moving && src !== MAGNIFIER && !swings ? (
       <div class="frame" style={`aspect-ratio:${aspect}`}>
         <Illustration src={src} alt={alt} embedded sizes={SIZES} />
       </div>
     ) : (
-      <Still {...(moving ? { card: true } : {})}>
-        <ContentImage src={src} alt={alt} aspect={aspect} widths={[320, 480, 640]} sizes={SIZES} />
+      <Still {...(Still === Magnifier ? { card: true } : {})}>
+        <ContentImage class={swings ? 'swings' : undefined} src={src} alt={alt} aspect={aspect} widths={[320, 480, 640]} sizes={SIZES} />
       </Still>
     )
   }
@@ -80,6 +82,35 @@ const Still = moving ? Magnifier : Fragment
     display: grid;
     align-items: center;
     inline-size: 100%;
+  }
+
+  // The arm turns about the middle of the sleeve's lower edge, looks to one side, then the other, and
+  // returns, over the same stretch of the scroll as the booklet in the row.
+  .image-card :global(.swings) {
+    transform-origin: 17.3% 80.6%;
+  }
+
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .image-card :global(.swings) {
+        animation: look-around ease-in-out both;
+        animation-timeline: view();
+        animation-range: cover 30% cover 72%;
+      }
+    }
+  }
+
+  @keyframes look-around {
+    0%,
+    100% {
+      transform: rotate(0);
+    }
+    30% {
+      transform: rotate(9deg);
+    }
+    68% {
+      transform: rotate(-7deg);
+    }
   }
 
   figcaption :global(h2),
