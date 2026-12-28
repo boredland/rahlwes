@@ -351,6 +351,12 @@ Run it after changing the mark (`src/utils/logo-shapes.ts`), the colours in that
 - No French page: the French footer links the German one, and a page missing in one language simply has no URL there
   (as `impressum` and `datenschutz`).
 
+## Podcasts: an `<audio>` element, not a Spotify embed
+
+Spotify's embed sets a one-year cookie (`sp_t`) as soon as the page opens (measured 2026-12-28), and
+the privacy policy promises no cookies and no banner. `familienbande.mdx` plays the MP3 from the podcast's
+own feed with `preload="none"`, so nothing is requested before the click, and links to Spotify beside it.
+
 ## The game: what must stay true
 
 See *The game* in the README for the files.

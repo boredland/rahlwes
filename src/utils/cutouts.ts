@@ -18,6 +18,7 @@ export const CUTOUT_COVERS: Record<string, 'clear' | 'white'> = {
   'familienerforschen.png': 'clear',
   'gab-es-zwangsarbeit-whrend-des-nationalsozialismus-in-frankfurt.png': 'clear',
   'google-arts-and-culture.png': 'white',
+  'museen-bildmaterial.webp': 'white',
   'orteerforschen-en.jpg': 'white',
   'orteerforschen.jpg': 'white',
   'schwieriges-erbe.png': 'clear',
