@@ -292,6 +292,12 @@ measure what visitors actually see:
   `biografie-sammeln`. On the project pages the first figure stands 1045 to 1290 px down, so without it both were mid-motion
   at load on 1080x1920 and 3840x2160. The figurine now stands at 0 there; two of the four lines still show a light at load
   (progress 0.01 to 0.23). Left so: clearing it needs 15%, and the last line would then light up at the top edge of a 900 px window. The cover images above them do not move, for the same reason.
+- `museen-bildmaterial` as an article cover (`MagnifierCover.astro`, used by `ArticlePage` for that file only): the arm with the
+  magnifying glass swings 5 degrees down to the right when touched (mouse hover, tap or click, nothing under reduced motion). The
+  cover itself is untouched; the parts are hidden until the movement and again after it. Never let it swing up or left: that uncovers
+  half of the man's face and the child's head, which the picture does not contain. The way it swings uncovers squared paper (copied whole periods,
+  91 x 90.5 px), the photo's frame (mirrored from its right half) and the photo's upper left corner, scaled back by 1.3 from what the lens shows. `-grund.webp`
+  is transparent wherever the arm always covers it. More than 5 degrees needs a new cut.
 ## Dates in the sitemap come from `updatedAt`, never from git
 
 `src/sitemap-lastmod.ts` gives a page its `<lastmod>` from the entry's `updatedAt`, else its

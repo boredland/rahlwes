@@ -1,6 +1,7 @@
 ---
 import DefaultLayout from '@layouts/DefaultLayout.astro'
 import PageHeader from '@components/PageHeader.astro'
+import MagnifierCover from '@components/MagnifierCover.astro'
 import ContentImage from '@components/ContentImage.astro'
 import ProseImage from '@components/ProseImage.astro'
 import ContactCta from '@components/ContactCta.astro'
@@ -27,6 +28,7 @@ const publishedAt = 'publishedAt' in entry.data ? entry.data.publishedAt : null
 const updatedAt = entry.data.updatedAt ?? null
 const faq = extractFaq(entry.body)
 const coverImage = 'coverImage' in entry.data && entry.data.coverImage ? resolveUpload(entry.data.coverImage) : null
+const Cover = 'coverImage' in entry.data && entry.data.coverImage === '/uploads/museen-bildmaterial.webp' ? MagnifierCover : Fragment
 const coverAlt = 'coverAlt' in entry.data ? entry.data.coverAlt : ''
 const excerpt = 'excerpt' in entry.data ? entry.data.excerpt : 'intro' in entry.data ? entry.data.intro : ''
 const dateFormat = new Intl.DateTimeFormat(htmlLang[locale], { dateStyle: 'long' })
@@ -114,15 +116,17 @@ const section =
           </p>
         )
       }
-      <ContentImage
-        class="cover"
-        src={'coverImage' in entry.data ? entry.data.coverImage : null}
-        alt={coverAlt}
-        widths={[600, 900, 1200]}
-        sizes="(min-width: 1024px) 70vw, 95vw"
-        aspect="12 / 7"
-        loading="eager"
-      />
+      <Cover>
+        <ContentImage
+          class="cover"
+          src={'coverImage' in entry.data ? entry.data.coverImage : null}
+          alt={coverAlt}
+          widths={[600, 900, 1200]}
+          sizes="(min-width: 1024px) 70vw, 95vw"
+          aspect="12 / 7"
+          loading="eager"
+        />
+      </Cover>
       <div class:list={['space-content', { prose: !isProject, 'prose-wide': isProject }]}>
         <Content components={{ img: ProseImage }} />
       </div>
