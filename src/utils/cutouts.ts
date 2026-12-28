@@ -13,6 +13,7 @@
  * there, by name.
  */
 export const CUTOUT_COVERS: Record<string, 'clear' | 'white'> = {
+  'biografie-sammeln.webp': 'clear',
   'digitale-spiele.png': 'white',
   'digitales-storytelling.png': 'white',
   'familienerforschen.png': 'clear',

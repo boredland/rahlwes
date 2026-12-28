@@ -298,7 +298,7 @@ visitors and crawlers, and Anka maintains it in Keystatic.
 - A date belongs to the language file whose text changed. A commit that fixed the German
   text is no reason to date the English page: layout, the spelling of proper names and alt
   texts do not count either.
-- Undated is correct for a page nobody has revised. 40 of the 74 URLs carry a date; the
+- Undated is correct for a page nobody has revised. 49 of the 80 URLs carry a date; the
   rest are the project pages that were only copy-edited, the three imported pages and the
   index pages.
 
