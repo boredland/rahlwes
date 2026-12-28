@@ -307,8 +307,11 @@ measure what visitors actually see:
   tail, the other scribbles.
 - `museen-vermittlung` (overview of `/fuer-museen/`): the headphones nod 6 degrees about the plug, so the cable stays connected.
   The file itself is 300 px on opaque white; plate and part were cut from `design-ohne-titel-3.webp`, the same drawing at 800 px
-  (2 of 90,000 pixels differ by over 40 when scaled down). The paper behind the cups is copied whole grid periods. At rest 440 pixels
-  differ by over 40, all in the thin cable and from the lossy plate; the original re-encoded the same way has 786.
+  (2 of 90,000 pixels differ by over 40 when scaled down). The paper behind the cups is copied whole grid periods. Plate and part
+  are transparent round the drawing (the paper disc stays opaque), so the card has no white tile in dark mode; the edges of hand,
+  cable and headphones were unmixed from the white ground, or they would glow there. At rest on white 390 pixels differ by over 40,
+  nearly all from the lossy plate; the original re-encoded the same way has 786. `museen-vermittlung.webp` itself is
+  unchanged and still opaque where it is used as a plain picture (`/ueber-mich/`, `orteerforschen`).
 ## Dates in the sitemap come from `updatedAt`, never from git
 
 `src/sitemap-lastmod.ts` gives a page its `<lastmod>` from the entry's `updatedAt`, else its
