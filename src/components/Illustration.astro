@@ -18,6 +18,8 @@ interface Props {
    * its page that a tall window already shows it at load.
    */
   later?: number
+  /** In a row of cards: the parts move once per click instead of with the scroll. */
+  onClick?: boolean
 }
 
 /**
@@ -320,7 +322,7 @@ const LAYERS: Record<
   },
 }
 
-const { src, alt, aspect, embedded = false, sizes = '(min-width: 48rem) 26rem, 90vw', later } = Astro.props
+const { src, alt, aspect, embedded = false, sizes = '(min-width: 48rem) 26rem, 90vw', later, onClick = false } = Astro.props
 const key = src.replace(/^\/uploads\//, '')
 const glow = GLOW[key]
 const layers = LAYERS[key]
@@ -328,7 +330,7 @@ const [, , vbW, vbH] = layers ? layers.viewBox.split(' ').map(Number) : [0, 0, 1
 const pct = (n: number, of: number) => `${((n / of) * 100).toFixed(3)}%`
 ---
 
-<figure class:list={['illustration', { embedded }]} data-has-layers={layers ? '' : undefined} style={later ? `--later:${later}%` : undefined}>
+<figure class:list={['illustration', { embedded, 'on-click': onClick }]} data-has-layers={layers ? '' : undefined} style={later ? `--later:${later}%` : undefined}>
   <ContentImage
     src={layers?.plate ?? src}
     alt={alt}
@@ -340,7 +342,7 @@ const pct = (n: number, of: number) => `${((n / of) * 100).toFixed(3)}%`
     glow && (
       <svg class="glow" viewBox={glow.viewBox} preserveAspectRatio="xMidYMid meet" aria-hidden="true" data-halo={glow.halo ? '' : undefined} style={`--halo:${glow.halo ?? 0}px`}>
         {glow.lines.map((line) => (
-          <path d={line.d} pathLength="100" style={`--from:${line.from}%;--span:${line.span ?? 22}%;--dash:${line.dash};--rest:${100 - line.dash};--width:${glow.width ?? 3.2}`} />
+          <path d={line.d} pathLength="100" style={`--from:${line.from}%;--span:${line.span ?? 22}%;--after:${(line.from - glow.lines[0].from) * 45}ms;--run:${(line.span ?? 22) * 45}ms;--dash:${line.dash};--rest:${100 - line.dash};--width:${glow.width ?? 3.2}`} />
         ))}
       </svg>
     )
@@ -372,6 +374,8 @@ const pct = (n: number, of: number) => `${((n / of) * 100).toFixed(3)}%`
 </figure>
 
 <script>
+  import '@utils/play-on-click'
+
   // Only figures that carry layers; the rest of the illustrations need no waiting.
   for (const fig of document.querySelectorAll<HTMLElement>('figure.illustration[data-has-layers]')) {
     const plate = fig.querySelector<HTMLImageElement>(':scope > img')
@@ -468,6 +472,11 @@ const pct = (n: number, of: number) => `${((n / of) * 100).toFixed(3)}%`
           ],
           { duration: 820 },
         )
+      }
+      const card = lid.closest('.on-click')
+      if (card) {
+        card.addEventListener('click', jump)
+        continue
       }
       lid.addEventListener('pointerenter', (e) => {
         if (e.pointerType === 'mouse') jump()
@@ -778,12 +787,6 @@ const pct = (n: number, of: number) => `${((n / of) * 100).toFixed(3)}%`
         }
       }
 
-      .part-headphones {
-        animation: nod-along ease-in-out both;
-        animation-timeline: view();
-        animation-range: cover 30% cover 72%;
-      }
-
       // Top first, then the bottom one answers. They run on phones too: the top bubble is 80 px
       // wide at 390 px, large enough that its growth reads as growth and not as a flicker.
       .part-bubble-top {
@@ -944,6 +947,42 @@ const pct = (n: number, of: number) => `${((n / of) * 100).toFixed(3)}%`
         @media (min-width: 36rem) {
           animation-range: 84px 404px;
         }
+      }
+    }
+  }
+
+  // In a row of cards (`onClick`) the same movements run on the clock, once per click. Outside the
+  // `@supports` above, because a click needs no scroll timeline. The shorthand resets the timeline
+  // and the range the rules above have set.
+  .on-click:not(.playing) :is(.part, .glow path) {
+    animation: none;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .on-click {
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .on-click.playing {
+      .glow path {
+        animation: glow-travel var(--run) linear var(--after) both;
+      }
+
+      .part-leaf-back {
+        animation: leaf-back 2.6s ease-in-out both;
+      }
+
+      .part-leaf-front {
+        animation: leaf-front 2.6s ease-in-out both;
+      }
+
+      .part-spark {
+        animation: spark-flash 0.9s ease-in-out both;
+      }
+
+      .part-headphones {
+        animation: nod-along 3s ease-in-out both;
       }
     }
   }

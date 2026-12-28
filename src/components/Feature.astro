@@ -42,7 +42,7 @@ const { icon = 'mdi:rocket', image, imageAlt = '', moving = false, title = 'Titl
   {
     image && moving ? (
       <div class="feature-image">
-        <Illustration src={image} alt={imageAlt} embedded sizes={SIZES} />
+        <Illustration src={image} alt={imageAlt} embedded onClick sizes={SIZES} />
       </div>
     ) : image ? (
       <ContentImage

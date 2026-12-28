@@ -10,7 +10,7 @@ import ContentImage from '@components/ContentImage.astro'
  * Places are in the picture's own pixels (1080 x 1080).
  */
 interface Props {
-  /** In a card: swings once by itself when scrolled to, like the moving cards beside it. */
+  /** In a card: swings on a click anywhere on the picture, like the moving cards beside it. */
   card?: boolean
 }
 
@@ -53,7 +53,7 @@ const sizes = '(min-width: 1024px) 24rem, 30vw'
       const view = arm.querySelector<HTMLImageElement>('.lens img')!
       const images = [...stage.querySelectorAll('img')]
       const swing = () => {
-        if ('moving' in stage.dataset || images.some((img) => !img.complete || !img.naturalWidth)) return false
+        if ('moving' in stage.dataset || images.some((img) => !img.complete || !img.naturalWidth)) return
         stage.dataset.moving = ''
         const ease = 'cubic-bezier(0.45, 0, 0.3, 1)'
         view.animate(
@@ -80,25 +80,16 @@ const sizes = '(min-width: 1024px) 24rem, 30vw'
             { duration: 2000 },
           )
           .finished.finally(() => delete stage.dataset.moving)
-        return true
+      }
+      if (cover.classList.contains('card')) {
+        cover.addEventListener('click', swing)
+        continue
       }
       const touch = stage.querySelector<HTMLElement>('.touch')!
       touch.addEventListener('pointerenter', (e) => {
         if (e.pointerType === 'mouse') swing()
       })
       touch.addEventListener('pointerdown', swing)
-
-      if (!cover.classList.contains('card')) continue
-      // Once, in the middle of the window. Watched from the first scroll on, so that nothing is under way
-      // when the page opens on a window tall enough to show the card at once.
-      const seen = new IntersectionObserver(
-        (entries) => {
-          if (!entries.some((e) => e.isIntersecting) || !swing()) return
-          seen.disconnect()
-        },
-        { rootMargin: '-30% 0px -30% 0px', threshold: [0.25, 0.5, 0.75, 1] },
-      )
-      addEventListener('scroll', () => seen.observe(cover), { once: true, passive: true })
     }
   }
 </script>
@@ -116,6 +107,13 @@ const sizes = '(min-width: 1024px) 24rem, 30vw'
     > :global(img) {
       display: block;
       margin-block-end: 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .card {
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
     }
   }
 
@@ -157,6 +155,10 @@ const sizes = '(min-width: 1024px) 24rem, 30vw'
 
   // Ring, handle, hand and sleeve. It stays put while the arm moves, so the pointer does not leave and
   // enter it again on its own.
+  .card .touch {
+    display: none;
+  }
+
   .touch {
     position: absolute;
     inset: 0;

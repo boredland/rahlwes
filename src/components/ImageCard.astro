@@ -16,14 +16,14 @@ interface Props {
   /** Square by default: the illustrations were drawn on a square canvas. */
   aspect?: string
   level?: 'h2' | 'h3' | 'h4' | 'h5' | 'h6'
-  /** The picture has moving parts (see Illustration.astro). */
+  /** The picture moves when clicked (see Illustration.astro and play-on-click.ts). */
   moving?: boolean
 }
 
 const SIZES = '(min-width: 52rem) 20rem, 45vw'
 
 const { src, alt, title, aspect = '1/1', level = 'h3', moving = false } = Astro.props
-// Swings when touched or scrolled to instead of with the scroll, so it has a component of its own.
+// Shows its parts only while it swings, so it has a component of its own.
 const MAGNIFIER = '/uploads/museen-bildmaterial.webp'
 const Still = moving && src === MAGNIFIER ? Magnifier : Fragment
 // One drawing on a transparent ground: it moves whole, with nothing cut out and nothing behind it.
@@ -39,11 +39,15 @@ const whole = moving ? WHOLE[src] : undefined
   {
     moving && src !== MAGNIFIER && !whole ? (
       <div class="frame" style={`aspect-ratio:${aspect}`}>
-        <Illustration src={src} alt={alt} embedded sizes={SIZES} />
+        <Illustration src={src} alt={alt} embedded onClick sizes={SIZES} />
+      </div>
+    ) : whole ? (
+      <div class="frame on-click">
+        <ContentImage class={`whole ${whole}`} src={src} alt={alt} aspect={aspect} widths={[320, 480, 640]} sizes={SIZES} />
       </div>
     ) : (
       <Still {...(Still === Magnifier ? { card: true } : {})}>
-        <ContentImage class={whole && `whole ${whole}`} src={src} alt={alt} aspect={aspect} widths={[320, 480, 640]} sizes={SIZES} />
+        <ContentImage src={src} alt={alt} aspect={aspect} widths={[320, 480, 640]} sizes={SIZES} />
       </Still>
     )
   }
@@ -90,7 +94,7 @@ const whole = moving ? WHOLE[src] : undefined
   }
 
   // The arm turns about the middle of the sleeve's lower edge, looks to one side, then the other, and
-  // returns, over the same stretch of the scroll as the booklet in the row.
+  // returns.
   .image-card :global(.looks) {
     --motion: look-around;
     transform-origin: 17.3% 80.6%;
@@ -108,13 +112,14 @@ const whole = moving ? WHOLE[src] : undefined
     transform-origin: 87.4% 83%;
   }
 
-  @supports (animation-timeline: view()) {
-    @media (prefers-reduced-motion: no-preference) {
-      .image-card :global(.whole) {
-        animation: var(--motion) ease-in-out both;
-        animation-timeline: view();
-        animation-range: cover 30% cover 72%;
-      }
+  @media (prefers-reduced-motion: no-preference) {
+    .on-click {
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .on-click.playing :global(.whole) {
+      animation: var(--motion) 2.8s ease-in-out both;
     }
   }
 

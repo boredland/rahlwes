@@ -106,6 +106,9 @@ measure what visitors actually see:
   by file name. The endpoints were fitted to the measured line centres (the lines end in the
   small black nail heads, not the pin heads). The stroke runs on the `cover` range of the scroll
   timeline, 30-64%; on `entry` it was spent before the picture was fully visible.
+- **Pictures side by side in a row move only on a click or tap** (owner, 2026-12-28: a whole row moving with the scroll was too
+  much). That is every moving `ImageCard` and the home page's service cards: `onClick` on `Illustration`, `on-click`/`playing` from
+  `src/utils/play-on-click.ts`, no hover. Single illustrations keep the scroll. Do not put a new card back on a scroll timeline.
 - Cards (`ImageCard`) show the picture at a third of the width and get no stroke. The home page's teapot card does, with the
   hopping lid, on the owner's request (2026-12-28). The spark of `museen-forschen` runs on its card there too (from
   544 px up, as everywhere).
@@ -301,8 +304,8 @@ measure what visitors actually see:
   half of the man's face and the child's head, which the picture does not contain. The way it swings uncovers squared paper (copied whole periods,
   91 x 90.5 px), the photo's frame (mirrored from its right half) and the photo's upper left corner, scaled back by 1.3 from what the lens shows. `-grund.webp`
   is transparent wherever the arm always covers it. More than 5 degrees needs a new cut. On `/fuer-museen/` the card with it (`ImageCard moving`) swings
-  the same way when touched, and once by itself when scrolled to the middle of the window. The small one in the overview
-  (`familienerforschen.png`) has a transparent ground and nothing behind it, so `ImageCard` turns the whole picture with the scroll.
+  the same way on a click anywhere on the picture. The small one in the overview
+  (`familienerforschen.png`) has a transparent ground and nothing behind it, so `ImageCard` turns the whole picture.
   The speech bubble and the pencil beside it are the same case (`WHOLE` in `ImageCard.astro`): one talks about the tip of its
   tail, the other scribbles.
 - `museen-vermittlung` (overview of `/fuer-museen/`): the headphones nod 6 degrees about the plug, so the cable stays connected.
