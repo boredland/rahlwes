@@ -106,7 +106,8 @@ measure what visitors actually see:
   by file name. The endpoints were fitted to the measured line centres (the lines end in the
   small black nail heads, not the pin heads). The stroke runs on the `cover` range of the scroll
   timeline, 30-64%; on `entry` it was spent before the picture was fully visible.
-- Cards (`ImageCard`, home page) show the picture at a third of the width and get no stroke.
+- Cards (`ImageCard`) show the picture at a third of the width and get no stroke. The home page's teapot card does, with the
+  hopping lid, on the owner's request (2026-12-28).
 - `museen-vermitteln` has cut-out parts (`LAYERS` in `Illustration.astro`): the picture on the page
   is a plate without the teapot and the note, and each part is a small WebP placed in percent of
   the plate. The teapot stood on the plinth, so the plate has to refill the plinth's orange under
@@ -287,7 +288,8 @@ measure what visitors actually see:
   edge; a plain `rotate` would lift the sheet off its binding. Plate: back cover and rearmost sheet; front cover, first sheet and hand are a
   static layer on top. The sheets run on as blank paper only where another part hides them, and the typed lines on the front one are a
   copy of those behind it, so the rest recomposite in the source is identical (0 pixels off on white, dark grey and black). On `/fuer-museen/` both cards with the
-  booklet move too (`ImageCard moving`); the home page's card shows the original file, which is unchanged.
+  booklet move too (`ImageCard moving`); so does the home page's card (`MOVING` in
+  `HomePage.astro`, by file name, since the cards are edited in Keystatic). The original file is unchanged.
 - `later` on `Illustration` (percent of the scroll, 9 in `TwoColumn`) delays the lines of `museen-verstehen` and the figurine of
   `biografie-sammeln`. On the project pages the first figure stands 1045 to 1290 px down, so without it both were mid-motion
   at load on 1080x1920 and 3840x2160. The figurine now stands at 0 there; two of the four lines still show a light at load

@@ -2,6 +2,7 @@
 import { Heading } from 'accessible-astro-components'
 import { Icon } from 'astro-icon/components'
 import ContentImage from '@components/ContentImage.astro'
+import Illustration from '@components/Illustration.astro'
 
 /**
  * Feature Component
@@ -19,6 +20,8 @@ interface Props {
    */
   image?: string | null
   imageAlt?: string
+  /** The illustration has moving parts (see Illustration.astro). */
+  moving?: boolean
   /**
    * The title to display
    */
@@ -30,18 +33,24 @@ interface Props {
   level?: 'h2' | 'h3' | 'h4' | 'h5' | 'h6'
 }
 
-const { icon = 'mdi:rocket', image, imageAlt = '', title = 'Title', level = 'h3' }: Props = Astro.props
+const SIZES = '(min-width: 64rem) 20rem, (min-width: 48rem) 40vw, 12rem'
+
+const { icon = 'mdi:rocket', image, imageAlt = '', moving = false, title = 'Title', level = 'h3' }: Props = Astro.props
 ---
 
 <div class="feature flex flex-col gap-4">
   {
-    image ? (
+    image && moving ? (
+      <div class="feature-image">
+        <Illustration src={image} alt={imageAlt} embedded sizes={SIZES} />
+      </div>
+    ) : image ? (
       <ContentImage
         class="feature-image"
         src={image}
         alt={imageAlt}
         widths={[240, 360, 480]}
-        sizes="(min-width: 64rem) 20rem, (min-width: 48rem) 40vw, 12rem"
+        sizes={SIZES}
       />
     ) : (
       <Icon aria-hidden="true" name={icon} />

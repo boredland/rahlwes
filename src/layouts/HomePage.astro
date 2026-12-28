@@ -26,6 +26,12 @@ const [featured, ...otherProjects] = projects
 
 const projectHref = (id: string) => localizePath(`/projekte/${id.split('/').slice(1).join('/')}/`, locale)
 const dateFormat = new Intl.DateTimeFormat(locale, { dateStyle: 'long', timeZone: 'UTC' })
+
+// The service cards are edited in Keystatic, where a picture is only a file, so the file decides.
+const MOVING: Record<string, true> = {
+  '/uploads/museen-verstehen.webp': true,
+  '/uploads/museen-konzepte.webp': true,
+}
 ---
 
 <DefaultLayout
@@ -116,7 +122,13 @@ const dateFormat = new Intl.DateTimeFormat(locale, { dateStyle: 'long', timeZone
           </Heading>
           <div class="grid grid-cols-1 gap-12 md:grid-cols-2 lg:grid-cols-3">
             {data.services.map((service) => (
-              <Feature icon={service.icon} title={service.title} image={service.image} imageAlt={service.imageAlt}>
+              <Feature
+                icon={service.icon}
+                title={service.title}
+                image={service.image}
+                imageAlt={service.imageAlt}
+                moving={service.image ? service.image in MOVING : false}
+              >
                 {service.text}
               </Feature>
             ))}

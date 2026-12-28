@@ -14,7 +14,8 @@
   @media (prefers-reduced-motion: no-preference) {
     .teaser,
     .image-card,
-    .illustration,
+    // Not inside a card or beside prose: there the block around it rises, or nothing does.
+    .illustration:not(:is(.feature, .image-card, .media-text) *),
     .media-text,
     .reveal {
       animation: rise-in linear both;
