@@ -1,5 +1,6 @@
 ---
 import ContentImage from '@components/ContentImage.astro'
+import Magnifier from '@components/Magnifier.astro'
 import Illustration from '@components/Illustration.astro'
 import { Heading } from 'accessible-astro-components'
 
@@ -22,22 +23,21 @@ interface Props {
 const SIZES = '(min-width: 52rem) 20rem, 45vw'
 
 const { src, alt, title, aspect = '1/1', level = 'h3', moving = false } = Astro.props
+// Swings when touched or scrolled to instead of with the scroll, so it has a component of its own.
+const MAGNIFIER = '/uploads/museen-bildmaterial.webp'
+const Still = moving ? Magnifier : Fragment
 ---
 
 <figure class="image-card">
   {
-    moving ? (
+    moving && src !== MAGNIFIER ? (
       <div class="frame" style={`aspect-ratio:${aspect}`}>
         <Illustration src={src} alt={alt} embedded sizes={SIZES} />
       </div>
     ) : (
-      <ContentImage
-        src={src}
-        alt={alt}
-        aspect={aspect}
-        widths={[320, 480, 640]}
-        sizes={SIZES}
-      />
+      <Still {...(moving ? { card: true } : {})}>
+        <ContentImage src={src} alt={alt} aspect={aspect} widths={[320, 480, 640]} sizes={SIZES} />
+      </Still>
     )
   }
   {

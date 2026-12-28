@@ -2,13 +2,19 @@
 import ContentImage from '@components/ContentImage.astro'
 
 /**
- * The cover "museen-bildmaterial" with a magnifying glass that swings over the photo when touched.
- * The slot is the cover as every article shows it, and it stays the only picture on the page until
- * then: the parts lie over it unseen and are switched on for the length of the movement. So the cover
+ * The picture "museen-bildmaterial" with a magnifying glass that swings over the photo when touched.
+ * The slot is the picture as the page shows it without this, and it stays the only one to be seen until
+ * then: the parts lie over it unseen and are switched on for the length of the movement. So the picture
  * loads, prints and looks as it always did.
  *
  * Places are in the picture's own pixels (1080 x 1080).
  */
+interface Props {
+  /** In a card: swings once by itself when scrolled to, like the moving cards beside it. */
+  card?: boolean
+}
+
+const { card = false } = Astro.props
 const SIZE = 1080
 const at = (x: number, y: number, w: number, h: number, ox = 0, oy = 0, of = [SIZE, SIZE]) => {
   const pct = (n: number, total: number) => `${((n / total) * 100).toFixed(3)}%`
@@ -17,11 +23,11 @@ const at = (x: number, y: number, w: number, h: number, ox = 0, oy = 0, of = [SI
 const sizes = '(min-width: 1024px) 24rem, 30vw'
 ---
 
-<div class="magnifier">
+<div class:list={['magnifier', { card }]}>
   <slot />
   <div class="stage" aria-hidden="true">
-    <span class="part" style={at(196, 217, 577, 750)}>
-      <ContentImage src="/uploads/museen-bildmaterial-grund.webp" alt="" widths={[320, 577]} sizes={sizes} />
+    <span class="part" style={at(185, 206, 599, 772)}>
+      <ContentImage src="/uploads/museen-bildmaterial-grund.webp" alt="" widths={[320, 599]} sizes={sizes} />
     </span>
     <span class="part arm" style={at(199, 220, 571, 744)}>
       <ContentImage src="/uploads/museen-bildmaterial-lupe.webp" alt="" widths={[320, 571]} sizes={sizes} />
@@ -34,7 +40,7 @@ const sizes = '(min-width: 1024px) 24rem, 30vw'
 </div>
 
 <script>
-  // Touch only, like the teapots in Illustration.astro: the cover is in view when the page opens, so a
+  // On a cover touch only, like the teapots in Illustration.astro: the cover is in view when the page opens, so a
   // movement tied to the scroll would be under way before anyone scrolled.
   //
   // The arm only ever swings down to the right and back to its place. That uncovers squared paper, the
@@ -47,7 +53,7 @@ const sizes = '(min-width: 1024px) 24rem, 30vw'
       const view = arm.querySelector<HTMLImageElement>('.lens img')!
       const images = [...stage.querySelectorAll('img')]
       const swing = () => {
-        if ('moving' in stage.dataset || images.some((img) => !img.complete || !img.naturalWidth)) return
+        if ('moving' in stage.dataset || images.some((img) => !img.complete || !img.naturalWidth)) return false
         stage.dataset.moving = ''
         const ease = 'cubic-bezier(0.45, 0, 0.3, 1)'
         view.animate(
@@ -74,12 +80,25 @@ const sizes = '(min-width: 1024px) 24rem, 30vw'
             { duration: 2000 },
           )
           .finished.finally(() => delete stage.dataset.moving)
+        return true
       }
       const touch = stage.querySelector<HTMLElement>('.touch')!
       touch.addEventListener('pointerenter', (e) => {
         if (e.pointerType === 'mouse') swing()
       })
       touch.addEventListener('pointerdown', swing)
+
+      if (!cover.classList.contains('card')) continue
+      // Once, in the middle of the window. Watched from the first scroll on, so that nothing is under way
+      // when the page opens on a window tall enough to show the card at once.
+      const seen = new IntersectionObserver(
+        (entries) => {
+          if (!entries.some((e) => e.isIntersecting) || !swing()) return
+          seen.disconnect()
+        },
+        { rootMargin: '-30% 0px -30% 0px', threshold: [0.25, 0.5, 0.75, 1] },
+      )
+      addEventListener('scroll', () => seen.observe(cover), { once: true, passive: true })
     }
   }
 </script>
@@ -87,16 +106,20 @@ const sizes = '(min-width: 1024px) 24rem, 30vw'
 <style lang="scss">
   .magnifier {
     position: relative;
-    // The cover's own margin would otherwise count towards the height the parts are placed in.
-    margin-block-end: var(--space-l);
+    inline-size: 100%;
 
-    > :global(.cover) {
+    // The cover's own margin would otherwise count towards the height the parts are placed in.
+    &:not(.card) {
+      margin-block-end: var(--space-l);
+    }
+
+    > :global(img) {
       display: block;
       margin-block-end: 0;
     }
   }
 
-  // The cover shows the square picture whole and centred in its 12:7 frame.
+  // A cover shows the square picture whole and centred in its 12:7 frame; a card is square itself.
   .stage {
     position: absolute;
     inset-block: 0;
@@ -106,12 +129,13 @@ const sizes = '(min-width: 1024px) 24rem, 30vw'
     pointer-events: none;
   }
 
-  .part {
+  .stage .part {
     position: absolute;
     visibility: hidden;
 
     :global(img) {
       display: block;
+      border-radius: 0;
       inline-size: 100%;
       block-size: 100%;
     }
