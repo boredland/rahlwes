@@ -27,18 +27,23 @@ const { src, alt, title, aspect = '1/1', level = 'h3', moving = false } = Astro.
 const MAGNIFIER = '/uploads/museen-bildmaterial.webp'
 const Still = moving && src === MAGNIFIER ? Magnifier : Fragment
 // One drawing on a transparent ground: it moves whole, with nothing cut out and nothing behind it.
-const swings = moving && src === '/uploads/familienerforschen.png'
+const WHOLE: Record<string, string> = {
+  '/uploads/familienerforschen.png': 'looks',
+  '/uploads/museen-beratung.webp': 'talks',
+  '/uploads/museen-recherchen.webp': 'scribbles',
+}
+const whole = moving ? WHOLE[src] : undefined
 ---
 
 <figure class="image-card">
   {
-    moving && src !== MAGNIFIER && !swings ? (
+    moving && src !== MAGNIFIER && !whole ? (
       <div class="frame" style={`aspect-ratio:${aspect}`}>
         <Illustration src={src} alt={alt} embedded sizes={SIZES} />
       </div>
     ) : (
       <Still {...(Still === Magnifier ? { card: true } : {})}>
-        <ContentImage class={swings ? 'swings' : undefined} src={src} alt={alt} aspect={aspect} widths={[320, 480, 640]} sizes={SIZES} />
+        <ContentImage class={whole && `whole ${whole}`} src={src} alt={alt} aspect={aspect} widths={[320, 480, 640]} sizes={SIZES} />
       </Still>
     )
   }
@@ -86,14 +91,27 @@ const swings = moving && src === '/uploads/familienerforschen.png'
 
   // The arm turns about the middle of the sleeve's lower edge, looks to one side, then the other, and
   // returns, over the same stretch of the scroll as the booklet in the row.
-  .image-card :global(.swings) {
+  .image-card :global(.looks) {
+    --motion: look-around;
     transform-origin: 17.3% 80.6%;
+  }
+
+  // The bubble grows and shrinks about the tip of its tail, where the speaker would be.
+  .image-card :global(.talks) {
+    --motion: talk;
+    transform-origin: 98.9% 89.6%;
+  }
+
+  // The pencil writes a line of loops from left to right and ends where it lies in the drawing.
+  .image-card :global(.scribbles) {
+    --motion: scribble;
+    transform-origin: 87.4% 83%;
   }
 
   @supports (animation-timeline: view()) {
     @media (prefers-reduced-motion: no-preference) {
-      .image-card :global(.swings) {
-        animation: look-around ease-in-out both;
+      .image-card :global(.whole) {
+        animation: var(--motion) ease-in-out both;
         animation-timeline: view();
         animation-range: cover 30% cover 72%;
       }
@@ -110,6 +128,50 @@ const swings = moving && src === '/uploads/familienerforschen.png'
     }
     68% {
       transform: rotate(-7deg);
+    }
+  }
+
+  @keyframes talk {
+    0%,
+    100% {
+      transform: scale(1);
+    }
+    14%,
+    46%,
+    78% {
+      transform: scale(0.86);
+    }
+    30%,
+    62% {
+      transform: scale(1.05);
+    }
+  }
+
+  @keyframes scribble {
+    0%,
+    100% {
+      transform: translate(0, 0) rotate(0);
+    }
+    16% {
+      transform: translate(-12%, 0) rotate(-4deg);
+    }
+    28% {
+      transform: translate(-7%, -7%) rotate(3deg);
+    }
+    40% {
+      transform: translate(-8%, 2%) rotate(-3deg);
+    }
+    52% {
+      transform: translate(-3%, -7%) rotate(3deg);
+    }
+    64% {
+      transform: translate(-4%, 2%) rotate(-3deg);
+    }
+    76% {
+      transform: translate(1%, -7%) rotate(3deg);
+    }
+    88% {
+      transform: translate(0, 2%) rotate(-2deg);
     }
   }
 

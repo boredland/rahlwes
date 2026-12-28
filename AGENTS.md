@@ -303,6 +303,12 @@ measure what visitors actually see:
   is transparent wherever the arm always covers it. More than 5 degrees needs a new cut. On `/fuer-museen/` the card with it (`ImageCard moving`) swings
   the same way when touched, and once by itself when scrolled to the middle of the window. The small one in the overview
   (`familienerforschen.png`) has a transparent ground and nothing behind it, so `ImageCard` turns the whole picture with the scroll.
+  The speech bubble and the pencil beside it are the same case (`WHOLE` in `ImageCard.astro`): one talks about the tip of its
+  tail, the other scribbles.
+- `museen-vermittlung` (overview of `/fuer-museen/`): the headphones nod 6 degrees about the plug, so the cable stays connected.
+  The file itself is 300 px on opaque white; plate and part were cut from `design-ohne-titel-3.webp`, the same drawing at 800 px
+  (2 of 90,000 pixels differ by over 40 when scaled down). The paper behind the cups is copied whole grid periods. At rest 440 pixels
+  differ by over 40, all in the thin cable and from the lossy plate; the original re-encoded the same way has 786.
 ## Dates in the sitemap come from `updatedAt`, never from git
 
 `src/sitemap-lastmod.ts` gives a page its `<lastmod>` from the entry's `updatedAt`, else its

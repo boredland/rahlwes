@@ -105,6 +105,7 @@ type Part = {
     | 'leaf-back'
     | 'leaf-front'
     | 'booklet'
+    | 'headphones'
   x: number
   y: number
   w: number
@@ -293,6 +294,14 @@ const LAYERS: Record<
       { src: '/uploads/museen-konzepte-blatt-vorn.webp', kind: 'leaf-front', x: 50, y: 167, w: 320, h: 191 },
       { src: '/uploads/museen-konzepte-deckel.webp', kind: 'booklet', x: 47, y: 182, w: 512, h: 186 },
     ],
+  },
+  // The headphones nod about the plug, where the cable starts, so the cable stays connected. Cut from
+  // `design-ohne-titel-3.webp`, the same drawing at 800 px; the card's own file has 300. The squared
+  // paper behind the cups is copied from whole grid periods (50.5 x 50.3 px) elsewhere in the disc.
+  'museen-vermittlung.webp': {
+    viewBox: '0 0 800 800',
+    plate: '/uploads/museen-vermittlung-platte.webp',
+    parts: [{ src: '/uploads/museen-vermittlung-kopfhoerer.webp', kind: 'headphones', x: 149, y: 138, w: 265, h: 277 }],
   },
   'schwieriges-erbe.png': {
     viewBox: '0 0 750 750',
@@ -596,6 +605,10 @@ const pct = (n: number, of: number) => `${((n / of) * 100).toFixed(3)}%`
     transform-origin: 61.54% 2.63%;
   }
 
+  .part-headphones {
+    transform-origin: 37.74% 97.47%;
+  }
+
   .part-bow {
     transform-origin: 50.56% 47%;
   }
@@ -763,6 +776,12 @@ const pct = (n: number, of: number) => `${((n / of) * 100).toFixed(3)}%`
           animation-timeline: view();
           animation-range: cover 41% cover 57%;
         }
+      }
+
+      .part-headphones {
+        animation: nod-along ease-in-out both;
+        animation-timeline: view();
+        animation-range: cover 30% cover 72%;
       }
 
       // Top first, then the bottom one answers. They run on phones too: the top bubble is 80 px
@@ -986,6 +1005,25 @@ const pct = (n: number, of: number) => `${((n / of) * 100).toFixed(3)}%`
   // end of the range is the picture's own pose. Each is cut from the picture with its own alpha. At
   // 10 degrees the bare plate shows 330 to 360 pixels and still reads as clean; the bow shows 300 at
   // 7 degrees and gets white edges at its knot near 8.
+  @keyframes nod-along {
+    0%,
+    100% {
+      transform: rotate(0);
+    }
+    12%,
+    44%,
+    76% {
+      transform: rotate(6deg);
+    }
+    28%,
+    60% {
+      transform: rotate(-5deg);
+    }
+    90% {
+      transform: rotate(-2deg);
+    }
+  }
+
   @keyframes earring-swing {
     0%,
     100% {
