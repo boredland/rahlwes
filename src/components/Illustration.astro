@@ -11,6 +11,13 @@ interface Props {
   aspect?: string
   /** Inside a block beside prose (MediaText): the column's width, not the breakout. */
   embedded?: boolean
+  /** Rendered width when embedded, for a column wider than MediaText's. */
+  sizes?: string
+  /**
+   * Starts the lines and the figurine this many percent of the scroll later, for a figure so high on
+   * its page that a tall window already shows it at load.
+   */
+  later?: number
 }
 
 /**
@@ -95,6 +102,9 @@ type Part = {
     | 'shout'
     | 'drop-left'
     | 'drop-right'
+    | 'leaf-back'
+    | 'leaf-front'
+    | 'booklet'
   x: number
   y: number
   w: number
@@ -270,6 +280,20 @@ const LAYERS: Record<
       { src: '/uploads/biografie-mitgestalten-ohrring-rechts.webp', kind: 'drop-right', x: 558, y: 309, w: 20, h: 30 },
     ],
   },
+  // The booklet leafs through itself: two sheets turn about the spine and fall back. The plate keeps
+  // the back cover and the rearmost sheet; the front cover, the sheet on it and the hand lie over the
+  // turning sheets as their own static layer. Every sheet runs on as blank paper where another part
+  // hides it at rest, and the front one carries the typed lines of the one behind, only where they
+  // are hidden, so at rest the parts are the drawing to the pixel.
+  'museen-konzepte.webp': {
+    viewBox: '0 0 600 480',
+    plate: '/uploads/museen-konzepte-platte.webp',
+    parts: [
+      { src: '/uploads/museen-konzepte-blatt-hinten.webp', kind: 'leaf-back', x: 50, y: 129, w: 249, h: 229 },
+      { src: '/uploads/museen-konzepte-blatt-vorn.webp', kind: 'leaf-front', x: 50, y: 167, w: 320, h: 191 },
+      { src: '/uploads/museen-konzepte-deckel.webp', kind: 'booklet', x: 47, y: 182, w: 512, h: 186 },
+    ],
+  },
   'schwieriges-erbe.png': {
     viewBox: '0 0 750 750',
     plate: '/uploads/schwieriges-erbe-platte.webp',
@@ -287,7 +311,7 @@ const LAYERS: Record<
   },
 }
 
-const { src, alt, aspect, embedded = false } = Astro.props
+const { src, alt, aspect, embedded = false, sizes = '(min-width: 48rem) 26rem, 90vw', later } = Astro.props
 const key = src.replace(/^\/uploads\//, '')
 const glow = GLOW[key]
 const layers = LAYERS[key]
@@ -295,13 +319,13 @@ const [, , vbW, vbH] = layers ? layers.viewBox.split(' ').map(Number) : [0, 0, 1
 const pct = (n: number, of: number) => `${((n / of) * 100).toFixed(3)}%`
 ---
 
-<figure class:list={['illustration', { embedded }]} data-has-layers={layers ? '' : undefined}>
+<figure class:list={['illustration', { embedded }]} data-has-layers={layers ? '' : undefined} style={later ? `--later:${later}%` : undefined}>
   <ContentImage
     src={layers?.plate ?? src}
     alt={alt}
     aspect={aspect}
-    widths={embedded ? [320, 480, 720] : [480, 768, 1024, 1280]}
-    sizes={embedded ? '(min-width: 48rem) 26rem, 90vw' : '(min-width: 60rem) 52rem, (min-width: 34rem) 92vw, 17rem'}
+    widths={embedded ? [320, 480, 720, 1000] : [480, 768, 1024, 1280]}
+    sizes={embedded ? sizes : '(min-width: 60rem) 52rem, (min-width: 34rem) 92vw, 17rem'}
   />
   {
     glow && (
@@ -516,7 +540,7 @@ const pct = (n: number, of: number) => `${((n / of) * 100).toFixed(3)}%`
       .glow path {
         animation: glow-travel linear both;
         animation-timeline: view();
-        animation-range: cover var(--from) cover calc(var(--from) + var(--span));
+        animation-range: cover calc(var(--from) + var(--later, 0%)) cover calc(var(--from) + var(--span) + var(--later, 0%));
       }
     }
   }
@@ -662,6 +686,15 @@ const pct = (n: number, of: number) => `${((n / of) * 100).toFixed(3)}%`
 
   .part-star-blue {
     transform-origin: 51.89% 49.97%;
+  }
+
+  // Both sheets are bound at the upper end of the spine.
+  .part-leaf-back {
+    transform-origin: 0 54.8%;
+  }
+
+  .part-leaf-front {
+    transform-origin: 0 45.81%;
   }
 
   .part-bubble {
@@ -824,7 +857,24 @@ const pct = (n: number, of: number) => `${((n / of) * 100).toFixed(3)}%`
       .part-statue {
         animation: hand-over ease-in-out both;
         animation-timeline: view();
-        animation-range: cover 25% cover 80%;
+        animation-range: cover calc(25% + var(--later, 0%)) cover calc(80% + var(--later, 0%));
+      }
+
+      // The back sheet goes first and comes home last, so the two never cross.
+      .part-leaf-back,
+      .part-leaf-front {
+        animation-timeline: view();
+        animation-range: cover 30% cover 72%;
+        animation-timing-function: ease-in-out;
+        animation-fill-mode: both;
+      }
+
+      .part-leaf-back {
+        animation-name: leaf-back;
+      }
+
+      .part-leaf-front {
+        animation-name: leaf-front;
       }
 
       .part-stamp {
@@ -876,6 +926,35 @@ const pct = (n: number, of: number) => `${((n / of) * 100).toFixed(3)}%`
           animation-range: 84px 404px;
         }
       }
+    }
+  }
+
+  // A sheet turning about its spine keeps the spine where it is and only its free edge travels. The
+  // spine runs down at 31.1 degrees, so the drawing is turned until it lies level, sheared and
+  // shortened along it, and turned back.
+  @keyframes leaf-back {
+    0%,
+    6%,
+    94%,
+    100% {
+      transform: rotate(31.1deg) skewX(0deg) scaleY(1) rotate(-31.1deg);
+    }
+    36%,
+    64% {
+      transform: rotate(31.1deg) skewX(8.7deg) scaleY(0.95) rotate(-31.1deg);
+    }
+  }
+
+  @keyframes leaf-front {
+    0%,
+    14%,
+    86%,
+    100% {
+      transform: rotate(31.1deg) skewX(0deg) scaleY(1) rotate(-31.1deg);
+    }
+    46%,
+    54% {
+      transform: rotate(31.1deg) skewX(23deg) scaleY(0.99) rotate(-31.1deg);
     }
   }
 

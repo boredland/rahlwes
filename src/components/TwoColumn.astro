@@ -1,14 +1,19 @@
 ---
 import ContentImage from '@components/ContentImage.astro'
+import Illustration from '@components/Illustration.astro'
 
 interface Props {
   heading?: string
   src?: string
   alt?: string
   imageSide?: 'left' | 'right'
+  /** The picture has moving parts (see Illustration.astro). */
+  moving?: boolean
 }
 
-const { heading, src, alt = '', imageSide = 'left' } = Astro.props
+const SIZES = '(min-width: 768px) 45vw, 90vw'
+
+const { heading, src, alt = '', imageSide = 'left', moving = false } = Astro.props
 ---
 
 <div class:list={['two-column', `image-${imageSide}`]}>
@@ -17,13 +22,14 @@ const { heading, src, alt = '', imageSide = 'left' } = Astro.props
     <slot />
   </div>
   <div class="image-side">
-    {src && (
+    {src && moving && <Illustration src={src} alt={alt} embedded sizes={SIZES} later={9} />}
+    {src && !moving && (
       <ContentImage
         class="two-column-image"
         src={src}
         alt={alt}
         widths={[400, 700, 1000]}
-        sizes="(min-width: 768px) 45vw, 90vw"
+        sizes={SIZES}
         loading="lazy"
       />
     )}

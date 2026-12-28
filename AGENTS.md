@@ -282,6 +282,16 @@ measure what visitors actually see:
   This plate is lossy (quality 95, 108 KB against 377 KB lossless and the original's 98 KB), unlike the rule above: measured, it
   differs from the lossless plate by 0 pixels over 40 (alpha-weighted, alpha unchanged), the same as the original re-encoded at
   95. Measure before following either way; visitors get Astro's resized copies (7 to 71 KB) in any case.
+- `museen-konzepte` (Familienbande project page, `TwoColumn moving`): the booklet leafs through itself. Two sheets turn about the spine,
+  which runs down at 31.1 degrees: `rotate(31.1deg) skewX() scaleY() rotate(-31.1deg)` keeps the spine still and moves only the free
+  edge; a plain `rotate` would lift the sheet off its binding. Plate: back cover and rearmost sheet; front cover, first sheet and hand are a
+  static layer on top. The sheets run on as blank paper only where another part hides them, and the typed lines on the front one are a
+  copy of those behind it, so the rest recomposite in the source is identical (0 pixels off on white, dark grey and black). Cards show the
+  original file, which is unchanged.
+- `later` on `Illustration` (percent of the scroll, 9 in `TwoColumn`) delays the lines of `museen-verstehen` and the figurine of
+  `biografie-sammeln`. On the project pages the first figure stands 1045 to 1290 px down, so without it both were mid-motion
+  at load on 1080x1920 and 3840x2160. The figurine now stands at 0 there; two of the four lines still show a light at load
+  (progress 0.01 to 0.23). Left so: clearing it needs 15%, and the last line would then light up at the top edge of a 900 px window. The cover images above them do not move, for the same reason.
 ## Dates in the sitemap come from `updatedAt`, never from git
 
 `src/sitemap-lastmod.ts` gives a page its `<lastmod>` from the entry's `updatedAt`, else its
@@ -298,7 +308,7 @@ visitors and crawlers, and Anka maintains it in Keystatic.
 - A date belongs to the language file whose text changed. A commit that fixed the German
   text is no reason to date the English page: layout, the spelling of proper names and alt
   texts do not count either.
-- Undated is correct for a page nobody has revised. 49 of the 80 URLs carry a date; the
+- Undated is correct for a page nobody has revised. 52 of the 80 URLs carry a date; the
   rest are the project pages that were only copy-edited, the three imported pages and the
   index pages.
 

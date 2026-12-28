@@ -26,7 +26,7 @@ describe('sitemap lastmod', () => {
 
   it('leaves a page undated when its entry has no editorial date', () => {
     // A date taken from git or from the build would make every page "changed today".
-    expect(dates.has('projekte/ausstellung-und-forschung/')).toBe(false)
+    expect(dates.has('projekte/digitale-kulturvermittlung/')).toBe(false)
   })
 
   it('never dates anything in the future', () => {
