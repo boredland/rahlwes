@@ -107,7 +107,8 @@ measure what visitors actually see:
   small black nail heads, not the pin heads). The stroke runs on the `cover` range of the scroll
   timeline, 30-64%; on `entry` it was spent before the picture was fully visible.
 - Cards (`ImageCard`) show the picture at a third of the width and get no stroke. The home page's teapot card does, with the
-  hopping lid, on the owner's request (2026-12-28).
+  hopping lid, on the owner's request (2026-12-28). The spark of `museen-forschen` runs on its card there too (from
+  544 px up, as everywhere).
 - `museen-vermitteln` has cut-out parts (`LAYERS` in `Illustration.astro`): the picture on the page
   is a plate without the teapot and the note, and each part is a small WebP placed in percent of
   the plate. The teapot stood on the plinth, so the plate has to refill the plinth's orange under
