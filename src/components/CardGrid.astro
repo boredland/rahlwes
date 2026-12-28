@@ -131,7 +131,8 @@ const { columns = 3, textOnPhone = false, compact = false, class: className } = 
         justify-content: center;
         gap: var(--space-xs);
 
-        :global(.image-card img) {
+        :global(.image-card img),
+        :global(.image-card .frame) {
           display: none;
         }
 

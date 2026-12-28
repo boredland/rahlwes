@@ -1,5 +1,6 @@
 ---
 import ContentImage from '@components/ContentImage.astro'
+import Illustration from '@components/Illustration.astro'
 import { Heading } from 'accessible-astro-components'
 
 /**
@@ -14,19 +15,31 @@ interface Props {
   /** Square by default: the illustrations were drawn on a square canvas. */
   aspect?: string
   level?: 'h2' | 'h3' | 'h4' | 'h5' | 'h6'
+  /** The picture has moving parts (see Illustration.astro). */
+  moving?: boolean
 }
 
-const { src, alt, title, aspect = '1/1', level = 'h3' } = Astro.props
+const SIZES = '(min-width: 52rem) 20rem, 45vw'
+
+const { src, alt, title, aspect = '1/1', level = 'h3', moving = false } = Astro.props
 ---
 
 <figure class="image-card">
-  <ContentImage
-    src={src}
-    alt={alt}
-    aspect={aspect}
-    widths={[320, 480, 640]}
-    sizes="(min-width: 52rem) 20rem, 45vw"
-  />
+  {
+    moving ? (
+      <div class="frame" style={`aspect-ratio:${aspect}`}>
+        <Illustration src={src} alt={alt} embedded sizes={SIZES} />
+      </div>
+    ) : (
+      <ContentImage
+        src={src}
+        alt={alt}
+        aspect={aspect}
+        widths={[320, 480, 640]}
+        sizes={SIZES}
+      />
+    )
+  }
   {
     title && (
       <figcaption>
@@ -59,6 +72,14 @@ const { src, alt, title, aspect = '1/1', level = 'h3' } = Astro.props
     inline-size: 100%;
     block-size: auto;
     object-fit: contain;
+  }
+
+  // Parts are placed in percent of the picture, so it keeps its own proportions and is centred in the
+  // frame, where `contain` puts the still one.
+  .frame {
+    display: grid;
+    align-items: center;
+    inline-size: 100%;
   }
 
   figcaption :global(h2),

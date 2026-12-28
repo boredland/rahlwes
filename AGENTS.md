@@ -286,8 +286,8 @@ measure what visitors actually see:
   which runs down at 31.1 degrees: `rotate(31.1deg) skewX() scaleY() rotate(-31.1deg)` keeps the spine still and moves only the free
   edge; a plain `rotate` would lift the sheet off its binding. Plate: back cover and rearmost sheet; front cover, first sheet and hand are a
   static layer on top. The sheets run on as blank paper only where another part hides them, and the typed lines on the front one are a
-  copy of those behind it, so the rest recomposite in the source is identical (0 pixels off on white, dark grey and black). Cards show the
-  original file, which is unchanged.
+  copy of those behind it, so the rest recomposite in the source is identical (0 pixels off on white, dark grey and black). On `/fuer-museen/` both cards with the
+  booklet move too (`ImageCard moving`); the home page's card shows the original file, which is unchanged.
 - `later` on `Illustration` (percent of the scroll, 9 in `TwoColumn`) delays the lines of `museen-verstehen` and the figurine of
   `biografie-sammeln`. On the project pages the first figure stands 1045 to 1290 px down, so without it both were mid-motion
   at load on 1080x1920 and 3840x2160. The figurine now stands at 0 there; two of the four lines still show a light at load
