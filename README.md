@@ -78,7 +78,9 @@ locally as skills (`.claude/skills/archivsuche/`, `.claude/skills/ausschreibunge
 see [Archive search](#archive-search) and [Ausschreibungen](#ausschreibungen). So does the
 search in the NSDAP membership cards ([NSDAP membership cards](#nsdap-membership-cards)).
 Merging PDFs and transcribing scans are local skills too
-([PDF tools and transcription](#pdf-tools-and-transcription)).
+([PDF tools and transcription](#pdf-tools-and-transcription)). Borrowing from the Internet
+Archive's lending library (`.claude/skills/ia-leihen/`) runs locally too, on Jonas' account, with
+credentials in `~/.config/rahlbot/internet-archive.env`.
 
 Unauthenticated requests redirect to the GitHub login (pages) or answer `401` (APIs).
 The API routes sit behind Astro's CSRF check, so a manual `curl` needs
