@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { hmfAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/hmf";
 import { HMF_DETAILS_FILE, buildHmfDetails, parseHmfPage, settle, vocabulary } from "../../.claude/skills/archivsuche/ankai/lib/hmf-details";
 import { HMF_CDX_FILE, HMF_PAGES_DIR, HMF_SKIPPED_FILE, captures, isCoin, loadHmfPages } from "../../.claude/skills/archivsuche/ankai/lib/hmf-load";
-import { crawlCopies, listCopies, loadFromCommonCrawl, parseList } from "../../.claude/skills/archivsuche/ankai/lib/hmf-commoncrawl";
+import { crawlCopies, crawlIndex, listCopies, loadFromCommonCrawl, parseList } from "../../.claude/skills/archivsuche/ankai/lib/hmf-commoncrawl";
 import { REIFFENSTEIN_DIR, parseManuscript } from "../../.claude/skills/archivsuche/ankai/lib/hmf-reiffenstein";
 import { HMF_INDEX_FILE, searchHmf } from "../../.claude/skills/archivsuche/ankai/lib/hmf";
 import { rankAcrossSources } from "../../.claude/skills/archivsuche/ankai/lib/relevance";
@@ -261,9 +261,9 @@ describe("HMF data folder", () => {
     expect(isCoin({ id: "72200", title: "Medaille auf die große Feuersbrunst" })).toBe(false);
   });
 
-  it("takes the newest copies with status 200", () => {
+  it("takes the newest copy with status 200", () => {
     const copies = captures(`k 2024 https://m.de/node/7 200 text/html 1 D\nk 2025 https://m.de/node/7 200 text/html 1 D\nk 2026 https://m.de/node/7 301 text/html 1 D`);
-    expect(copies.get("7")!.map((c) => c.timestamp)).toEqual(["2025", "2024"]);
+    expect(copies.get("7")!.map((c) => c.timestamp)).toEqual(["2025"]);
   });
 
   it("loads each page once, skips coins and lists them, follows a move to another capture", async () => {
@@ -278,25 +278,40 @@ describe("HMF data folder", () => {
     expect(asked).toHaveLength(4);
   });
 
-  it("stops at the third 429 in a row and obeys Retry-After", async () => {
-    answer(() => new Response("", { status: 429, headers: { "retry-after": "3600" } }));
-    const report = await load({ minutes: 600 });
-    expect(report).toMatchObject({ loaded: 0, failed: 0, remaining: 2, stopped: "gedrosselt" });
-    expect(asked).toHaveLength(3);
-    expect(Math.max(...slept)).toBeGreaterThan(3_500_000);
-  });
-
-  it("does not wait past its time budget", async () => {
-    answer(() => new Response("", { status: 429 }));
-    expect(await load({ minutes: 5 })).toMatchObject({ remaining: 2, stopped: "zeit" });
+  it("ends at the first refusal, keeps its wording, and starts again only when that is settled", async () => {
+    answer(() => new Response("<p>suspected abusive bot traffic</p>", { status: 429 }), good);
+    const refused = "HTTP 429 <p>suspected abusive bot traffic</p>";
+    expect(await load()).toMatchObject({ loaded: 0, failed: 0, remaining: 2, stopped: "abgelehnt", refused });
+    expect(await load()).toMatchObject({ stopped: "abgelehnt", refused });
     expect(asked).toHaveLength(1);
+    expect(await load({ cleared: true })).toMatchObject({ loaded: 2 });
   });
 
-  it("gives an object up after three tries and never stores a wrong page", async () => {
+  it("takes a refused connection and a notice sent with status 200 for refusals too", async () => {
+    answer(() => {
+      throw new TypeError("fetch failed", { cause: new Error("connect ECONNREFUSED 1.2.3.4:443") });
+    });
+    expect(await load()).toMatchObject({ stopped: "abgelehnt" });
+    answer(() => new Response("Too many requests from your network"));
+    expect(await load({ cleared: true })).toMatchObject({ stopped: "abgelehnt", loaded: 0 });
+    expect(asked).toHaveLength(2);
+  });
+
+  it("waits 30 seconds between requests, redirects included, and not past its time budget", async () => {
+    answer(() => new Response(null, { status: 302, headers: { location: "https://web.archive.org/web/20250101000000/https://m.de/node/1" } }), good);
+    await load({ gapMs: undefined });
+    expect(slept).toHaveLength(2);
+    expect(Math.min(...slept)).toBeGreaterThan(29_000);
+    rmSync(join(dir, HMF_PAGES_DIR), { recursive: true });
+    expect(await load({ gapMs: undefined, minutes: 0.1 })).toMatchObject({ remaining: 2, stopped: "zeit" });
+    expect(asked).toHaveLength(3);
+  });
+
+  it("asks for each page once and never stores a wrong one", async () => {
     answer(() => new Response("<h1>Fehler</h1>"));
-    await load();
-    await load();
     expect(await load()).toMatchObject({ loaded: 0, failed: 2, remaining: 0, givenUp: 2 });
+    await load();
+    expect(asked).toHaveLength(2);
     expect(existsSync(join(dir, HMF_PAGES_DIR, "91000.html.gz"))).toBe(false);
   });
 
@@ -309,9 +324,9 @@ describe("HMF data folder", () => {
     mkdirSync(join(dir, "hmf-commoncrawl"));
     writeFileSync(join(dir, "hmf-commoncrawl", "collinfo.json"), JSON.stringify([{ id: "CC-MAIN-2025-10" }, { id: "CC-MAIN-2026-10" }]));
     const ranges: string[] = [];
+    writeFileSync(join(dir, "hmf-commoncrawl", "CC-MAIN-2025-10.jsonl.gz"), gzipSync(listing.join("\n")));
     vi.stubGlobal("fetch", async (url: string, init: RequestInit) => {
       asked.push(url);
-      if (url.includes("-index?")) return new Response(listing.join("\n"));
       ranges.push((init.headers as Record<string, string>).range!);
       return new Response(gzipSync(`WARC/1.0\r\n\r\nHTTP/1.1 200 OK\r\n\r\n${page({ title: "Lampe" })}`), { status: 206 });
     });
@@ -319,7 +334,36 @@ describe("HMF data folder", () => {
     expect(await run()).toMatchObject({ loaded: 1, failed: 0, missing: 1, unanswered: [] });
     expect(ranges).toEqual(["bytes=10-14"]);
     await run();
-    expect(asked).toHaveLength(2);
+    expect(asked).toHaveLength(1);
+  });
+
+  it("finds every index block about the site by byte ranges, also the lines in the block before", async () => {
+    const key = (n: number) => `de,historisches-museum-frankfurt)/de/node/${n}`;
+    const row = (k: string) => `${k} 20250101000000 ${JSON.stringify({ url: k, status: "200" })}`;
+    const blocks = [
+      ...Array.from({ length: 60 }, (_, i) => [`de,a${100 + i})/`]),
+      ["de,historisches-museum-berlin)/", key(91000)],
+      [key(91001), key(91002)],
+      [key(91003), "de,historisches-museum-frankfurt,blog)/"],
+      ...Array.from({ length: 60 }, (_, i) => [`de,z${100 + i})/`]),
+    ];
+    const packed = blocks.map((keys) => gzipSync(keys.map(row).join("\n")));
+    let offset = 0;
+    const cluster = blocks
+      .map((keys, i) => {
+        const line = `${keys[0]} 20250101000000\tcdx-1.gz\t${offset}\t${packed[i]!.length}\t${i}`;
+        offset += packed[i]!.length;
+        return line;
+      })
+      .join("\n");
+    const files: Record<string, Buffer> = { "cluster.idx": Buffer.from(cluster), "cdx-1.gz": Buffer.concat(packed) };
+    const get = async (url: string, from: number, to: number) => {
+      const file = files[url.split("/").pop()!]!;
+      return { status: 206, body: new Uint8Array(file.subarray(from, to + 1)), total: file.length };
+    };
+    const lines = (await crawlIndex("CC-MAIN-2025-10", get, 300))!.map((l) => JSON.parse(l));
+    expect(lines.map((l) => l.url)).toEqual([91000, 91001, 91002, 91003].map(key));
+    expect(lines[0].timestamp).toBe("20250101000000");
   });
 
   it("names a crawl whose index broke off instead of taking it for empty", async () => {

@@ -16,7 +16,8 @@ const usage = `Aufruf:
   node search.mjs hmf-aktualisieren               Objektliste des Historischen Museums neu laden
   node search.mjs hmf-details-laden               Angaben zu den Objekten aus Common Crawl nachladen (fortsetzbar)
                   [--minuten 100] [--muenzen]    --muenzen: auch die Münzen
-                  [--wayback]                    was dort fehlt, sehr langsam aus dem Internet Archive
+                  [--wayback]                    was überall fehlt, aus dem Internet Archive (30 s je Seite)
+                  [--freigegeben]                nach einer Ablehnung, wenn sie mit dem Archiv geklärt ist
   node search.mjs hmf-details-lesen               schon geladene Objektseiten neu auswerten, ohne Netz
   node search.mjs wayback <adresse> [--limit 20]  Kopien einer Webseite im Internet Archive
 
@@ -59,6 +60,7 @@ const { values, positionals } = parseArgs({
     minuten: { type: 'string' },
     muenzen: { type: 'boolean' },
     wayback: { type: 'boolean' },
+    freigegeben: { type: 'boolean' },
     help: { type: 'boolean', short: 'h' },
   },
 })
@@ -119,6 +121,7 @@ if (positionals[0] === 'hmf-details-laden') {
       minutes: Number(values.minuten) || 100,
       coins: values.muenzen,
       wayback: values.wayback,
+      cleared: values.freigegeben,
       onProgress: (line) => console.log(`${new Date().toISOString()} ${line}`),
     },
     env,
@@ -130,13 +133,14 @@ if (positionals[0] === 'hmf-details-laden') {
   if (r.manuscript.loaded) console.log(`${r.manuscript.loaded} Bände von Reiffensteins Manuskript geladen.`)
   if (r.manuscript.failed.length) console.log(`Nicht geladen: Manuskript Band ${r.manuscript.failed.join(', ')}.`)
   if (r.stopped) console.log(`Angehalten: ${r.stopped}. Derselbe Befehl macht dort weiter.`)
-  console.log(`Angaben zu ${r.details} Objekten durchsuchbar.`)
+  if (r.refused) console.log(`Antwort des Internet Archive: ${r.refused}\nNicht erneut versuchen, erst mit dem Archiv klären.`)
+  console.log(`Angaben zu ${r.details} Objekten durchsuchbar, ${r.open} Nicht-Münzen ohne Angaben.`)
   process.exit(r.stopped && r.stopped !== 'zeit' ? 1 : 0)
 }
 
 if (positionals[0] === 'hmf-details-lesen') {
-  const r = rebuildHmfDetails(env)
-  console.log(`Angaben zu ${r.details} Objekten durchsuchbar.${r.unreadable.length ? ` Nicht lesbar: ${r.unreadable.join(', ')}` : ''}`)
+  const r = await rebuildHmfDetails(env)
+  console.log(`Angaben zu ${r.details} Objekten durchsuchbar, ${r.open} Nicht-Münzen ohne Angaben.${r.unreadable.length ? ` Nicht lesbar: ${r.unreadable.join(', ')}` : ''}`)
   process.exit(0)
 }
 

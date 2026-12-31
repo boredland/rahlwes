@@ -5,9 +5,11 @@ import type { HmfObject } from "./hmf.ts";
 
 /**
  * Fetches the Internet Archive's copies of the museum's old object pages, for the details the
- * object list lacks. The archive throttles this address (429 on 2026-12-30), so: one request at
- * a time, at least five seconds between them, `Retry-After` obeyed, long waits after a 429, and
- * the run stops at the third 429 in a row. No proxy and no other way round the limit.
+ * object list lacks. The archive blocked this address on 2026-12-30 and then agreed, asked by the
+ * owner, to one slow pass over the pages no other source has (2026-12-31). The terms asked for are
+ * the rules here: one request every 30 seconds, redirects included, each page once, and the run
+ * ends at the first refusal. After one, `cleared` is needed to start again: someone has to have
+ * settled it with the archive. No proxy and no other way round the limit.
  *
  * Every page is kept compressed, so better parsing never needs a second download. A run ends
  * after its time budget and the next one goes on where it stopped.
@@ -18,8 +20,10 @@ export const HMF_SKIPPED_FILE = "hmf-uebersprungen.json";
 const STATE_FILE = "hmf-laden.json";
 export const LOG_FILE = "hmf-laden.log.jsonl";
 export const LOCK_FILE = "hmf-laden.lock";
-const GAP_MS = 5_000;
-const MAX_TRIES = 3;
+const GAP_MS = 30_000;
+const MAX_TRIES = 1;
+/** What a refusal says when it does not come as 429 or 403. */
+const REFUSAL = /abusive|automated (?:traffic|requests|quer)|rate limit|too many requests/i;
 
 const CDX_URL =
   "https://web.archive.org/cdx/search/cdx?url=historisches-museum-frankfurt.de/node/&matchType=prefix" +
@@ -65,7 +69,8 @@ export function captures(cdx: string): Map<string, { timestamp: string; url: str
 interface State {
   last: number;
   until: number;
-  throttled: number;
+  /** The archive's answer when it refused, verbatim. */
+  refused?: string;
   /** Failed attempts per object id, with the last reason. */
   failed: Record<string, { tries: number; why: string }>;
 }
@@ -76,7 +81,8 @@ export interface LoadReport {
   remaining: number;
   /** Objects given up after `MAX_TRIES`. */
   givenUp: number;
-  stopped?: "zeit" | "gedrosselt" | "nicht erreichbar";
+  stopped?: "zeit" | "abgelehnt" | "nicht erreichbar";
+  refused?: string;
 }
 
 export interface LoadOptions {
@@ -85,6 +91,8 @@ export interface LoadOptions {
   ids?: string[];
   /** Load the skipped coins too. */
   coins?: boolean;
+  /** The refusal that ended an earlier run has been settled with the archive. */
+  cleared?: boolean;
   onProgress?: (line: string) => void;
   /** For tests. */
   gapMs?: number;
@@ -145,65 +153,64 @@ async function run(dataDir: string, objects: HmfObject[], options: LoadOptions):
   const stateFile = join(dataDir, STATE_FILE);
   const state: State = existsSync(stateFile)
     ? (JSON.parse(readFileSync(stateFile, "utf8")) as State)
-    : { last: 0, until: 0, throttled: 0, failed: {} };
-  // Restarting must not forget earlier 429s; only a run stopped by three of them starts over.
-  if (state.throttled >= 3) state.throttled = 0;
+    : { last: 0, until: 0, failed: {} };
+  if (options.cleared) {
+    delete state.refused;
+    state.until = 0;
+  }
   let unreachable = 0;
   const report: LoadReport = { loaded: 0, failed: 0, remaining: 0, givenUp: 0 };
+  if (state.refused) return { ...report, stopped: "abgelehnt", refused: state.refused };
 
   /** One request, after the pause. Undefined when the archive cannot be asked any more. */
   async function get(url: string): Promise<{ status: number; body: string; location?: string; error?: string } | undefined> {
-    for (;;) {
-      const wait = Math.max(state.last + gap, state.until) - Date.now();
-      if (Date.now() + Math.max(wait, 0) > deadline) {
-        report.stopped = "zeit";
+    const wait = Math.max(state.last + gap, state.until) - Date.now();
+    if (Date.now() + Math.max(wait, 0) > deadline) {
+      report.stopped = "zeit";
+      return undefined;
+    }
+    if (wait > 0) await sleep(wait);
+    const started = Date.now();
+    let answer: { status: number; body: string; location?: string; error?: string };
+    let retryAfter = 0;
+    try {
+      const res = await fetch(url, {
+        redirect: "manual",
+        headers: { "user-agent": "archivsuche/1.0" },
+        signal: AbortSignal.timeout(url === CDX_URL ? 300_000 : 60_000),
+      });
+      answer = { status: res.status, body: await res.text(), location: res.headers.get("location") ?? undefined };
+      const after = res.headers.get("retry-after") ?? "";
+      retryAfter = /^\d+$/.test(after) ? Number(after) * 1000 : Math.max(0, Date.parse(after) - Date.now()) || 0;
+    } catch (error) {
+      const cause = error instanceof Error && error.cause instanceof Error ? `: ${error.cause.message}` : "";
+      answer = { status: 0, body: "", error: `${error instanceof Error ? error.message : String(error)}${cause}` };
+    }
+    state.last = Date.now();
+    appendFileSync(
+      join(dataDir, LOG_FILE),
+      `${JSON.stringify({ at: new Date(started).toISOString(), url, status: answer.status, ms: state.last - started, bytes: answer.body.length, error: answer.error })}\n`,
+    );
+    // The archive also blocks by refusing the connection, without any answer.
+    const refused =
+      answer.status === 429 || answer.status === 403 || /ECONNREFUSED/.test(answer.error ?? "") ||
+      (REFUSAL.test(answer.body) && !isObjectPage(answer.body));
+    if (refused) {
+      report.refused = state.refused = `HTTP ${answer.status} ${answer.error ?? answer.body}`.trim();
+      report.stopped = "abgelehnt";
+      write(stateFile, JSON.stringify(state));
+      return undefined;
+    }
+    // A dropped connection and a 5xx may also be the archive shedding load.
+    if (answer.status === 0 || answer.status >= 500) {
+      state.until = Date.now() + Math.max(retryAfter, ++unreachable * 60_000);
+      if (unreachable >= 3) {
+        report.stopped = "nicht erreichbar";
         return undefined;
       }
-      if (wait > 0) await sleep(wait);
-      const started = Date.now();
-      let answer: { status: number; body: string; location?: string; error?: string };
-      let retryAfter = 0;
-      try {
-        const res = await fetch(url, {
-          redirect: "manual",
-          headers: { "user-agent": "archivsuche/1.0" },
-          signal: AbortSignal.timeout(url === CDX_URL ? 300_000 : 60_000),
-        });
-        answer = { status: res.status, body: await res.text(), location: res.headers.get("location") ?? undefined };
-        const after = res.headers.get("retry-after") ?? "";
-        retryAfter = /^\d+$/.test(after) ? Number(after) * 1000 : Math.max(0, Date.parse(after) - Date.now()) || 0;
-      } catch (error) {
-        const cause = error instanceof Error && error.cause instanceof Error ? `: ${error.cause.message}` : "";
-        answer = { status: 0, body: "", error: `${error instanceof Error ? error.message : String(error)}${cause}` };
-      }
-      state.last = Date.now();
-      appendFileSync(
-        join(dataDir, LOG_FILE),
-        `${JSON.stringify({ at: new Date(started).toISOString(), url, status: answer.status, ms: state.last - started, bytes: answer.body.length, error: answer.error ?? (answer.status === 429 ? answer.body.replace(/<[^>]+>|\s+/g, " ").slice(0, 400) : undefined) })}\n`,
-      );
-      if (answer.status === 429) {
-        state.throttled++;
-        state.until = Date.now() + Math.max(retryAfter, state.throttled * 15 * 60_000);
-        write(stateFile, JSON.stringify(state));
-        options.onProgress?.(`429, Pause bis ${new Date(state.until).toISOString()}`);
-        if (state.throttled >= 3) {
-          report.stopped = "gedrosselt";
-          return undefined;
-        }
-        continue;
-      }
-      state.throttled = 0;
-      // A refused or dropped connection and a 5xx may also be the archive shedding load.
-      if (answer.status === 0 || answer.status >= 500) {
-        state.until = Date.now() + Math.max(retryAfter, ++unreachable * 60_000);
-        if (unreachable >= 5) {
-          report.stopped = "nicht erreichbar";
-          return undefined;
-        }
-      } else unreachable = 0;
-      write(stateFile, JSON.stringify(state));
-      return answer;
-    }
+    } else unreachable = 0;
+    write(stateFile, JSON.stringify(state));
+    return answer;
   }
 
   const cdxFile = join(dataDir, HMF_CDX_FILE);

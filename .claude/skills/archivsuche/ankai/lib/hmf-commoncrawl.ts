@@ -11,8 +11,9 @@ import { HMF_PAGES_DIR, isCoin, isObjectPage, loadedIds, LOCK_FILE, LOG_FILE, pa
  * address as suspected bot traffic on 2026-12-30 after some 60 requests. Pages land in the same
  * folder, so the Internet Archive is asked only for what is missing here.
  *
- * Requests go one at a time with a pause. The index server is slow and often answers 502 or
- * 504; a crawl it did not answer for is asked again on the next run.
+ * Requests go one at a time with a pause. Which pages a crawl holds is read from its published
+ * index files, not from the index server: that one splits a long answer into pages without saying
+ * so, and for a while it hid half of the copies here (70,291 lines instead of 131,846).
  */
 const INDEX_DIR = "hmf-commoncrawl";
 /** The collection went online in 2020 at the earliest and was gone by the crawl 2025-51. */
@@ -111,6 +112,54 @@ export function listDetails(dataDir: string): Map<string, HmfDetails> {
   return found;
 }
 
+/** The site's key in the index, host name reversed; `www.` is left out there. */
+const SITE_KEY = "de,historisches-museum-frankfurt)/";
+const INDEX_FILES = "https://data.commoncrawl.org/cc-index/collections";
+
+type Ranged = (url: string, from: number, to: number) => Promise<{ status: number; body: Uint8Array; total: number }>;
+
+/**
+ * Every line of one crawl's index about the site, as JSON. `cluster.idx` lists the first key of
+ * each compressed block in order, so a binary search over byte ranges finds the blocks. Undefined
+ * when any part did not arrive.
+ */
+export async function crawlIndex(crawl: string, get: Ranged, window = 60_000): Promise<string[] | undefined> {
+  const base = `${INDEX_FILES}/${crawl}/indexes`;
+  const utf8 = (bytes: Uint8Array) => Buffer.from(bytes).toString("utf8");
+  const head = await get(`${base}/cluster.idx`, 0, 10);
+  if (head.status !== 206 || !head.total) return undefined;
+  let low = 0;
+  let high = head.total;
+  while (high - low > window) {
+    const middle = Math.floor((low + high) / 2);
+    const { status, body } = await get(`${base}/cluster.idx`, middle, middle + 1_500);
+    const key = utf8(body).split("\n")[1];
+    if (status !== 206 || !key) return undefined;
+    if (key < SITE_KEY) low = middle;
+    else high = middle;
+  }
+  // The block before the first match may hold the first lines, and the matches run on past `high`.
+  const start = Math.max(0, low - 3_000);
+  const { status, body } = await get(`${base}/cluster.idx`, start, Math.min(head.total, high + 400_000) - 1);
+  if (status !== 206) return undefined;
+  const blocks = utf8(body).split("\n").slice(start ? 1 : 0);
+  const lines: string[] = [];
+  for (const [i, block] of blocks.entries()) {
+    if (!block || (block > SITE_KEY && !block.startsWith(SITE_KEY))) break;
+    const next = blocks[i + 1];
+    if (next && next < SITE_KEY) continue;
+    const [, file, offset, length] = block.split("\t");
+    const part = await get(`${base}/${file}`, Number(offset), Number(offset) + Number(length) - 1);
+    if (part.status !== 206) return undefined;
+    for (const line of gunzipSync(part.body).toString("utf8").split("\n")) {
+      if (!line.startsWith(SITE_KEY)) continue;
+      const [, timestamp] = line.split(" ", 2);
+      lines.push(JSON.stringify({ timestamp, ...JSON.parse(line.slice(line.indexOf("{"))) }));
+    }
+  }
+  return lines;
+}
+
 /** The HTML in one gzipped WARC record: WARC headers, HTTP headers, body. */
 export function warcBody(record: Uint8Array): string {
   const raw = gunzipSync(record);
@@ -155,14 +204,13 @@ export async function loadFromCommonCrawl(dataDir: string, objects: HmfObject[],
     );
     if (status === 429 || status === 403) report.stopped = "gedrosselt";
     await pause();
-    return { status, body };
+    return { status, body, total: Number(res?.headers.get("content-range")?.split("/")[1]) || 0 };
   };
+  const ranged: Ranged = (url, from, to) => get(url, { range: `bytes=${from}-${to}` });
 
   const record = async (copy: CrawlCopy) => {
     const from = Number(copy.offset);
-    const { status, body } = await get(`https://data.commoncrawl.org/${copy.filename}`, {
-      range: `bytes=${from}-${from + Number(copy.length) - 1}`,
-    });
+    const { status, body } = await ranged(`https://data.commoncrawl.org/${copy.filename}`, from, from + Number(copy.length) - 1);
     if (status !== 206) return { status, html: "" };
     try {
       return { status, html: warcBody(body) };
@@ -187,12 +235,9 @@ export async function loadFromCommonCrawl(dataDir: string, objects: HmfObject[],
     const lines: string[] = [];
     for (const crawl of crawls) {
       const file = join(dataDir, INDEX_DIR, `${crawl}.jsonl.gz`);
-      for (let tries = 0; !existsSync(file) && tries < 3 && Date.now() < deadline && !report.stopped; tries++) {
-        const { status, body } = await get(
-          `https://index.commoncrawl.org/${crawl}-index?url=historisches-museum-frankfurt.de/*&output=json&fl=url,status,filename,offset,length,timestamp`,
-        );
-        // 404 is the index's way of saying that the crawl has no page of the site.
-        if (status === 404 || (status === 200 && complete(body))) write(file, gzipSync(status === 404 ? "" : body));
+      if (!existsSync(file) && !report.stopped && Date.now() < deadline) {
+        const found = await crawlIndex(crawl, ranged).catch(() => undefined);
+        if (found) write(file, gzipSync(found.join("\n")));
       }
       if (existsSync(file)) for (const line of gunzipSync(readFileSync(file)).toString("utf8").split("\n")) lines.push(line);
       else report.unanswered.push(crawl);
@@ -244,14 +289,4 @@ export async function loadFromCommonCrawl(dataDir: string, objects: HmfObject[],
     unlinkSync(lock);
   }
   return report;
-}
-
-/** The server sometimes breaks off in the middle of a line. */
-function complete(body: Uint8Array): boolean {
-  try {
-    for (const line of Buffer.from(body).toString("utf8").split("\n")) if (line) JSON.parse(line);
-    return true;
-  } catch {
-    return false;
-  }
 }

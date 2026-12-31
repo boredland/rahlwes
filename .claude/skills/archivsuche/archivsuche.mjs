@@ -3,7 +3,7 @@
 // dazu, der Skill suchabo importiert dieses Modul.
 
 import { execFileSync } from 'node:child_process'
-import { readFileSync } from 'node:fs'
+import { readFileSync, writeFileSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
 import { runSearch } from './ankai/lib/search.ts'
@@ -11,9 +11,9 @@ import { providerCatalog } from './ankai/providers.ts'
 import { SqliteStore } from './ankai/lib/store.ts'
 import { importGedenkbuch as importRows } from './ankai/lib/gedenkbuch.ts'
 import { loadHmfIndex, refreshHmfIndex } from './ankai/lib/hmf.ts'
-import { buildHmfDetails } from './ankai/lib/hmf-details.ts'
+import { buildHmfDetails, loadHmfDetails } from './ankai/lib/hmf-details.ts'
 import { loadFromCommonCrawl } from './ankai/lib/hmf-commoncrawl.ts'
-import { loadHmfPages } from './ankai/lib/hmf-load.ts'
+import { isCoin, loadHmfPages } from './ankai/lib/hmf-load.ts'
 import { loadManuscript } from './ankai/lib/hmf-reiffenstein.ts'
 import { waybackSnapshots } from './ankai/lib/wayback.ts'
 import { EXPORT_LIMIT, queryGedenkbuch } from './ankai/adapters/gedenkbuch.ts'
@@ -85,15 +85,23 @@ export async function refreshHmf(env = environment()) {
  */
 export async function loadHmfDetailPages({ wayback: fromWayback, ...options } = {}, env = environment()) {
   const { objects } = await loadHmfIndex(env.dataDir)
-  const report = await (fromWayback ? loadHmfPages : loadFromCommonCrawl)(env.dataDir, objects, options)
+  // The Internet Archive agreed only to the pages about which nothing else is known.
+  const open = fromWayback ? openObjects(objects, loadHmfDetails(env.dataDir)).map((o) => o.id) : undefined
+  const report = fromWayback
+    ? await loadHmfPages(env.dataDir, objects, { ...options, coins: false, ids: open })
+    : await loadFromCommonCrawl(env.dataDir, objects, options)
   const manuscript = fromWayback ? { loaded: 0, failed: [] } : await loadManuscript(env.dataDir)
-  return { ...report, manuscript, ...rebuildHmfDetails(env) }
+  return { ...report, manuscript, ...(await rebuildHmfDetails(env)) }
 }
 
-/** Reads the pages on disk again, without any request. */
-export function rebuildHmfDetails(env = environment()) {
+const openObjects = (objects, index) => objects.filter((o) => !isCoin(o) && !index.objects[o.id])
+
+/** Reads the pages on disk again, without any request, and lists the objects still without details. */
+export async function rebuildHmfDetails(env = environment()) {
   const { index, unreadable } = buildHmfDetails(env.dataDir)
-  return { details: Object.keys(index.objects).length, unreadable }
+  const open = openObjects((await loadHmfIndex(env.dataDir)).objects, index)
+  writeFileSync(join(env.dataDir, 'hmf-offen.json'), JSON.stringify(open))
+  return { details: Object.keys(index.objects).length, unreadable, open: open.length }
 }
 
 /** Wayback Machine snapshots of one address, oldest first. */

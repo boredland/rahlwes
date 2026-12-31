@@ -140,16 +140,15 @@ Titeltreffer, dann Treffer in den Feldern, zuletzt nur in der Beschreibung. Ein 
 mehr als 20 Objekten steht (etwa der über Reiffensteins Sammlung), wird angezeigt, aber nicht
 durchsucht.
 
-- **Nicht jedes Objekt hat weitere Angaben.** Stand 2026-12-31: 2.613 von 14.708 haben die
-  Angaben ihrer eigenen Objektseite. Von den 1.494 übrigen Nicht-Münzen haben 873 wenigstens
-  einen Teil aus zwei anderen Quellen (nächster Punkt), 621 nur den Kurztitel (Liste in
-  `hmf-offen.json`: vor allem Stadtfotografien und Blätter zur Judengasse). Fast alle Münzen
-  sind absichtlich ausgelassen: 10.658 nach Nummernbereich und Titel (Liste in
-  `hmf-uebersprungen.json`); gut 1.100 davon tragen Bereich oder Beteiligte aus den Listen.
-  Eine Suche nach Künstler, Jahr oder Inventarnummer ohne Treffer heißt hier also **nicht**,
-  dass das Museum nichts hat; sag das dazu.
+- **Nicht jedes Objekt hat weitere Angaben.** Stand 2026-12-31: 3.066 von 14.708 haben die
+  Angaben ihrer eigenen Objektseite, 631 weitere Nicht-Münzen wenigstens einen Teil aus zwei
+  anderen Quellen (nächster Punkt), 410 Nicht-Münzen nur den Kurztitel (Liste in
+  `hmf-offen.json`). Fast alle Münzen sind absichtlich ausgelassen: 10.658 nach Nummernbereich
+  und Titel (Liste in `hmf-uebersprungen.json`); ein kleiner Teil davon trägt Bereich oder
+  Beteiligte aus den Listen. Eine Suche nach Künstler, Jahr oder Inventarnummer ohne Treffer
+  heißt hier also **nicht**, dass das Museum nichts hat; sag das dazu.
 - **„Angaben aus“** steht bei Objekten ohne eigene Seite und nennt die Quelle:
-  - *Reiffenstein-Manuskript des Museums* (reiffenstein-sammlung-frankfurt.de, 786 Objekte):
+  - *Reiffenstein-Manuskript des Museums* (reiffenstein-sammlung-frankfurt.de):
     Inventarnummer und die Manuskripteinträge, denen das Museum das Blatt zugeordnet hat. Das
     Datum darin ist das des Eintrags, **nicht** das der Zeichnung, und der Text beschreibt den
     Ort. Das Museum schreibt selbst, dass Zuordnungsfehler möglich sind. Wer das Blatt gezeichnet
@@ -172,24 +171,28 @@ Nachladen (nur nötig, wenn Objekte fehlen oder die Münzen dazukommen sollen):
 ```sh
 node .claude/skills/archivsuche/search.mjs hmf-details-laden               # aus Common Crawl, macht beim nächsten Mal weiter
 node .claude/skills/archivsuche/search.mjs hmf-details-laden --muenzen     # auch die Münzen, soweit dort vorhanden
-node .claude/skills/archivsuche/search.mjs hmf-details-laden --wayback     # was dort fehlt, aus dem Internet Archive
+node .claude/skills/archivsuche/search.mjs hmf-details-laden --wayback     # was überall fehlt, aus dem Internet Archive
 node .claude/skills/archivsuche/search.mjs hmf-details-lesen               # geladene Seiten neu auswerten, ohne Netz
 ```
 
 Der erste Befehl liest auch die Übersichtslisten und die 15 Bände des Manuskripts, je einmal.
-Am 2026-12-31 geprüft und für die fehlenden Objekte ohne Ergebnis: alle übrigen Durchgänge von
-Common Crawl (2008 bis 2019 und 2026, mit allen Subdomains), Wikimedia Commons, Wikidata und
-museum-digital. Arquivo.pt und das UK Government Web Archive verbieten automatische Abrufe in
-ihrer robots.txt. METAhub Frankfurt (CC-BY-SA 3.0) führt gut 200 Objekte des Museums
+Welche Seiten ein Durchgang hält, liest das Skript aus den veröffentlichten Indexdateien; der
+Suchserver von Common Crawl verschwieg die Hälfte. Am 2026-12-31 geprüft und für die fehlenden
+Objekte ohne Ergebnis: die Durchgänge von 2008 bis 2019 und 2026, alle Subdomains, Wikimedia
+Commons, Wikidata und museum-digital. Arquivo.pt und das UK Government Web Archive verbieten
+automatische Abrufe in ihrer robots.txt. METAhub Frankfurt (CC-BY-SA 3.0) führt gut 200 Objekte des Museums
 mit Inventarnummer, aber ohne die alte Objektnummer; die Daten liegen ungenutzt in
 `hmf-metahub.jsonl`, weil nur der Titel sie verbinden würde.
 
 Common Crawl ist ein öffentliches Archiv für den Massenabruf und kommt deshalb zuerst. Das
-Internet Archive hat alle Seiten, hat diesen Anschluss aber am 2026-12-30 nach rund 60 Seiten
-als Bot-Verkehr gesperrt (429). `--wayback` macht einen Abruf nach dem anderen mit 5 s Pause,
-wartet nach einem 429 mindestens 15 Minuten und hält nach dem dritten in Folge an. Umgeh das
-nicht (kein Proxy, kein zweiter Anschluss, keine zweite Instanz) und starte es dann frühestens
-am nächsten Tag wieder. Seiten (`hmf-seiten/`), Angaben (`hmf-details.json`), Stand und
+Internet Archive hat diesen Anschluss am 2026-12-30 als Bot-Verkehr gesperrt und danach auf
+Anfrage erlaubt, die übrigen Seiten **einmal** langsam zu laden (rund 620 angefragt).
+`--wayback` lädt deshalb nur Nicht-Münzen ganz ohne Angaben, jede einmal, einen Abruf alle
+30 s, und hält bei der ersten Ablehnung an; ihr Wortlaut steht in der Ausgabe und in
+`hmf-laden.json`. Dann nicht erneut versuchen, sondern mit dem Archiv klären, erst danach mit
+`--freigegeben` weiter. Kein Proxy, kein zweiter Anschluss, keine zweite Instanz. Für mehr als
+diese Seiten, etwa die Münzen, braucht es eine neue Erlaubnis.
+Seiten (`hmf-seiten/`), Angaben (`hmf-details.json`), Stand und
 Protokoll (`hmf-laden.*`) liegen im Datenordner `~/.orca/bots/rahlbot/archivsuche/`.
 
 ## NSDAP-Mitgliederkartei (nur auf Wunsch)
