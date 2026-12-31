@@ -189,7 +189,8 @@ Internet Archive hat diesen Anschluss am 2026-12-30 als Bot-Verkehr gesperrt und
 Anfrage erlaubt, die übrigen Seiten **einmal** langsam zu laden (rund 620 angefragt).
 `--wayback` lädt deshalb nur Nicht-Münzen ganz ohne Angaben, jede einmal, einen Abruf alle
 30 s, und hält bei der ersten Ablehnung an; ihr Wortlaut steht in der Ausgabe und in
-`hmf-laden.json`. Dann nicht erneut versuchen, sondern mit dem Archiv klären, erst danach mit
+`hmf-laden.json`. So geschah es am 2026-12-31 beim ersten Abruf (429, Code N15): Die Sperre war
+trotz der Zusage noch aktiv, geladen ist nichts. Dann nicht erneut versuchen, sondern mit dem Archiv klären, erst danach mit
 `--freigegeben` weiter. Kein Proxy, kein zweiter Anschluss, keine zweite Instanz. Für mehr als
 diese Seiten, etwa die Münzen, braucht es eine neue Erlaubnis.
 Seiten (`hmf-seiten/`), Angaben (`hmf-details.json`), Stand und
