@@ -85,7 +85,7 @@ const SIZE = new RegExp(
   `ma(?:ß|ss)e?(?!\\p{L})[^:]{0,40}:|^(?:\\p{L}*(?:durchmesser|höhe|länge|breite|tiefe|gewicht)|[hbltd]\\.|dm\\.?)[^\\d]{0,60}\\d|\\d\\s*(?:cm|mm|kg|g|m)(?!\\p{L})`,
   "iu",
 );
-const DATE = /\d{3,4}|(?<!\p{L})Jh(?!\p{L})|jahrhundert|undatiert|^o\. ?j\./iu;
+const DATE = /\d{3,4}|(?<!\p{L})Jhd?(?!\p{L})|jahrhundert|undatiert|^o\. ?j\./iu;
 /** "Hanau (Münzstand)", "Frankfurt (Darstellung)"; a year may stand there too: "1829 (Dargestellter Zustand)". */
 const PLACE = /\((?:Münzstand|Münzstätte|Darstellung|Topografie|\p{Lu}\p{L}*ort)\)$/u;
 /** What the loaded pages show as material or technique, for pages that show it without a subject. */

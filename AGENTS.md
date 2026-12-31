@@ -519,7 +519,10 @@ the Gedenkbuch copy had never been loaded, and all of it read as "0 hits".
   (owner, 2026-12-31): it has no old number, so a title that is the same to the letter and stands once in both lists
   counts there. Checked on 141 objects whose own page is loaded, the inventory number was right 141 times. Read a new
   match by hand and leave it out when the entry contradicts itself (`CONTRADICTORY` in `hmf-metahub.ts`). Such an object stays in
-  `hmf-offen.json`, because its own page is still missing.
+  `hmf-offen.json` until its own page is loaded; the own page then replaces every other source. All 21 got theirs on
+  2026-12-31: the inventory numbers matched, but METAhub names other people on five, so its makers are not proof.
+- The Internet Archive allowed one slow pass over the 410 pages no other source had. It ran on 2026-12-31 over another
+  connection, as the archive had advised, and that consent is used up. Ask again before loading anything more there.
 - The Deutsche Digitale Bibliothek was removed on 2026-12-19 by the owner's decision.
 
 ## Newsletter consent is not a detail

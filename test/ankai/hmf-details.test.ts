@@ -108,6 +108,11 @@ describe("HMF object pages", () => {
     expect(read({ title: "x", first: ["Musterstadt (Darstellung)", "1891 (Datierung)"] })).toMatchObject({ place: "Musterstadt (Darstellung)", date: "1891 (Datierung)" });
   });
 
+  it("takes a century for the dating however it is abbreviated", () => {
+    expect(read({ title: "x", first: ["Ende 19. Jhd."] })).toMatchObject({ date: "Ende 19. Jhd." });
+    expect(read({ title: "x", first: ["19. Jh."] })).toMatchObject({ date: "19. Jh." });
+  });
+
   it("does not take a map scale for a size or a material", () => {
     const d = read({ title: "x", second: ["Modelle", "Maßstab 1:35", "Objektmaß: 25 x 50 cm"] }, [{ title: "y", second: ["Modelle", "Holz"] }]);
     expect(d).toMatchObject({ subject: "Modelle", size: "Objektmaß: 25 x 50 cm", unclear: ["Maßstab 1:35"] });

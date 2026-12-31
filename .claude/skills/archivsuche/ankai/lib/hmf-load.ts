@@ -11,6 +11,9 @@ import type { HmfObject } from "./hmf.ts";
  * ends at the first refusal. After one, `cleared` is needed to start again: someone has to have
  * settled it with the archive. No proxy and no other way round the limit.
  *
+ * That pass is done: the archive could not unblock this address and advised using another one, so
+ * all 410 pages were loaded once over a second connection on 2026-12-31. More needs a new consent.
+ *
  * Every page is kept compressed, so better parsing never needs a second download. A run ends
  * after its time budget and the next one goes on where it stopped.
  */
