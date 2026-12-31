@@ -379,7 +379,7 @@ describe("HMF data folder", () => {
     expect((await loadFromCommonCrawl(dir, objects, { gapMs: 0 })).unanswered).toEqual(["CC-MAIN-2025-10"]);
   });
 
-  it("fills objects without a page from the other sources, names them, and leaves loaded pages alone", async () => {
+  it("fills objects without a page from the other sources and adds only the manuscript entry to a loaded page", async () => {
     for (const sub of [HMF_PAGES_DIR, REIFFENSTEIN_DIR, "hmf-commoncrawl"]) mkdirSync(join(dir, sub));
     writeFileSync(join(dir, HMF_PAGES_DIR, "91000.html.gz"), gzipSync(page({ title: "Lampe" })));
     writeFileSync(
@@ -390,11 +390,12 @@ describe("HMF data folder", () => {
     writeFileSync(join(dir, "hmf-commoncrawl", "listen.jsonl"), `${JSON.stringify({ key: "k", url: "https://x.test/l", list: listed })}\n`);
     const { objects: built } = buildHmfDetails(dir).index;
     expect(built["91000"]).toMatchObject({ inventory: "X1" });
-    expect(built["91000"]!.sources).toBeUndefined();
+    expect(built["91000"]).toMatchObject({ manuscript: [{ heading: "Zum Stuhl" }], sources: [{ name: expect.stringContaining("nur der Manuskripteintrag") }] });
     expect(built["91001"]).toMatchObject({ inventory: "R8", people: [{ name: "Erika Muster" }], sources: [{}, { url: "https://x.test/l" }] });
 
     const res = await hmfAdapter.search({ name: "Balduin Probst", limit: 5 }, { env: { dataDir: dir } as AnkaiEnv, signal: noSignal });
-    expect(res.records).toHaveLength(1);
+    expect(res.records.map((r) => r.sourceId).sort()).toEqual(["91000", "91001"]);
+    res.records.sort((a, b) => b.sourceId.localeCompare(a.sourceId));
     expect(res.records[0]).toMatchObject({ sourceId: "91001", matchedIn: "details" });
     expect(res.records[0]!.date).toBeUndefined();
     expect(res.records[0]!.preview).toMatch(/^Reiffensteins Manuskript zum Ort: /);

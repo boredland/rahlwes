@@ -49,7 +49,7 @@ export interface HmfDetails {
   unclear?: string[];
   /** Entries of Reiffenstein's manuscript that the museum put this drawing to. */
   manuscript?: ManuscriptEntry[];
-  /** Where the values come from when the object's own page is missing. */
+  /** Where values come from that are not from the object's own page. */
   sources?: HmfSource[];
 }
 
@@ -274,8 +274,8 @@ function merged(a: HmfDetails, b: HmfDetails): HmfDetails {
 /**
  * Reads every page on disk and writes the index the search uses. No network. An object whose
  * page is missing gets what other sources say about its old number (`hmf-reiffenstein.ts`, the
- * lists in `hmf-commoncrawl.ts`) or, from METAhub alone, about its title; a loaded page is never
- * mixed with them.
+ * lists in `hmf-commoncrawl.ts`) or, from METAhub alone, about its title. A loaded page is never
+ * mixed with them, except that it keeps the manuscript entries: no object page has those.
  */
 export function buildHmfDetails(dataDir: string): { index: HmfDetailsIndex; unreadable: string[] } {
   const pages = new Map<string, ParsedPage>();
@@ -288,6 +288,11 @@ export function buildHmfDetails(dataDir: string): { index: HmfDetailsIndex; unre
   const words = vocabulary(pages.values());
   const objects = new Map([...pages].map(([id, page]) => [id, settle(page, words)]));
   const others = manuscriptDetails(dataDir);
+  for (const [id, { manuscript, sources }] of others) {
+    const own = objects.get(id);
+    if (own)
+      objects.set(id, { ...own, manuscript, sources: sources?.map((s) => ({ ...s, name: `${s.name} (nur der Manuskripteintrag)` })) });
+  }
   const listFile = join(dataDir, HMF_INDEX_FILE);
   const listed = existsSync(listFile) ? (JSON.parse(readFileSync(listFile, "utf8")) as HmfIndex).objects : [];
   for (const [id, d] of metahubDetails(dataDir, listed)) if (!others.has(id)) others.set(id, d);

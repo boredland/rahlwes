@@ -140,32 +140,28 @@ Titeltreffer, dann Treffer in den Feldern, zuletzt nur in der Beschreibung. Ein 
 mehr als 20 Objekten steht (etwa der über Reiffensteins Sammlung), wird angezeigt, aber nicht
 durchsucht.
 
-- **Nicht jedes Objekt hat weitere Angaben.** Stand 2026-12-31: Von den 4.050 Nicht-Münzen haben
-  3.419 die Angaben ihrer eigenen Objektseite und 631 einen Teil aus anderen Quellen (nächster
-  Punkt); ganz ohne ist keine mehr, `hmf-offen.json` ist leer. Von den 10.658 Münzen (nach Nummernbereich
+- **Die Münzen fehlen fast ganz.** Stand 2026-12-31: Alle 4.050 Nicht-Münzen haben die Angaben
+  ihrer eigenen Objektseite, `hmf-offen.json` ist leer. Von den 10.658 Münzen (nach Nummernbereich
   und Titel, Liste in `hmf-uebersprungen.json`) sind nur 57 Seiten geladen, der Rest ist
   absichtlich ausgelassen; ein kleiner Teil davon trägt Bereich oder Beteiligte aus den Listen.
-  Eine Suche nach Künstler, Jahr oder Inventarnummer ohne Treffer heißt hier also **nicht**,
+  Eine Suche nach Münzherr, Jahr oder Inventarnummer ohne Treffer heißt hier also **nicht**,
   dass das Museum nichts hat; sag das dazu.
-- **„Angaben aus“** steht bei Objekten ohne eigene Seite und nennt die Quelle:
-  - *Reiffenstein-Manuskript des Museums* (reiffenstein-sammlung-frankfurt.de):
-    Inventarnummer und die Manuskripteinträge, denen das Museum das Blatt zugeordnet hat. Das
-    Datum darin ist das des Eintrags, **nicht** das der Zeichnung, und der Text beschreibt den
-    Ort. Das Museum schreibt selbst, dass Zuordnungsfehler möglich sind. Wer das Blatt gezeichnet
-    hat, steht dort nicht: Einige sind von anderen als Reiffenstein, also nicht ergänzen.
-  - *Übersichtsliste der früheren Online-Sammlung* (Common Crawl): nur Bereich oder Beteiligte.
-  - *METAhub Frankfurt* (Objekte zur Judengasse, Texte CC-BY-SA 3.0): derzeit bei keinem Treffer,
-    weil die 21 Objekte seit dem 2026-12-31 ihre eigene Seite haben und die vorgeht. **Nur hier**
-    wäre über den Titel zugeordnet, weil METAhub die alte Objektnummer nicht führt: wörtlich
-    gleich und in beiden Listen einmalig. Die eigenen Seiten haben das bestätigt, alle 21
-    Inventarnummern stimmen. Bei fünf nennt METAhub aber andere Beteiligte als die Seite (71907
-    Sander statt Lindheimer, 72107 Knaur statt Morgenstern, 72186 Stiehm statt Williams, 72251
-    König statt „Unbekannt“, 72276 Köbig statt Kruthoffer). Wer recht hat, ist offen; bei einer Frage zu
-    einem dieser Blätter beides nennen.
-
-  Die ersten beiden Quellen führen die alte Objektnummer; für sie und jede weitere Quelle ist eine
-  Zuordnung über den Titel verboten. Eine Lizenz nennen sie nicht: Für ihre Texte gilt dasselbe
-  wie unten für die Beschreibungen.
+- **„Reiffensteins Manuskript“** und **„Manuskript zum Ort“** stehen zusätzlich zu den Angaben der
+  eigenen Seite bei den 1.672 Blättern, die das Museum einem Eintrag seines Reiffenstein-Manuskripts
+  (reiffenstein-sammlung-frankfurt.de) zugeordnet hat. Das Datum darin ist das des Eintrags,
+  **nicht** das der Zeichnung, und der Text beschreibt den Ort. Das Museum schreibt selbst, dass
+  Zuordnungsfehler möglich sind. Wer das Blatt gezeichnet hat, steht unter „Beteiligt“; einige sind
+  von anderen als Reiffenstein.
+- **„Angaben aus“** nennt, was nicht von der eigenen Seite stammt: bei diesen Blättern nur den
+  Manuskripteintrag, bei Münzen ohne eigene Seite die *Übersichtsliste der früheren
+  Online-Sammlung* (Common Crawl, nur Bereich oder Beteiligte). Beide führen die alte
+  Objektnummer; eine Zuordnung über den Titel ist verboten. Eine Lizenz nennen sie nicht: Für ihre
+  Texte gilt dasselbe wie unten für die Beschreibungen.
+- **Wo die Quellen sich widersprechen**, zeigt die Suche die eigene Seite. *METAhub Frankfurt*
+  (Judengasse, 21 Objekte) nennt bei fünf andere Beteiligte (71907 Sander statt Lindheimer, 72107
+  Knaur statt Morgenstern, 72186 Stiehm statt Williams, 72251 König statt „Unbekannt“, 72276 Köbig
+  statt Kruthoffer), und die Übersichtsliste führte 72899 unter Johann Wilhelm Völker, während die
+  Seite nur den Dargestellten nennt. Wer recht hat, ist offen; bei einer Frage dazu beides nennen.
 - **„Beteiligt“ heißt nicht „Urheber“.** Die alte Datenbank führte auch Städte und Fürsten als
   „Autor/in“; diese Rolle zeigt die Suche deshalb nicht. Andere Rollen (Fotograf/in,
   Verleger/in) stehen in Klammern.
@@ -194,13 +190,17 @@ automatische Abrufe in ihrer robots.txt.
 
 Common Crawl ist ein öffentliches Archiv für den Massenabruf und kommt deshalb zuerst. Das
 Internet Archive hat diesen Anschluss am 2026-12-30 als Bot-Verkehr gesperrt (429, Code N15) und
-danach auf Anfrage erlaubt, die übrigen Seiten **einmal** langsam zu laden. Die Sperre dieses
-Anschlusses konnte es nicht aufheben und riet selbst zu einer anderen Adresse. Der Lauf ging
-deshalb am 2026-12-31 einmalig über einen anderen Anschluss: 410 von 410 Seiten, ein Abruf alle
-30 s, kein Fehler, keine Ablehnung. Damit ist die Erlaubnis verbraucht. Von hier aus ist das
-Archiv vermutlich weiter gesperrt; `--wayback` hält bei der ersten Ablehnung an und geht erst mit
-`--freigegeben` weiter. Für mehr, etwa die Münzen oder die 631 Objekte mit Teilangaben, erst das
-Archiv neu fragen. Kein Proxy und kein zweiter Anschluss ohne eine solche Zusage.
+danach auf Anfrage das langsame, einmalige Laden erlaubt. Die Sperre dieses Anschlusses konnte es
+nicht aufheben und riet selbst zu einer anderen Adresse. Die Zusage gilt nach Auskunft von Jonas
+(2026-12-31) für das ganze Projekt. Am selben Tag kamen so über einen anderen Anschluss 410 und
+dann 631 Seiten, ein Abruf alle 30 s, kein Fehler, keine Ablehnung. Für alles Weitere gelten
+dieselben Regeln: jede Seite nur einmal, 30 s Abstand auch bei Weiterleitungen, beim ersten 429 oder
+Sperrhinweis ganz aufhören und Jonas den Wortlaut geben, kein Proxy. Von hier aus ist das Archiv
+vermutlich weiter gesperrt; `--wayback` hält bei der ersten Ablehnung an und geht erst mit
+`--freigegeben` weiter.
+
+Die Münzen, gezählt am 2026-12-31: 10.601 Seiten fehlen. 4.701 davon stehen in Common Crawl (62 MB,
+rund 100 Minuten mit `--muenzen`), 5.900 nur im Internet Archive (rund 50 Stunden).
 Seiten (`hmf-seiten/`), Angaben (`hmf-details.json`), Stand und
 Protokoll (`hmf-laden.*`) liegen im Datenordner `~/.orca/bots/rahlbot/archivsuche/`.
 

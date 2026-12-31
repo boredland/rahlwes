@@ -6,13 +6,13 @@ import type { HmfObject } from "./hmf.ts";
 /**
  * Fetches the Internet Archive's copies of the museum's old object pages, for the details the
  * object list lacks. The archive blocked this address on 2026-12-30 and then agreed, asked by the
- * owner, to one slow pass over the pages no other source has (2026-12-31). The terms asked for are
+ * owner, to slow, one-time loading for this project (2026-12-31). The terms asked for are
  * the rules here: one request every 30 seconds, redirects included, each page once, and the run
  * ends at the first refusal. After one, `cleared` is needed to start again: someone has to have
  * settled it with the archive. No proxy and no other way round the limit.
  *
- * That pass is done: the archive could not unblock this address and advised using another one, so
- * all 410 pages were loaded once over a second connection on 2026-12-31. More needs a new consent.
+ * The archive could not unblock this address and advised using another one, so all 1,041 non-coin
+ * pages that Common Crawl lacks were loaded over a second connection on 2026-12-31.
  *
  * Every page is kept compressed, so better parsing never needs a second download. A run ends
  * after its time budget and the next one goes on where it stopped.

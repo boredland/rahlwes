@@ -30,11 +30,9 @@ function toRecord(o: HmfObject, d: HmfDetails | undefined, inTitle: boolean, lis
   if (!d) return record;
   if (d.date) record.date = d.date;
   const text = [d.teaser, d.text].filter(Boolean).join(" ");
+  const entry = d.manuscript?.find((m) => m.text)?.text;
   if (text) record.preview = excerpt(text);
-  else {
-    const entry = d.manuscript?.find((m) => m.text)?.text;
-    if (entry) record.preview = `Reiffensteins Manuskript zum Ort: ${excerpt(entry)}`;
-  }
+  else if (entry) record.preview = `Reiffensteins Manuskript zum Ort: ${excerpt(entry)}`;
   const facts: [string, string | undefined][] = [
     // "Beteiligt", not "Urheber": the page does not say what part an unlabelled name played.
     ["Beteiligt", d.people?.map(person).join("; ")],
@@ -46,6 +44,7 @@ function toRecord(o: HmfObject, d: HmfDetails | undefined, inTitle: boolean, lis
     ["Bereich", d.collection],
     ["Eigentum laut Seite", d.owner],
     ["Reiffensteins Manuskript", d.manuscript?.map((m) => [m.where, m.heading].filter(Boolean).join(": ")).join("; ")],
+    ["Manuskript zum Ort", text && entry ? excerpt(entry) : undefined],
     ["Nicht zugeordnet", d.unclear?.join("; ")],
     ["Angaben aus", d.sources?.map(source).join("; ")],
   ];

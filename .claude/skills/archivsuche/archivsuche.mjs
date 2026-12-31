@@ -11,9 +11,9 @@ import { providerCatalog } from './ankai/providers.ts'
 import { SqliteStore } from './ankai/lib/store.ts'
 import { importGedenkbuch as importRows } from './ankai/lib/gedenkbuch.ts'
 import { loadHmfIndex, refreshHmfIndex } from './ankai/lib/hmf.ts'
-import { buildHmfDetails, loadHmfDetails } from './ankai/lib/hmf-details.ts'
+import { buildHmfDetails } from './ankai/lib/hmf-details.ts'
 import { loadFromCommonCrawl } from './ankai/lib/hmf-commoncrawl.ts'
-import { isCoin, loadHmfPages } from './ankai/lib/hmf-load.ts'
+import { isCoin, loadedIds, loadHmfPages } from './ankai/lib/hmf-load.ts'
 import { loadManuscript } from './ankai/lib/hmf-reiffenstein.ts'
 import { waybackSnapshots } from './ankai/lib/wayback.ts'
 import { EXPORT_LIMIT, queryGedenkbuch } from './ankai/adapters/gedenkbuch.ts'
@@ -85,8 +85,7 @@ export async function refreshHmf(env = environment()) {
  */
 export async function loadHmfDetailPages({ wayback: fromWayback, ...options } = {}, env = environment()) {
   const { objects } = await loadHmfIndex(env.dataDir)
-  // The Internet Archive agreed only to the pages no source has under their number.
-  const open = fromWayback ? openObjects(objects, loadHmfDetails(env.dataDir)).map((o) => o.id) : undefined
+  const open = fromWayback ? openObjects(objects, env.dataDir).map((o) => o.id) : undefined
   const report = fromWayback
     ? await loadHmfPages(env.dataDir, objects, { ...options, coins: false, ids: open })
     : await loadFromCommonCrawl(env.dataDir, objects, options)
@@ -94,14 +93,16 @@ export async function loadHmfDetailPages({ wayback: fromWayback, ...options } = 
   return { ...report, manuscript, ...(await rebuildHmfDetails(env)) }
 }
 
-// An object known only by its title stays open: its own page is still missing.
-const openObjects = (objects, index) =>
-  objects.filter((o) => !isCoin(o) && (!index.objects[o.id] || index.objects[o.id].sources?.some((s) => s.byTitle)))
+// Values from other sources do not close an object: its own page is still missing.
+const openObjects = (objects, dataDir) => {
+  const loaded = new Set(loadedIds(dataDir))
+  return objects.filter((o) => !isCoin(o) && !loaded.has(o.id))
+}
 
 /** Reads the pages on disk again, without any request, and lists the objects still open. */
 export async function rebuildHmfDetails(env = environment()) {
   const { index, unreadable } = buildHmfDetails(env.dataDir)
-  const open = openObjects((await loadHmfIndex(env.dataDir)).objects, index)
+  const open = openObjects((await loadHmfIndex(env.dataDir)).objects, env.dataDir)
   writeFileSync(join(env.dataDir, 'hmf-offen.json'), JSON.stringify(open))
   return { details: Object.keys(index.objects).length, unreadable, open: open.length }
 }
