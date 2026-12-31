@@ -10,7 +10,10 @@ import { runSearch } from './ankai/lib/search.ts'
 import { providerCatalog } from './ankai/providers.ts'
 import { SqliteStore } from './ankai/lib/store.ts'
 import { importGedenkbuch as importRows } from './ankai/lib/gedenkbuch.ts'
-import { refreshHmfIndex } from './ankai/lib/hmf.ts'
+import { loadHmfIndex, refreshHmfIndex } from './ankai/lib/hmf.ts'
+import { buildHmfDetails } from './ankai/lib/hmf-details.ts'
+import { loadFromCommonCrawl } from './ankai/lib/hmf-commoncrawl.ts'
+import { loadHmfPages } from './ankai/lib/hmf-load.ts'
 import { waybackSnapshots } from './ankai/lib/wayback.ts'
 import { EXPORT_LIMIT, queryGedenkbuch } from './ankai/adapters/gedenkbuch.ts'
 
@@ -72,6 +75,23 @@ export function importGedenkbuch(file, env = environment()) {
 /** Downloads the Historisches Museum Frankfurt's object list again. Returns the number of objects. */
 export async function refreshHmf(env = environment()) {
   return (await refreshHmfIndex(env.dataDir)).objects.length
+}
+
+/**
+ * Loads archived object pages of the museum for at most `minutes`, from Common Crawl or, with
+ * `wayback`, from the Internet Archive, then reads all pages on disk into the details index.
+ * Returns the load report plus the number of objects with details.
+ */
+export async function loadHmfDetailPages({ wayback: fromWayback, ...options } = {}, env = environment()) {
+  const { objects } = await loadHmfIndex(env.dataDir)
+  const report = await (fromWayback ? loadHmfPages : loadFromCommonCrawl)(env.dataDir, objects, options)
+  return { ...report, ...rebuildHmfDetails(env) }
+}
+
+/** Reads the pages on disk again, without any request. */
+export function rebuildHmfDetails(env = environment()) {
+  const { index, unreadable } = buildHmfDetails(env.dataDir)
+  return { details: Object.keys(index.objects).length, unreadable }
 }
 
 /** Wayback Machine snapshots of one address, oldest first. */

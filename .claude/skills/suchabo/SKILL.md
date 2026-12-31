@@ -46,6 +46,9 @@ node $S pruefen --name "Fleisch" # nur eine
   verglichen und behält ihren alten Stand. Die Ausgabe nennt sie als Ausfall; gib das so
   weiter („Arolsen war diese Woche nicht erreichbar“), nie als „nichts Neues“. Was dort in
   der Zwischenzeit dazukam, erscheint beim nächsten erfolgreichen Lauf.
+- Durchsucht eine Quelle auf einmal mehr Angaben zu denselben Objekten (Historisches Museum
+  Frankfurt, wenn Objektseiten nachgeladen wurden), übernimmt der nächste Lauf die dadurch
+  gefundenen Treffer, ohne sie als neu zu melden, und nennt nur ihre Zahl.
 - Endet der Lauf mit Exit-Code 3, ist mindestens eine Quelle oder Suche ausgefallen.
 
 ## Weitergeben

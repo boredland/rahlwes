@@ -1,11 +1,52 @@
-import { loadHmfIndex, searchHmf } from "../lib/hmf.ts";
+import { loadHmfDetails, type HmfDetails, type HmfPerson } from "../lib/hmf-details.ts";
+import { type HmfObject, loadHmfIndex, searchHmf } from "../lib/hmf.ts";
+import { excerpt } from "../lib/text.ts";
 import { SourceUnavailable } from "../lib/unavailable.ts";
-import type { AdapterResult, ArchiveAdapter, Ctx, PersonQuery } from "../types.ts";
+import type { AdapterResult, ArchiveAdapter, ArchiveRecord, Ctx, PersonQuery } from "../types.ts";
+
+const person = (p: HmfPerson) => (p.role ? `${p.name} (${p.role})` : p.name);
+
+/** The museum's own site is gone; `/web/2025/` leads to the archived picture nearest that year. */
+const archived = (address: string) => `https://web.archive.org/web/2025/${address}`;
+
+function toRecord(o: HmfObject, d: HmfDetails | undefined, inTitle: boolean, listDate: string): ArchiveRecord {
+  const record: ArchiveRecord = {
+    source: "hmf",
+    sourceId: o.id,
+    title: o.title,
+    role: "unknown",
+    documentType: d?.type ?? "Sammlungsobjekt (ehemalige Online-Sammlung)",
+    holdingInstitution: "Historisches Museum Frankfurt",
+    reference: `${d?.inventory ? `Inv. ${d.inventory}, ` : ""}Online-Sammlung Nr. ${o.id}`,
+    landingUrl: o.url,
+    accessNote: `Objektliste des Museums, Stand des Abrufs ${listDate}; Link zur Kopie im Internet Archive`,
+  };
+  if (!inTitle) record.matchedIn = "details";
+  if (!d) return record;
+  if (d.date) record.date = d.date;
+  const text = [d.teaser, d.text].filter(Boolean).join(" ");
+  if (text) record.preview = excerpt(text);
+  const facts: [string, string | undefined][] = [
+    // "Beteiligt", not "Urheber": the page does not say what part an unlabelled name played.
+    ["Beteiligt", d.people?.map(person).join("; ")],
+    ["Ort", d.place],
+    ["Material", d.material],
+    ["Maße", d.size],
+    ["Thema", d.subject],
+    ["Schlagworte", d.keywords?.filter((k) => k !== d.type).join("; ")],
+    ["Bereich", d.collection],
+    ["Eigentum laut Seite", d.owner],
+    ["Nicht zugeordnet", d.unclear?.join("; ")],
+  ];
+  record.facts = facts.flatMap(([label, value]) => (value ? [{ label, value }] : []));
+  if (d.image) record.image = { url: archived(d.image), rights: d.rights };
+  return record;
+}
 
 /**
  * Historisches Museum Frankfurt: the published list of its former online collection, searched
- * locally (`lib/hmf.ts`). The list holds only short titles, so a hit has no date, object type or
- * inventory number; the number shown is the old online-collection id.
+ * locally (`lib/hmf.ts`), with the details read off the archived object pages where they have
+ * been loaded (`lib/hmf-details.ts`). Most coins have none and are found by their short title.
  */
 export const hmfAdapter: ArchiveAdapter = {
   id: "hmf",
@@ -28,20 +69,18 @@ export const hmfAdapter: ArchiveAdapter = {
     }
     if (!index.objects.length) throw new SourceUnavailable("empty", "the HMF object list is empty: run `search.mjs hmf-aktualisieren`");
 
-    const hits = searchHmf(index.objects, term);
+    const details = loadHmfDetails(ctx.env.dataDir);
+    const hits = searchHmf(index.objects, term, details.objects);
     const offset = Number(q.cursor) || 0;
-    const records = hits.slice(offset, offset + q.limit).map((o) => ({
-      source: "hmf",
-      sourceId: o.id,
-      title: o.title,
-      role: "unknown" as const,
-      documentType: "Sammlungsobjekt (ehemalige Online-Sammlung)",
-      holdingInstitution: "Historisches Museum Frankfurt",
-      reference: `Online-Sammlung Nr. ${o.id}`,
-      landingUrl: o.url,
-      accessNote: `Objektliste des Museums, Stand des Abrufs ${index.fetchedAt.slice(0, 10)}; Link zur Kopie im Internet Archive`,
-    }));
+    const records = hits
+      .slice(offset, offset + q.limit)
+      .map(({ object, inTitle }) => toRecord(object, details.objects[object.id], inTitle, index.fetchedAt.slice(0, 10)));
     const next = offset + records.length;
-    return { records, total: hits.length, cursor: next < hits.length ? String(next) : undefined };
+    return {
+      records,
+      total: hits.length,
+      cursor: next < hits.length ? String(next) : undefined,
+      basis: `details:${Object.keys(details.objects).length}`,
+    };
   },
 };

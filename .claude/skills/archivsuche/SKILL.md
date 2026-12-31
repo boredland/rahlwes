@@ -86,7 +86,7 @@ suchen trotzdem.
 | `jmf-collection` | Jüdisches Museum Frankfurt, Sammlung |
 | `kalliope` | Kalliope-Verbund |
 | `arolsen` | Arolsen Archives |
-| `hmf` | Historisches Museum Frankfurt: Objektliste der früheren Online-Sammlung (lokale Kopie des PDFs) |
+| `hmf` | Historisches Museum Frankfurt: Objektliste der früheren Online-Sammlung (lokale Kopie des PDFs) bei einem Teil mit Angaben aus archivierten Objektseiten |
 | `digibaeck` | DigiBaeck, digitalisierte Bestände des Leo Baeck Institute (Erinnerungen, Familiennachlässe, Fotos) |
 | `nli` | National Library of Israel: Katalog, Archive, Digitalisate (über FlareSolverr) |
 | `imj` | Israel Museum, Jerusalem: Sammlung (über FlareSolverr; nur Titel und Link) |
@@ -119,11 +119,11 @@ Suchen, die regelmäßig wiederholt werden sollen, speichert der Skill
 
 - **Historisches Museum Frankfurt:** Die Online-Sammlung ist abgeschaltet; das Museum
   veröffentlicht nur noch ein PDF mit Kurztitel und Link je Objekt. Der Link führt zur Kopie
-  der alten Objektseite im Internet Archive. Es gibt dort keine Datierung und keine
-  Inventarnummer; „Online-Sammlung Nr.“ ist die Nummer der alten Seite. Die Suche ist
-  unscharf (Umlaute, ae/oe/ue, th/t, doppelte Buchstaben, ein Tippfehler bei langen Namen).
-  Das PDF wird beim ersten Mal geladen; neu laden mit
-  `node .claude/skills/archivsuche/search.mjs hmf-aktualisieren`.
+  der alten Objektseite im Internet Archive. Zu einem Teil der Objekte gibt es weitere Angaben
+  (siehe nächster Abschnitt). Die Suche ist unscharf (Umlaute, ae/oe/ue, th/t, doppelte
+  Buchstaben, ein Tippfehler bei langen Namen). Das PDF wird beim ersten Mal geladen; neu
+  laden mit `node .claude/skills/archivsuche/search.mjs hmf-aktualisieren` (die weiteren
+  Angaben bleiben dabei erhalten).
 - **Jerusalem:** Gemeint ist das Israel Museum (www.imj.org.il; collections.imj.org.il
   antwortet nicht mehr). Seine Suche liefert nur Titel und Link, keine Datierung.
 - **Internet Archive:** `internetarchive` sucht in Katalogangaben, `ia-volltext` im Text
@@ -131,6 +131,47 @@ Suchen, die regelmäßig wiederholt werden sollen, speichert der Skill
   `node .claude/skills/archivsuche/search.mjs wayback <adresse>` listet ihre Kopien.
 - **Jüdisches Museum Frankfurt:** die Sammlung (`jmf-collection`); die Bibliothek steht im
   Katalog der Frankfurter Museumsbibliotheken (Link unter „Selbst weitersuchen“).
+
+## Historisches Museum Frankfurt: Angaben zu den Objekten
+
+Gesucht wird in Kurztitel, Beteiligten, Datierung, Ort, Inventarnummer, Objektart,
+Schlagworten, Material und Beschreibung. Reihenfolge: genaue Inventarnummer, dann
+Titeltreffer, dann Treffer in den Feldern, zuletzt nur in der Beschreibung. Ein Text, der auf
+mehr als 20 Objekten steht (etwa der über Reiffensteins Sammlung), wird angezeigt, aber nicht
+durchsucht.
+
+- **Nicht jedes Objekt hat weitere Angaben.** Stand 2026-12-31: 2.613 von 14.708. Es fehlen
+  1.494 Objekte, die in keiner erreichbaren Kopie lagen (vor allem Zeichnungen Reiffensteins),
+  und fast alle Münzen: 10.658 sind nach Nummernbereich und Titel absichtlich ausgelassen
+  (Liste in `hmf-uebersprungen.json`). Diese Objekte sind nur über den Kurztitel zu finden.
+  Eine Suche nach Künstler, Jahr oder Inventarnummer ohne Treffer heißt hier also **nicht**,
+  dass das Museum nichts hat; sag das dazu.
+- **„Beteiligt“ heißt nicht „Urheber“.** Die alte Datenbank führte auch Städte und Fürsten als
+  „Autor/in“; diese Rolle zeigt die Suche deshalb nicht. Andere Rollen (Fotograf/in,
+  Verleger/in) stehen in Klammern.
+- **„Nicht zugeordnet“** sind Werte, die die Seite ohne Beschriftung zeigt und die das Skript
+  keinem Feld sicher zuordnen konnte. Gib sie so weiter, nicht als Material oder Thema.
+- **Rechteangabe** ist die Zeile unter dem Bild, wörtlich. Sie gilt dem Bild; „Historisches
+  Museum Frankfurt“ allein ist keine Freigabe, „keine“ auch nicht. Zu den Beschreibungstexten
+  sagt das Museum nichts: Ann-Kathrin darf sie lesen, aber sie gehören ohne Zustimmung des
+  Museums nicht auf die Website, in den Newsletter oder ins Git.
+
+Nachladen (nur nötig, wenn Objekte fehlen oder die Münzen dazukommen sollen):
+
+```sh
+node .claude/skills/archivsuche/search.mjs hmf-details-laden               # aus Common Crawl, macht beim nächsten Mal weiter
+node .claude/skills/archivsuche/search.mjs hmf-details-laden --muenzen     # auch die Münzen, soweit dort vorhanden
+node .claude/skills/archivsuche/search.mjs hmf-details-laden --wayback     # was dort fehlt, aus dem Internet Archive
+node .claude/skills/archivsuche/search.mjs hmf-details-lesen               # geladene Seiten neu auswerten, ohne Netz
+```
+
+Common Crawl ist ein öffentliches Archiv für den Massenabruf und kommt deshalb zuerst. Das
+Internet Archive hat alle Seiten, hat diesen Anschluss aber am 2026-12-30 nach rund 60 Seiten
+als Bot-Verkehr gesperrt (429). `--wayback` macht einen Abruf nach dem anderen mit 5 s Pause,
+wartet nach einem 429 mindestens 15 Minuten und hält nach dem dritten in Folge an. Umgeh das
+nicht (kein Proxy, kein zweiter Anschluss, keine zweite Instanz) und starte es dann frühestens
+am nächsten Tag wieder. Seiten (`hmf-seiten/`), Angaben (`hmf-details.json`), Stand und
+Protokoll (`hmf-laden.*`) liegen im Datenordner `~/.orca/bots/rahlbot/archivsuche/`.
 
 ## NSDAP-Mitgliederkartei (nur auf Wunsch)
 

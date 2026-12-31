@@ -1,5 +1,6 @@
 import { existsSync, mkdirSync, readFileSync, renameSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import type { HmfDetails } from "./hmf-details.ts";
 
 /**
  * The Historisches Museum Frankfurt took its online collection down; what it publishes now is a
@@ -9,7 +10,9 @@ import { join } from "node:path";
  * does not resolve, so the Wayback link is the only link target there is.
  *
  * The PDF is downloaded once into the data folder and turned into a JSON index; `hmf-aktualisieren`
- * fetches it again. Text comes from `unpdf`, already a dependency of the site.
+ * fetches it again. Text comes from `unpdf`, already a dependency of the site. What the archived
+ * object pages add (`hmf-load.ts`, `hmf-details.ts`) is kept in files of its own, so fetching the
+ * list again never touches it.
  */
 export const HMF_PDF =
   "https://historisches-museum-frankfurt.de/files/PDF/Publizierte-Objekte-Online-Sammlung-Historisches-Museum-Frankfurt.pdf";
@@ -142,21 +145,91 @@ function wordScore(q: string, w: string): number {
   return 0;
 }
 
-/** Objects whose title contains every query word in some form, best first. */
-export function searchHmf(objects: HmfObject[], query: string): HmfObject[] {
+export interface HmfHit {
+  object: HmfObject;
+  /** False when only the details matched, at least for one of the words. */
+  inTitle: boolean;
+}
+
+/** Search words of one object's details, prepared once per index. */
+interface DetailWords {
+  /** People, dating, place, inventory number, type, keywords, subject, material. */
+  fields: string[];
+  text: string[];
+  inventory: string;
+}
+
+/** A text on more objects than this is about a series, not about any one of them. */
+const SERIES_TEXT = 20;
+
+const prepared = new WeakMap<Record<string, HmfDetails>, Map<string, DetailWords>>();
+
+/**
+ * The same paragraph about Reiffenstein's collection stands on some 1,900 pages. Searched, it
+ * would answer "Klebealben" with all of them, so texts shared by many objects are left out.
+ */
+function detailWords(details: Record<string, HmfDetails>): Map<string, DetailWords> {
+  const known = prepared.get(details);
+  if (known) return known;
+  const uses = new Map<string, number>();
+  for (const d of Object.values(details))
+    for (const t of [d.teaser, d.text]) if (t) uses.set(t, (uses.get(t) ?? 0) + 1);
+  const words = new Map<string, DetailWords>();
+  for (const [id, d] of Object.entries(details)) {
+    const own = [d.teaser, d.text].filter((t) => t && uses.get(t)! <= SERIES_TEXT);
+    const fields = [
+      ...(d.people ?? []).flatMap((p) => [p.name, p.role]),
+      ...[d.date, d.place, d.inventory, d.type, d.subject, d.material, d.collection],
+      ...(d.keywords ?? []),
+      ...(d.unclear ?? []),
+    ];
+    words.set(id, {
+      fields: [...new Set(tokens(fields.filter(Boolean).join(" ")))],
+      text: [...new Set(tokens(own.join(" ")))],
+      inventory: compact(d.inventory ?? ""),
+    });
+  }
+  prepared.set(details, words);
+  return words;
+}
+
+const compact = (text: string) => text.toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
+
+const bestScore = (q: string, words: string[]) => {
+  let best = 0;
+  for (const w of words) best = Math.max(best, wordScore(q, w));
+  return best;
+};
+
+/**
+ * Objects that contain every query word, best first: all words in the short title, then with
+ * the help of the details' fields, then only with the help of the description. An object without
+ * details is found by its title, as before. An exact inventory number comes first of all.
+ */
+export function searchHmf(objects: HmfObject[], query: string, details: Record<string, HmfDetails> = {}): HmfHit[] {
   const want = tokens(query).filter((t) => t.length > 1);
-  if (!want.length) return [];
-  const scored: { o: HmfObject; score: number; i: number }[] = [];
-  objects.forEach((o, i) => {
-    const words = tokens(o.title);
+  const number = compact(query.replace(/^\s*inv(?:entarnummer|\.|\b)[\s.:]*(?:nr\.?)?/i, ""));
+  if (!want.length && !number) return [];
+  const words = detailWords(details);
+  const scored: { hit: HmfHit; tier: number; score: number; i: number }[] = [];
+  objects.forEach((object, i) => {
+    const extra = words.get(object.id);
+    if (/\d/.test(number) && extra?.inventory === number) {
+      scored.push({ hit: { object, inTitle: false }, tier: 0, score: 0, i });
+      return;
+    }
+    if (!want.length) return;
+    const title = tokens(object.title);
     let score = 0;
+    let tier = 1;
     for (const q of want) {
-      let best = 0;
-      for (const w of words) best = Math.max(best, wordScore(q, w));
+      let best = bestScore(q, title);
+      if (!best && extra && (best = bestScore(q, extra.fields))) tier = Math.max(tier, 2);
+      if (!best && extra && (best = bestScore(q, extra.text))) tier = 3;
       if (!best) return;
       score += best;
     }
-    scored.push({ o, score, i });
+    scored.push({ hit: { object, inTitle: tier === 1 }, tier, score, i });
   });
-  return scored.sort((a, b) => b.score - a.score || a.i - b.i).map((s) => s.o);
+  return scored.sort((a, b) => a.tier - b.tier || b.score - a.score || a.i - b.i).map((s) => s.hit);
 }

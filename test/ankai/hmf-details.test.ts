@@ -1,0 +1,295 @@
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { gzipSync } from "node:zlib";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { hmfAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/hmf";
+import { HMF_DETAILS_FILE, buildHmfDetails, parseHmfPage, settle, vocabulary } from "../../.claude/skills/archivsuche/ankai/lib/hmf-details";
+import { HMF_CDX_FILE, HMF_PAGES_DIR, HMF_SKIPPED_FILE, captures, isCoin, loadHmfPages } from "../../.claude/skills/archivsuche/ankai/lib/hmf-load";
+import { crawlCopies, loadFromCommonCrawl } from "../../.claude/skills/archivsuche/ankai/lib/hmf-commoncrawl";
+import { HMF_INDEX_FILE, searchHmf } from "../../.claude/skills/archivsuche/ankai/lib/hmf";
+import { rankAcrossSources } from "../../.claude/skills/archivsuche/ankai/lib/relevance";
+import type { AnkaiEnv } from "../../.claude/skills/archivsuche/ankai/types";
+import { noSignal } from "./helpers/mock-fetch";
+
+/** An invented object in the page template of the former online collection. */
+const element = (value: string, link = "combine=x") =>
+  `<div class="os-meta-element"><a href="/onlinesammlung?${link}">${value}</a></div>`;
+const group = (inner: string) => `<div\n class="os-meta-group">${inner}</div>`;
+const artist = (name: string, role = "", gnd = "") =>
+  `<div class="os-meta-element"><div class="os-artist"><p class="arrows"> ${name}</p></div>
+   <div class="os-artist-details"><ul><!-- <li><a href="">nichts</a></li> --><li> </li><li>${role}</li>
+   ${gnd ? `<li><a href="http://d-nb.info/gnd/\t${gnd}">http://d-nb.info/gnd/ ${gnd.slice(0, 3)}...</a></li>` : ""}
+   <li><a href="/onlinesammlung?x=1">Suche nach Beteiligungen von: ${name}</a></li></ul></div>`;
+
+interface Sample {
+  title: string;
+  people?: string;
+  first?: string[];
+  second?: string[];
+  inventory?: string;
+  rights?: string;
+  text?: string;
+}
+const page = ({ title, people = artist("Erika Muster"), first = [], second = [], inventory = "X1", rights = "", text = "" }: Sample) => `
+<div class="image-gallery os-gallery"><div class="single-image"><img class="i"
+  src="https://historisches-museum-frankfurt.de/sites/default/files/os/images/a.jpg" alt="">
+  <div class="image-title"> ${rights} </div></div></div>
+<div class="os-full"><h1 class="hyphenate"> ${title} </h1>
+<div class="page-text"><p class="hmf-anlesetext" >${text}</p><p style=" color: #000000; ">Mehr &amp; mehr<br /></p></div>
+<div class="comment_list"><p>Kommentar eines Besuchers</p></div></div>
+<div class="os-meta">${group(people + first.map((v) => element(v)).join("") + "</div>")}${group(
+  `<div class="os-meta-element"><div class="os-objectname"><p> Lampe</p></div><div class="os-objectname-details"><ul>
+   <li><a href="#">Lampe</a></li><li><a href="#">Hausrat*</a></li><li><a href="http://x">[]...</a></li></ul></div></div>${second.map((v) => element(v)).join("")}`,
+)}${group(`<div class="os-mata-element"><a href="/onlinesammlung?field_term_os_collection_tid=8">Hausrat</a></div>`)}${group(
+  `<div class="os-mata-element">Inv. ${inventory} </div>`,
+)}${group(rights ? `<div class="os-mata-element">${rights}</div>` : "")}</div>
+<div class="share-button-container"></div>`;
+
+const read = (sample: Sample, others: Sample[] = []) => {
+  const pages = [sample, ...others].map((s) => parseHmfPage(page(s))!);
+  return settle(pages[0]!, vocabulary(pages));
+};
+
+describe("HMF object pages", () => {
+  it("reads the labelled and the unlabelled values", () => {
+    const d = read({
+      title: "Lampe &quot;Mond&quot;",
+      people: artist("Erika Muster", "Fotograf/in", "123456789"),
+      first: ["Musterstadt (Herstellungsort)", "um 1900"],
+      second: ["Beleuchtung", "Messing, Glas", "Höhe: 20 cm"],
+      inventory: "B.1999.001",
+      rights: "CC-BY-SA: Museum",
+      text: "Eine Lampe.",
+    });
+    expect(d).toMatchObject({
+      title: 'Lampe "Mond"',
+      people: [{ name: "Erika Muster", role: "Fotograf/in", gnd: "123456789" }],
+      place: "Musterstadt (Herstellungsort)",
+      date: "um 1900",
+      type: "Lampe",
+      keywords: ["Lampe", "Hausrat*"],
+      subject: "Beleuchtung",
+      material: "Messing, Glas",
+      size: "Höhe: 20 cm",
+      collection: "Hausrat",
+      inventory: "B.1999.001",
+      rights: "CC-BY-SA: Museum",
+      teaser: "Eine Lampe.",
+      text: "Mehr & mehr",
+    });
+    expect(d.image).toMatch(/os\/images\/a\.jpg$/);
+    expect(JSON.stringify(d)).not.toContain("Kommentar");
+  });
+
+  it("drops the role Autor/in, which the museum also gave to towns and princes", () => {
+    expect(read({ title: "x", people: artist("Musterstadt", "Autor/in") }).people).toEqual([{ name: "Musterstadt" }]);
+  });
+
+  it("keeps an owner other than the museum, and reads a retired entry as unknown", () => {
+    const lent = page({ title: "x", people: artist("Unbekannt_nicht mehr verwenden", "Organisation") }).replace(
+      '<div class="os-mata-element">Inv.',
+      '<div class="os-mata-element"><a href="#">Musterstiftung</a></div><div class="os-mata-element">Inv.',
+    );
+    expect(parseHmfPage(lent)!.details).toMatchObject({ owner: "Musterstiftung", people: [{ name: "Unbekannt" }], inventory: "X1" });
+    expect(parseHmfPage(lent.replace("Musterstiftung", "Historisches Museum Frankfurt"))!.details.owner).toBeUndefined();
+  });
+
+  it("does not take the years in a place name for the dating", () => {
+    const d = read({ title: "x", first: ["Grafschaft Muster (1603 bis 1847) (Münzstand)"] });
+    expect(d.place).toBe("Grafschaft Muster (1603 bis 1847) (Münzstand)");
+    expect(d.date).toBeUndefined();
+  });
+
+  it("takes a year with a remark in brackets for the dating, not for a place", () => {
+    expect(read({ title: "x", first: ["1829 (Dargestellter Zustand laut Beschriftung)"] })).toMatchObject({ date: "1829 (Dargestellter Zustand laut Beschriftung)" });
+    expect(read({ title: "x", first: ["Musterstadt (Darstellung)", "1891 (Datierung)"] })).toMatchObject({ place: "Musterstadt (Darstellung)", date: "1891 (Datierung)" });
+  });
+
+  it("does not take a map scale for a size or a material", () => {
+    const d = read({ title: "x", second: ["Modelle", "Maßstab 1:35", "Objektmaß: 25 x 50 cm"] }, [{ title: "y", second: ["Modelle", "Holz"] }]);
+    expect(d).toMatchObject({ subject: "Modelle", size: "Objektmaß: 25 x 50 cm", unclear: ["Maßstab 1:35"] });
+    expect(d.material).toBeUndefined();
+    expect(read({ title: "x", second: ["Papier, Maßstab 1:500", "Blattmaß: 5 x 5 cm"] })).toMatchObject({ material: "Papier, Maßstab 1:500", size: "Blattmaß: 5 x 5 cm" });
+  });
+
+  it("files a lone value by what other pages show, and otherwise as unclear", () => {
+    const pair = { title: "y", second: ["Beleuchtung", "Knöterich"] };
+    expect(read({ title: "x", second: ["Beleuchtung"] }, [pair]).subject).toBe("Beleuchtung");
+    expect(read({ title: "x", second: ["Knöterich"] }, [pair]).material).toBe("Knöterich");
+    expect(read({ title: "x", second: ["Rätselhaft"] }, [pair]).unclear).toEqual(["Rätselhaft"]);
+  });
+
+  it("is undefined for a page that is not an object page", () => {
+    expect(parseHmfPage("<h1>Seite nicht gefunden</h1>")).toBeUndefined();
+  });
+});
+
+describe("HMF search over titles and details", () => {
+  const objects = ["1", "2", "3", "4"].map((id) => ({ id, title: { "1": "Lampe von Goethe", "2": "Stuhl", "3": "Tisch", "4": "Taler 1602" }[id]!, url: `u${id}` }));
+  const details = {
+    "2": { people: [{ name: "Göthe, Anna" }], date: "1864", material: "Eichenholz", inventory: "B.1999.001" },
+    "3": { teaser: "Aus dem Haus Goethe.", keywords: ["Möbel"] },
+  };
+  const ids = (q: string) => searchHmf(objects, q, details).map((h) => h.object.id);
+
+  it("puts title hits first, then fields, then the description", () => {
+    expect(ids("Goethe")).toEqual(["1", "2", "3"]);
+    expect(searchHmf(objects, "Goethe", details).map((h) => h.inTitle)).toEqual([true, false, false]);
+  });
+
+  it("finds by dating, keyword and inventory number, and joins title and details", () => {
+    expect(ids("1864")).toEqual(["2"]);
+    expect(ids("Möbel")).toEqual(["3"]);
+    expect(ids("Stuhl Goethe")).toEqual(["2"]);
+    for (const q of ["B.1999.001", "Inv. B.1999.001", "b1999001"]) expect(ids(q)).toEqual(["2"]);
+  });
+
+  it("still finds an object without details by its title", () => {
+    expect(ids("Taler")).toEqual(["4"]);
+  });
+
+  it("leaves out a text that stands on many objects", () => {
+    const many = Array.from({ length: 21 }, (_, i) => ({ id: `${i}`, title: `Blatt ${i}`, url: "u" }));
+    const same = Object.fromEntries(many.map((o) => [o.id, { text: "Aus einem Klebealbum." }]));
+    expect(searchHmf(many, "Klebealbum", same)).toEqual([]);
+  });
+
+  it("keeps a title hit above a details hit when results are ranked across sources", () => {
+    const base = { source: "hmf", landingUrl: "u" };
+    const ranked = rankAcrossSources({ name: "Göthe", limit: 5 }, [
+      [
+        { ...base, sourceId: "1", title: "Lampe von Goethe" },
+        { ...base, sourceId: "2", title: "Stuhl", preview: "Göthe", matchedIn: "details" },
+      ],
+    ]);
+    expect(ranked.map((r) => r.sourceId)).toEqual(["1", "2"]);
+  });
+});
+
+describe("HMF data folder", () => {
+  let dir: string;
+  const objects = [
+    { id: "91000", title: "Lampe", url: "u" },
+    { id: "91001", title: "Stuhl", url: "u" },
+    { id: "28000", title: "Dukat 1602", url: "u" },
+  ];
+  const cdx = objects
+    .map((o) => `k 20250901000000 https://historisches-museum-frankfurt.de/node/${o.id} 200 text/html 1 D`)
+    .join("\n");
+  const asked: string[] = [];
+  const slept: number[] = [];
+  const answer = (...queue: (() => Response)[]) =>
+    vi.stubGlobal("fetch", async (url: string) => {
+      asked.push(url);
+      return (queue.length > 1 ? queue.shift()! : queue[0]!)();
+    });
+  const good = () => new Response(page({ title: "Lampe", rights: "Public Domain" }));
+  const load = (options = {}) => loadHmfPages(dir, objects, { gapMs: 0, sleep: async (ms) => void slept.push(ms), ...options });
+
+  beforeEach(() => {
+    dir = mkdtempSync(join(tmpdir(), "hmf-"));
+    writeFileSync(join(dir, HMF_CDX_FILE), gzipSync(cdx));
+    writeFileSync(join(dir, HMF_INDEX_FILE), JSON.stringify({ fetchedAt: "2026-12-19T10:00:00Z", source: "x", objects }));
+    asked.length = 0;
+    slept.length = 0;
+  });
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    rmSync(dir, { recursive: true, force: true });
+  });
+
+  it("knows coins by range and title together, and keeps the rest", () => {
+    expect(isCoin({ id: "28000", title: "½ Dukat 1602" })).toBe(true);
+    expect(isCoin({ id: "81277", title: "Ludwig I., 1Kupferpfennig, 1819" })).toBe(true);
+    expect(isCoin({ id: "85411", title: "Bayern, Herzog Albert I., 1353 - 1404" })).toBe(false);
+    expect(isCoin({ id: "33891", title: "Medaille zu 12 Dukaten auf die Wahl Ferdinands II." })).toBe(false);
+    expect(isCoin({ id: "72200", title: "Medaille auf die große Feuersbrunst" })).toBe(false);
+  });
+
+  it("takes the newest copies with status 200", () => {
+    const copies = captures(`k 2024 https://m.de/node/7 200 text/html 1 D\nk 2025 https://m.de/node/7 200 text/html 1 D\nk 2026 https://m.de/node/7 301 text/html 1 D`);
+    expect(copies.get("7")!.map((c) => c.timestamp)).toEqual(["2025", "2024"]);
+  });
+
+  it("loads each page once, skips coins and lists them, follows a move to another capture", async () => {
+    answer(() => new Response(null, { status: 302, headers: { location: "https://web.archive.org/web/20250101000000/https://m.de/node/1" } }), good);
+    expect(await load()).toMatchObject({ loaded: 2, failed: 0, remaining: 0 });
+    expect(asked).toHaveLength(3);
+    expect(asked[1]).toContain("/web/20250101000000id_/");
+    expect(JSON.parse(readFileSync(join(dir, HMF_SKIPPED_FILE), "utf8")).nummern).toEqual(["28000"]);
+    await load();
+    expect(asked).toHaveLength(3);
+    await load({ coins: true });
+    expect(asked).toHaveLength(4);
+  });
+
+  it("stops at the third 429 in a row and obeys Retry-After", async () => {
+    answer(() => new Response("", { status: 429, headers: { "retry-after": "3600" } }));
+    const report = await load({ minutes: 600 });
+    expect(report).toMatchObject({ loaded: 0, failed: 0, remaining: 2, stopped: "gedrosselt" });
+    expect(asked).toHaveLength(3);
+    expect(Math.max(...slept)).toBeGreaterThan(3_500_000);
+  });
+
+  it("does not wait past its time budget", async () => {
+    answer(() => new Response("", { status: 429 }));
+    expect(await load({ minutes: 5 })).toMatchObject({ remaining: 2, stopped: "zeit" });
+    expect(asked).toHaveLength(1);
+  });
+
+  it("gives an object up after three tries and never stores a wrong page", async () => {
+    answer(() => new Response("<h1>Fehler</h1>"));
+    await load();
+    await load();
+    expect(await load()).toMatchObject({ loaded: 0, failed: 2, remaining: 0, givenUp: 2 });
+    expect(existsSync(join(dir, HMF_PAGES_DIR, "91000.html.gz"))).toBe(false);
+  });
+
+  it("takes the newest German copy from Common Crawl, by byte range, once", async () => {
+    const line = (path: string, timestamp: string, status = "200") =>
+      JSON.stringify({ url: `https://historisches-museum-frankfurt.de/${path}`, status, timestamp, filename: "f.warc.gz", offset: "10", length: "5" });
+    const listing = [line("de/node/91000", "2024"), line("de/node/91000", "2025"), line("de/node/91000?language=en", "2026"), line("de/node/91001", "2025", "404")];
+    expect(crawlCopies(listing).get("91000")!.timestamp).toBe("2025");
+
+    mkdirSync(join(dir, "hmf-commoncrawl"));
+    writeFileSync(join(dir, "hmf-commoncrawl", "collinfo.json"), JSON.stringify([{ id: "CC-MAIN-2025-10" }, { id: "CC-MAIN-2026-10" }]));
+    const ranges: string[] = [];
+    vi.stubGlobal("fetch", async (url: string, init: RequestInit) => {
+      asked.push(url);
+      if (url.includes("-index?")) return new Response(listing.join("\n"));
+      ranges.push((init.headers as Record<string, string>).range!);
+      return new Response(gzipSync(`WARC/1.0\r\n\r\nHTTP/1.1 200 OK\r\n\r\n${page({ title: "Lampe" })}`), { status: 206 });
+    });
+    const run = () => loadFromCommonCrawl(dir, objects, { gapMs: 0 });
+    expect(await run()).toMatchObject({ loaded: 1, failed: 0, missing: 1, unanswered: [] });
+    expect(ranges).toEqual(["bytes=10-14"]);
+    await run();
+    expect(asked).toHaveLength(2);
+  });
+
+  it("names a crawl whose index broke off instead of taking it for empty", async () => {
+    mkdirSync(join(dir, "hmf-commoncrawl"));
+    writeFileSync(join(dir, "hmf-commoncrawl", "collinfo.json"), JSON.stringify([{ id: "CC-MAIN-2025-10" }]));
+    vi.stubGlobal("fetch", async () => new Response('{"url": "https://hist'));
+    expect((await loadFromCommonCrawl(dir, objects, { gapMs: 0 })).unanswered).toEqual(["CC-MAIN-2025-10"]);
+  });
+
+  it("shows dating, people, picture and rights in the search result", async () => {
+    mkdirSync(join(dir, HMF_PAGES_DIR));
+    writeFileSync(join(dir, HMF_PAGES_DIR, "91000.html.gz"), gzipSync(page({ title: "Lampe", first: ["um 1900"], rights: "Public Domain" })));
+    buildHmfDetails(dir);
+    expect(existsSync(join(dir, HMF_DETAILS_FILE))).toBe(true);
+    const res = await hmfAdapter.search({ name: "Erika Muster", limit: 5 }, { env: { dataDir: dir } as AnkaiEnv, signal: noSignal });
+    expect(res.basis).toBe("details:1");
+    expect(res.records).toHaveLength(1);
+    expect(res.records[0]).toMatchObject({
+      sourceId: "91000",
+      date: "um 1900",
+      reference: "Inv. X1, Online-Sammlung Nr. 91000",
+      matchedIn: "details",
+      image: { rights: "Public Domain" },
+    });
+    expect(res.records[0]!.facts).toContainEqual({ label: "Beteiligt", value: "Erika Muster" });
+  });
+});

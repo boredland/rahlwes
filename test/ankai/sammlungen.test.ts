@@ -57,7 +57,7 @@ describe("Historisches Museum Frankfurt object list", () => {
   });
 
   it("finds spelling variants and both apostrophes, best match first", () => {
-    const ids = (q: string) => searchHmf(objects, q).map((o) => o.id);
+    const ids = (q: string) => searchHmf(objects, q).map((h) => h.object.id);
     expect(ids("Rotschild")).toEqual(["91666", "91225"]);
     expect(ids("Göthe")).toEqual(["91750"]);
     expect(ids("muehlberg")).toEqual(["91747"]);
@@ -66,11 +66,11 @@ describe("Historisches Museum Frankfurt object list", () => {
 
   it("does not let a short name match every longer word that starts with it", () => {
     // "Frank" must not find Frankfurt; a short ending (Franken) is still a form of the word.
-    expect(searchHmf(objects, "Frank").map((o) => o.id)).toEqual(["80001"]);
+    expect(searchHmf(objects, "Frank").map((h) => h.object.id)).toEqual(["80001"]);
   });
 
   it("needs every query word", () => {
-    expect(searchHmf(objects, "Rothschild Umbau").map((o) => o.id)).toEqual(["91225"]);
+    expect(searchHmf(objects, "Rothschild Umbau").map((h) => h.object.id)).toEqual(["91225"]);
     expect(searchHmf(objects, "Leo Baeck")).toEqual([]);
   });
 

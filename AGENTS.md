@@ -511,6 +511,9 @@ the Gedenkbuch copy had never been loaded, and all of it read as "0 hits".
   two different names, not one.
 - The `suchabo` skill keeps the old state of a source that did not answer, so its new hits
   come out on the next good run. Do not "simplify" that into treating a failure as no change.
+- The object pages of the Historisches Museum Frankfurt (texts and HTML, read off Common
+  Crawl and the Internet Archive) live only in the skill's data folder. The museum says nothing about the rights to its
+  texts, so they belong neither in git nor on the site; tests use invented objects.
 - The Deutsche Digitale Bibliothek was removed on 2026-12-19 by the owner's decision.
 
 ## Newsletter consent is not a detail

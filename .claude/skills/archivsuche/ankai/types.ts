@@ -38,6 +38,12 @@ export interface ArchiveRecord {
   original?: { lang: string; title?: string; text?: string }
   /** Set when the hit came only from a guessed spelling (see `lib/hebrew.ts`). */
   guessedFrom?: string
+  /** Labelled values of an object that have no field of their own, in display order. */
+  facts?: { label: string; value: string }[]
+  /** A picture of the object and the line the source prints under it, verbatim. */
+  image?: { url: string; rights?: string }
+  /** Set when the title alone would not have matched; such a hit never outranks a title hit. */
+  matchedIn?: 'details'
   raw?: unknown
 }
 
@@ -66,6 +72,11 @@ export interface AdapterResult {
   route?: string
   /** Something the caller must know about a partial answer (one part failed, read cut short). */
   note?: string
+  /**
+   * What a local copy was searched on. When it changes, hits appear that are not new in the
+   * collection, and a saved search takes them over without reporting them.
+   */
+  basis?: string
 }
 
 /** What an adapter is handed: its settings and the signal that ends it at the timeout. */
@@ -144,6 +155,8 @@ export interface PerSourceStatus {
   cursor?: string
   route?: string
   note?: string
+  /** See `AdapterResult.basis`. */
+  basis?: string
   error?: string
 }
 

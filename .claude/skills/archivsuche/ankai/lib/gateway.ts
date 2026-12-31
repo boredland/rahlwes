@@ -86,6 +86,7 @@ export async function fanOut(
         cursor: result.cursor,
         route: result.route,
         note: result.note,
+        basis: result.basis,
       };
       if (result.cursor) nextCursors[adapter.id] = result.cursor;
       byAdapter.push({ records: result.records });

@@ -5,7 +5,7 @@
 
 import { parseArgs } from 'node:util'
 import { readFileSync } from 'node:fs'
-import { catalog, environment, importGedenkbuch, loadGedenkbuch, refreshHmf, search, wayback } from './archivsuche.mjs'
+import { catalog, environment, importGedenkbuch, loadGedenkbuch, loadHmfDetailPages, rebuildHmfDetails, refreshHmf, search, wayback } from './archivsuche.mjs'
 
 const usage = `Aufruf:
   node search.mjs --quellen                       verfügbare Quellen anzeigen
@@ -14,6 +14,10 @@ const usage = `Aufruf:
                   [--liste namen.txt]            (ein Begriff je Zeile; * erlaubt; 10 s Pause dazwischen)
   node search.mjs gedenkbuch-import <datei.csv>   CSV-Export des Gedenkbuchs einlesen
   node search.mjs hmf-aktualisieren               Objektliste des Historischen Museums neu laden
+  node search.mjs hmf-details-laden               Angaben zu den Objekten aus Common Crawl nachladen (fortsetzbar)
+                  [--minuten 100] [--muenzen]    --muenzen: auch die Münzen
+                  [--wayback]                    was dort fehlt, sehr langsam aus dem Internet Archive
+  node search.mjs hmf-details-lesen               schon geladene Objektseiten neu auswerten, ohne Netz
   node search.mjs wayback <adresse> [--limit 20]  Kopien einer Webseite im Internet Archive
 
 Optionen:
@@ -52,6 +56,9 @@ const { values, positionals } = parseArgs({
     kartei: { type: 'boolean' },
     daten: { type: 'string' },
     liste: { type: 'string' },
+    minuten: { type: 'string' },
+    muenzen: { type: 'boolean' },
+    wayback: { type: 'boolean' },
     help: { type: 'boolean', short: 'h' },
   },
 })
@@ -104,6 +111,30 @@ if (positionals[0] === 'hmf-aktualisieren') {
   const count = await refreshHmf(env)
   console.log(`${count} Objekte des Historischen Museums Frankfurt eingelesen.`)
   process.exit(count ? 0 : 1)
+}
+
+if (positionals[0] === 'hmf-details-laden') {
+  const r = await loadHmfDetailPages(
+    {
+      minutes: Number(values.minuten) || 100,
+      coins: values.muenzen,
+      wayback: values.wayback,
+      onProgress: (line) => console.log(`${new Date().toISOString()} ${line}`),
+    },
+    env,
+  )
+  console.log(`${r.loaded} Seiten geladen, ${r.failed} Versuche fehlgeschlagen.`)
+  if (values.wayback) console.log(`${r.remaining} Objekte offen, ${r.givenUp} aufgegeben.`)
+  else console.log(`${r.missing} Objekte gibt es bei Common Crawl nicht.${r.unanswered.length ? ` Ohne Antwort: ${r.unanswered.join(', ')}.` : ''}`)
+  if (r.stopped) console.log(`Angehalten: ${r.stopped}. Derselbe Befehl macht dort weiter.`)
+  console.log(`Angaben zu ${r.details} Objekten durchsuchbar.`)
+  process.exit(r.stopped && r.stopped !== 'zeit' ? 1 : 0)
+}
+
+if (positionals[0] === 'hmf-details-lesen') {
+  const r = rebuildHmfDetails(env)
+  console.log(`Angaben zu ${r.details} Objekten durchsuchbar.${r.unreadable.length ? ` Nicht lesbar: ${r.unreadable.join(', ')}` : ''}`)
+  process.exit(0)
 }
 
 if (positionals[0] === 'wayback') {
@@ -219,6 +250,8 @@ function printRecord(r) {
     (r.death?.date || r.death?.place) && `† ${[r.death.date, r.death.place].filter(Boolean).join(' ')}`,
   ].filter(Boolean)
   if (meta.length) console.log(`  ${meta.map(oneLine).join(' · ')}`)
+  if (r.facts?.length) console.log(`  ${r.facts.map((f) => `${f.label}: ${oneLine(f.value)}`).join(' · ')}`)
+  if (r.image) console.log(`  [Bild](${r.image.url}), Rechteangabe: ${r.image.rights ? oneLine(r.image.rights) : 'keine'}`)
   const text = r.preview ?? r.accessNote
   if (text) console.log(`  > ${oneLine(text).slice(0, 300)}`)
   if (r.guessedFrom) console.log(`  (nur über die geratene Schreibweise ${r.guessedFrom} gefunden)`)

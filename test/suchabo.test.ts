@@ -182,4 +182,23 @@ describe("suchabo", () => {
     expect(res.out).toMatch(/Die Suche konnte nicht laufen: 401/);
     expect(readFileSync(store, "utf8")).toBe(before);
   });
+
+  it("does not report old objects as new when a source starts searching more data about them", async () => {
+    const at = (basis: string | undefined, n: number) => ({ ...ok(n), basis });
+    answers({ start: page({ ehri: at(undefined, 1) }, [hit("ehri", "1", "Titel")]) });
+    await watch("speichern", "--name", "F", "--begriff", "Fleisch", "--quellen", "ehri");
+    await watch("pruefen");
+
+    answers({ start: page({ ehri: at("details:4000", 2) }, [hit("ehri", "1", "Titel"), hit("ehri", "2", "Nur im Detail")]) });
+    const wider = await watch("pruefen");
+    expect(wider.out).toMatch(/mehr Angaben zu den Objekten; 1 dadurch gefundene Treffer übernommen/);
+    expect(wider.out).not.toMatch(/Neue Treffer/);
+
+    answers({
+      start: page({ ehri: at("details:4000", 3) }, [hit("ehri", "1", "Titel"), hit("ehri", "2", "Nur im Detail"), hit("ehri", "3", "Neu")]),
+    });
+    const later = await watch("pruefen");
+    expect(later.out).toMatch(/Neue Treffer \(1\)/);
+    expect(later.out).toMatch(/\[Neu\]/);
+  });
 });

@@ -128,7 +128,7 @@ async function runSearch(search) {
       const before = sources[id]
       // A source that fails on a later page has not been searched completely.
       if (!answered) sources[id] = { ok: false, state: status.state ?? 'unreachable', error: status.error }
-      else if (!before) sources[id] = { ok: true, total: status.total }
+      else if (!before) sources[id] = { ok: true, total: status.total, basis: status.basis }
     }
     for (const record of data.results ?? []) {
       if (sources[record.source]?.ok === false) continue
@@ -286,15 +286,23 @@ if (command === 'liste') {
       const before = search.stand[source]
       if (!before) {
         lines.push(`- ${name}: Ausgangsstand gesetzt, ${ids.length} Treffer vorhanden (nicht als neu gezählt).`)
-        search.stand[source] = { geprueft: now, ids: ids.sort() }
+        search.stand[source] = { geprueft: now, ids: ids.sort(), basis: status.basis }
         continue
       }
       const known = new Set(before.ids)
       const added = ids.filter((k) => !known.has(k))
-      fresh.push(...added.map((k) => result.hits.get(k)))
-      lines.push(`- ${name}: ${added.length ? `${added.length} neu` : 'nichts Neues'} (${ids.length} Treffer)`)
+      // More data about the same objects makes old ones match for the first time. A state saved
+      // before there was a `basis` counts as changed too.
+      if (status.basis !== before.basis && added.length) {
+        lines.push(
+          `- ${name}: durchsucht jetzt mehr Angaben zu den Objekten; ${added.length} dadurch gefundene Treffer übernommen, nicht als neu gezählt (${ids.length} Treffer)`,
+        )
+      } else {
+        fresh.push(...added.map((k) => result.hits.get(k)))
+        lines.push(`- ${name}: ${added.length ? `${added.length} neu` : 'nichts Neues'} (${ids.length} Treffer)`)
+      }
       // Union, not replacement: a hit that drops out of a page and comes back is not new.
-      search.stand[source] = { geprueft: now, ids: [...new Set([...before.ids, ...ids])].sort() }
+      search.stand[source] = { geprueft: now, ids: [...new Set([...before.ids, ...ids])].sort(), basis: status.basis }
     }
 
     console.log(lines.join('\n'))

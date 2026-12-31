@@ -146,8 +146,16 @@ function fieldScore(token: string, fieldWords: string[]): number {
 export function rankAcrossSources(q: PersonQuery, buckets: ArchiveRecord[][]): ArchiveRecord[] {
   const name = nameTokens(q);
   const keywords = keywordTokens(q);
-  const scored = buckets.flatMap((records) =>
-    records.map((record, rank) => ({ record, rank, score: scoreRecord(name, keywords, record) })),
-  );
+  const scored = buckets.flatMap((records) => {
+    // The source found title hits by spellings this score does not know (Göthe/Goethe), so its
+    // own order decides between a title hit and one that matched only in the details.
+    let lowest = Infinity;
+    return records.map((record, rank) => {
+      const own = scoreRecord(name, keywords, record);
+      if (record.matchedIn === "details") return { record, rank, score: Math.min(own, lowest) };
+      lowest = Math.min(lowest, own);
+      return { record, rank, score: own };
+    });
+  });
   return scored.sort((a, b) => b.score - a.score || a.rank - b.rank).map((x) => x.record);
 }
