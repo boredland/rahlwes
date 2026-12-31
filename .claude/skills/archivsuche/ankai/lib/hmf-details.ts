@@ -2,6 +2,8 @@ import { existsSync, readFileSync, renameSync, statSync, writeFileSync } from "n
 import { join } from "node:path";
 import { listDetails } from "./hmf-commoncrawl.ts";
 import { loadedIds, readPage } from "./hmf-load.ts";
+import { HMF_INDEX_FILE, type HmfIndex } from "./hmf.ts";
+import { metahubDetails } from "./hmf-metahub.ts";
 import { type ManuscriptEntry, manuscriptDetails } from "./hmf-reiffenstein.ts";
 
 /**
@@ -48,7 +50,15 @@ export interface HmfDetails {
   /** Entries of Reiffenstein's manuscript that the museum put this drawing to. */
   manuscript?: ManuscriptEntry[];
   /** Where the values come from when the object's own page is missing. */
-  sources?: { name: string; url: string }[];
+  sources?: HmfSource[];
+}
+
+export interface HmfSource {
+  name: string;
+  url: string;
+  license?: string;
+  /** Matched by title, not by number; allowed for METAhub only (`hmf-metahub.ts`). */
+  byTitle?: true;
 }
 
 export interface HmfDetailsIndex {
@@ -264,7 +274,8 @@ function merged(a: HmfDetails, b: HmfDetails): HmfDetails {
 /**
  * Reads every page on disk and writes the index the search uses. No network. An object whose
  * page is missing gets what other sources say about its old number (`hmf-reiffenstein.ts`, the
- * lists in `hmf-commoncrawl.ts`); a loaded page is never mixed with them.
+ * lists in `hmf-commoncrawl.ts`) or, from METAhub alone, about its title; a loaded page is never
+ * mixed with them.
  */
 export function buildHmfDetails(dataDir: string): { index: HmfDetailsIndex; unreadable: string[] } {
   const pages = new Map<string, ParsedPage>();
@@ -277,6 +288,9 @@ export function buildHmfDetails(dataDir: string): { index: HmfDetailsIndex; unre
   const words = vocabulary(pages.values());
   const objects = new Map([...pages].map(([id, page]) => [id, settle(page, words)]));
   const others = manuscriptDetails(dataDir);
+  const listFile = join(dataDir, HMF_INDEX_FILE);
+  const listed = existsSync(listFile) ? (JSON.parse(readFileSync(listFile, "utf8")) as HmfIndex).objects : [];
+  for (const [id, d] of metahubDetails(dataDir, listed)) if (!others.has(id)) others.set(id, d);
   for (const [id, d] of listDetails(dataDir)) {
     const known = others.get(id);
     others.set(id, known ? merged(known, d) : d);

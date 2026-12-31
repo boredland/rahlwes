@@ -134,13 +134,13 @@ if (positionals[0] === 'hmf-details-laden') {
   if (r.manuscript.failed.length) console.log(`Nicht geladen: Manuskript Band ${r.manuscript.failed.join(', ')}.`)
   if (r.stopped) console.log(`Angehalten: ${r.stopped}. Derselbe Befehl macht dort weiter.`)
   if (r.refused) console.log(`Antwort des Internet Archive: ${r.refused}\nNicht erneut versuchen, erst mit dem Archiv klären.`)
-  console.log(`Angaben zu ${r.details} Objekten durchsuchbar, ${r.open} Nicht-Münzen ohne Angaben.`)
+  console.log(`Angaben zu ${r.details} Objekten durchsuchbar, ${r.open} Nicht-Münzen offen (hmf-offen.json).`)
   process.exit(r.stopped && r.stopped !== 'zeit' ? 1 : 0)
 }
 
 if (positionals[0] === 'hmf-details-lesen') {
   const r = await rebuildHmfDetails(env)
-  console.log(`Angaben zu ${r.details} Objekten durchsuchbar, ${r.open} Nicht-Münzen ohne Angaben.${r.unreadable.length ? ` Nicht lesbar: ${r.unreadable.join(', ')}` : ''}`)
+  console.log(`Angaben zu ${r.details} Objekten durchsuchbar, ${r.open} Nicht-Münzen offen (hmf-offen.json).${r.unreadable.length ? ` Nicht lesbar: ${r.unreadable.join(', ')}` : ''}`)
   process.exit(0)
 }
 

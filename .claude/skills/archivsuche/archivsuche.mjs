@@ -85,7 +85,7 @@ export async function refreshHmf(env = environment()) {
  */
 export async function loadHmfDetailPages({ wayback: fromWayback, ...options } = {}, env = environment()) {
   const { objects } = await loadHmfIndex(env.dataDir)
-  // The Internet Archive agreed only to the pages about which nothing else is known.
+  // The Internet Archive agreed only to the pages no source has under their number.
   const open = fromWayback ? openObjects(objects, loadHmfDetails(env.dataDir)).map((o) => o.id) : undefined
   const report = fromWayback
     ? await loadHmfPages(env.dataDir, objects, { ...options, coins: false, ids: open })
@@ -94,9 +94,11 @@ export async function loadHmfDetailPages({ wayback: fromWayback, ...options } = 
   return { ...report, manuscript, ...(await rebuildHmfDetails(env)) }
 }
 
-const openObjects = (objects, index) => objects.filter((o) => !isCoin(o) && !index.objects[o.id])
+// An object known only by its title stays open: its own page is still missing.
+const openObjects = (objects, index) =>
+  objects.filter((o) => !isCoin(o) && (!index.objects[o.id] || index.objects[o.id].sources?.some((s) => s.byTitle)))
 
-/** Reads the pages on disk again, without any request, and lists the objects still without details. */
+/** Reads the pages on disk again, without any request, and lists the objects still open. */
 export async function rebuildHmfDetails(env = environment()) {
   const { index, unreadable } = buildHmfDetails(env.dataDir)
   const open = openObjects((await loadHmfIndex(env.dataDir)).objects, index)

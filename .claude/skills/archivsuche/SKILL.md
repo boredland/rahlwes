@@ -141,9 +141,9 @@ mehr als 20 Objekten steht (etwa der über Reiffensteins Sammlung), wird angezei
 durchsucht.
 
 - **Nicht jedes Objekt hat weitere Angaben.** Stand 2026-12-31: 3.066 von 14.708 haben die
-  Angaben ihrer eigenen Objektseite, 631 weitere Nicht-Münzen wenigstens einen Teil aus zwei
-  anderen Quellen (nächster Punkt), 410 Nicht-Münzen nur den Kurztitel (Liste in
-  `hmf-offen.json`). Fast alle Münzen sind absichtlich ausgelassen: 10.658 nach Nummernbereich
+  Angaben ihrer eigenen Objektseite, 652 weitere Nicht-Münzen wenigstens einen Teil aus drei
+  anderen Quellen (nächster Punkt), 389 Nicht-Münzen nur den Kurztitel. `hmf-offen.json` führt 410:
+  diese 389 und die 21 aus METAhub, deren eigene Seite ebenfalls noch fehlt. Fast alle Münzen sind absichtlich ausgelassen: 10.658 nach Nummernbereich
   und Titel (Liste in `hmf-uebersprungen.json`); ein kleiner Teil davon trägt Bereich oder
   Beteiligte aus den Listen. Eine Suche nach Künstler, Jahr oder Inventarnummer ohne Treffer
   heißt hier also **nicht**, dass das Museum nichts hat; sag das dazu.
@@ -154,8 +154,16 @@ durchsucht.
     Ort. Das Museum schreibt selbst, dass Zuordnungsfehler möglich sind. Wer das Blatt gezeichnet
     hat, steht dort nicht: Einige sind von anderen als Reiffenstein, also nicht ergänzen.
   - *Übersichtsliste der früheren Online-Sammlung* (Common Crawl): nur Bereich oder Beteiligte.
-  Beide Quellen führen die alte Objektnummer; über den Titel wird nie zugeordnet. Eine Lizenz
-  nennt keine von beiden: Für die Texte gilt dasselbe wie unten für die Beschreibungen.
+  - *METAhub Frankfurt* (21 Objekte zur Judengasse, Texte CC-BY-SA 3.0): Inventarnummer,
+    Beteiligte, Datierung, Ort, Material und Beschreibung. **Nur hier** ist über den Titel
+    zugeordnet, weil METAhub die alte Objektnummer nicht führt: wörtlich gleich und in beiden
+    Listen einmalig. Gegenprobe an 141 Objekten mit eigener Seite: 141-mal stimmte die
+    Inventarnummer. Sag bei diesen Treffern dazu, dass die Zuordnung über den Titel läuft. Zwei
+    passende Einträge (72038, 72247) widersprechen sich selbst und sind nicht übernommen.
+
+  Die ersten beiden Quellen führen die alte Objektnummer; für sie und jede weitere Quelle ist eine
+  Zuordnung über den Titel verboten. Eine Lizenz nennen sie nicht: Für ihre Texte gilt dasselbe
+  wie unten für die Beschreibungen.
 - **„Beteiligt“ heißt nicht „Urheber“.** Die alte Datenbank führte auch Städte und Fürsten als
   „Autor/in“; diese Rolle zeigt die Suche deshalb nicht. Andere Rollen (Fotograf/in,
   Verleger/in) stehen in Klammern.
@@ -180,14 +188,12 @@ Welche Seiten ein Durchgang hält, liest das Skript aus den veröffentlichten In
 Suchserver von Common Crawl verschwieg die Hälfte. Am 2026-12-31 geprüft und für die fehlenden
 Objekte ohne Ergebnis: die Durchgänge von 2008 bis 2019 und 2026, alle Subdomains, Wikimedia
 Commons, Wikidata und museum-digital. Arquivo.pt und das UK Government Web Archive verbieten
-automatische Abrufe in ihrer robots.txt. METAhub Frankfurt (CC-BY-SA 3.0) führt gut 200 Objekte des Museums
-mit Inventarnummer, aber ohne die alte Objektnummer; die Daten liegen ungenutzt in
-`hmf-metahub.jsonl`, weil nur der Titel sie verbinden würde.
+automatische Abrufe in ihrer robots.txt.
 
 Common Crawl ist ein öffentliches Archiv für den Massenabruf und kommt deshalb zuerst. Das
 Internet Archive hat diesen Anschluss am 2026-12-30 als Bot-Verkehr gesperrt und danach auf
 Anfrage erlaubt, die übrigen Seiten **einmal** langsam zu laden (rund 620 angefragt).
-`--wayback` lädt deshalb nur Nicht-Münzen ganz ohne Angaben, jede einmal, einen Abruf alle
+`--wayback` lädt deshalb nur die Objekte aus `hmf-offen.json`, jedes einmal, einen Abruf alle
 30 s, und hält bei der ersten Ablehnung an; ihr Wortlaut steht in der Ausgabe und in
 `hmf-laden.json`. So geschah es am 2026-12-31 beim ersten Abruf (429, Code N15): Die Sperre war
 trotz der Zusage noch aktiv, geladen ist nichts. Dann nicht erneut versuchen, sondern mit dem Archiv klären, erst danach mit

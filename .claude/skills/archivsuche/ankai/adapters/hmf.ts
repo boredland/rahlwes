@@ -1,10 +1,15 @@
-import { loadHmfDetails, type HmfDetails, type HmfPerson } from "../lib/hmf-details.ts";
+import { loadHmfDetails, type HmfDetails, type HmfPerson, type HmfSource } from "../lib/hmf-details.ts";
 import { type HmfObject, loadHmfIndex, searchHmf } from "../lib/hmf.ts";
 import { excerpt } from "../lib/text.ts";
 import { SourceUnavailable } from "../lib/unavailable.ts";
 import type { AdapterResult, ArchiveAdapter, ArchiveRecord, Ctx, PersonQuery } from "../types.ts";
 
 const person = (p: HmfPerson) => (p.role ? `${p.name} (${p.role})` : p.name);
+
+const source = (s: HmfSource) => {
+  const notes = [s.byTitle && "Zuordnung über den gleichen Titel", s.license].filter(Boolean).join("; ");
+  return `${s.name}${notes && ` (${notes})`}, ${s.url}`;
+};
 
 /** The museum's own site is gone; `/web/2025/` leads to the archived picture nearest that year. */
 const archived = (address: string) => `https://web.archive.org/web/2025/${address}`;
@@ -42,7 +47,7 @@ function toRecord(o: HmfObject, d: HmfDetails | undefined, inTitle: boolean, lis
     ["Eigentum laut Seite", d.owner],
     ["Reiffensteins Manuskript", d.manuscript?.map((m) => [m.where, m.heading].filter(Boolean).join(": ")).join("; ")],
     ["Nicht zugeordnet", d.unclear?.join("; ")],
-    ["Angaben aus", d.sources?.map((s) => `${s.name}, ${s.url}`).join("; ")],
+    ["Angaben aus", d.sources?.map(source).join("; ")],
   ];
   record.facts = facts.flatMap(([label, value]) => (value ? [{ label, value }] : []));
   if (d.image) record.image = { url: archived(d.image), rights: d.rights };

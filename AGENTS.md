@@ -515,7 +515,11 @@ the Gedenkbuch copy had never been loaded, and all of it read as "0 hits".
   Crawl and the Internet Archive) live only in the skill's data folder. The museum says nothing about the rights to its
   texts, so they belong neither in git nor on the site; tests use invented objects.
   Objects whose page is missing take values from other sources only by the old object number or
-  the inventory number, never by title, and name the source (`hmf-reiffenstein.ts`).
+  the inventory number, never by title, and name the source (`hmf-reiffenstein.ts`). METAhub Frankfurt is the one exception
+  (owner, 2026-12-31): it has no old number, so a title that is the same to the letter and stands once in both lists
+  counts there. Checked on 141 objects whose own page is loaded, the inventory number was right 141 times. Read a new
+  match by hand and leave it out when the entry contradicts itself (`CONTRADICTORY` in `hmf-metahub.ts`). Such an object stays in
+  `hmf-offen.json`, because its own page is still missing.
 - The Deutsche Digitale Bibliothek was removed on 2026-12-19 by the owner's decision.
 
 ## Newsletter consent is not a detail

@@ -7,6 +7,7 @@ import { hmfAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/hmf"
 import { HMF_DETAILS_FILE, buildHmfDetails, parseHmfPage, settle, vocabulary } from "../../.claude/skills/archivsuche/ankai/lib/hmf-details";
 import { HMF_CDX_FILE, HMF_PAGES_DIR, HMF_SKIPPED_FILE, captures, isCoin, loadHmfPages } from "../../.claude/skills/archivsuche/ankai/lib/hmf-load";
 import { crawlCopies, crawlIndex, listCopies, loadFromCommonCrawl, parseList } from "../../.claude/skills/archivsuche/ankai/lib/hmf-commoncrawl";
+import { METAHUB_DIR, METAHUB_LIST } from "../../.claude/skills/archivsuche/ankai/lib/hmf-metahub";
 import { REIFFENSTEIN_DIR, parseManuscript } from "../../.claude/skills/archivsuche/ankai/lib/hmf-reiffenstein";
 import { HMF_INDEX_FILE, searchHmf } from "../../.claude/skills/archivsuche/ankai/lib/hmf";
 import { rankAcrossSources } from "../../.claude/skills/archivsuche/ankai/lib/relevance";
@@ -393,6 +394,43 @@ describe("HMF data folder", () => {
     expect(res.records[0]!.date).toBeUndefined();
     expect(res.records[0]!.preview).toMatch(/^Reiffensteins Manuskript zum Ort: /);
     expect(res.records[0]!.facts!.map((f) => f.label)).toContain("Angaben aus");
+  });
+
+  it("matches METAhub by title only where it is the same and stands once in either list", async () => {
+    const titles = ["Vase", "Krug", "Krug", "Teller", "Kanne"];
+    const listed = titles.map((title, i) => ({ id: String(91000 + i), title, url: "u" }));
+    writeFileSync(join(dir, HMF_INDEX_FILE), JSON.stringify({ fetchedAt: "2026-12-19T10:00:00Z", source: "x", objects: listed }));
+    const metahub = ["Vase", "Krug", "Teller", "Teller", "Kanne, blau"];
+    writeFileSync(
+      join(dir, METAHUB_LIST),
+      metahub.map((Titel, i) => JSON.stringify({ url: `https://meta.test/${i}`, fields: { Titel } })).join("\n"),
+    );
+    mkdirSync(join(dir, METAHUB_DIR));
+    const item = (label: string, value: string) =>
+      `<span class="object-metadata__item-title">${label}</span> <span class="object-metadata__item-subtitle">${value}</span>`;
+    const store = (id: string, title: string) =>
+      writeFileSync(
+        join(dir, METAHUB_DIR, `${id}.html.gz`),
+        gzipSync(
+          `<div class="richtext richtext--regular"><p>Ein Gefäß.</p></div>${item("Titel", title)}${item("Inventarnummer", "X5")}` +
+            `${item("Ku\u0308nstler(in) / Hersteller(in)", "Erika Muster")}${item("Datierung", "um 1900")}` +
+            `${item("Objektbezeichnung", "Unbekannt")}${item("Institution", "Historisches Museum Frankfurt")}`,
+        ),
+      );
+    store("91000", "Vase");
+    store("91001", "Krug");
+    store("91003", "Teller");
+    store("91004", "Kanne, blau");
+    const { objects: built } = buildHmfDetails(dir).index;
+    expect(Object.keys(built)).toEqual(["91000"]);
+    expect(built["91000"]).toMatchObject({ inventory: "X5", date: "um 1900", people: [{ name: "Erika Muster" }], text: "Ein Gefäß." });
+    expect(built["91000"]!.type).toBeUndefined();
+
+    const res = await hmfAdapter.search({ name: "Erika Muster", limit: 5 }, { env: { dataDir: dir } as AnkaiEnv, signal: noSignal });
+    expect(res.records[0]!.facts).toContainEqual({
+      label: "Angaben aus",
+      value: "METAhub Frankfurt (Zuordnung über den gleichen Titel; Texte CC-BY-SA 3.0), https://meta.test/0",
+    });
   });
 
   it("shows dating, people, picture and rights in the search result", async () => {
