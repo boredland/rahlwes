@@ -59,7 +59,7 @@ node $K bild MFKL-H0165 36                # Kartenbild als JPEG, Pfad wird ausge
    - **mittel**: NARA-Text, Name genau gelesen, Felder ungeprüft;
    - **niedrig**: NARA-Text, Name nur ähnlich.
 
-   Schick ihr das Bild mit `telegram-bild`, wenn sie es sehen möchte.
+   Schick ihr das Bild mit `orca bot reply --file`, wenn sie es sehen möchte.
 
 ## Grenzen (getestet im Dezember 2026)
 

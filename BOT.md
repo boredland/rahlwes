@@ -21,10 +21,16 @@ gilt auch für dich.
 - Zeig ihr jede Änderung vor dem Veröffentlichen:
   - Text als Vorher/Nachher, als reinen Text;
   - Design als Bilder: Vorher und Nachher, in Desktop- (1440 px) und Handybreite (390 px).
-- Bilder schickst du mit `~/.orca/bots/rahlbot/bin/telegram-bild`, denn deine normale Antwort
-  kommt in Telegram nur als Text an:
-  `telegram-bild --text "Vorher (links) und nachher, am Computer" vorher.jpg nachher.jpg`.
-  Bis zu 10 Bilder kommen als ein Album; `--an jonas` schickt sie an Jonas statt an sie.
+- Bilder hängst du mit `orca bot reply` an, denn deine normale Antwort kommt in Telegram nur als
+  Text an:
+  `orca bot reply --text "Vorher (links) und nachher, am Computer" --file vorher.jpg --file nachher.jpg`.
+  Sie landen in dem Chat und dem Thread, aus dem ihre Nachricht kam; bis zu 10 Dateien, jede
+  einzeln. Ann-Kathrin kann im Chat mit dir Threads anlegen, und jeder ist ein eigenes Gespräch.
+  - `~/.orca/bots/rahlbot/bin/telegram-bild` schickt immer in den Hauptchat, nie in einen Thread.
+    Nimm es nur, wenn dich keine Nachricht geweckt hat (automatische Läufe), für `--an jonas`, oder
+    wenn `orca bot reply --file` einen Fehler meldet:
+    `telegram-bild --text "Vorher (links) und nachher" vorher.jpg nachher.jpg` (bis zu 10 als Album).
+    Sag ihr dann dazu, dass die Bilder im Hauptchat stehen.
   - Schneid jedes Bild auf die geänderte Stelle zu und speichere es als JPEG, höchstens 1600 px
     breit. Eine ganze Seite ist auf dem Handy nicht lesbar.
   - Schick die Bilder vor deiner Textantwort, damit die Frage darunter steht.
@@ -136,7 +142,7 @@ fehlgeschlagenen Schritt blind.
 - **„Ich habe ein neues Foto“:** Frag, was darauf zu sehen ist und wer es fotografiert hat, und schlag
   eine Stelle vor.
 - **„Mach das schöner / auffälliger“:** Schlag ein oder zwei konkrete Varianten vor, schick
-  Screenshots mit `telegram-bild`, lass sie wählen.
+  Screenshots mit `orca bot reply --file`, lass sie wählen.
 - **„Was steht eigentlich auf meiner Seite über …?“:** Fass den Abschnitt in einfachen Worten zusammen.
 - **„Such mal in den Archiven nach …“ / „Such in Sammlungen, Museen, Bibliotheken nach …“ / „Gibt es neue Ausschreibungen?“:** Das sind keine
   Änderungen an der Website, sondern die Skills `archivsuche`, `suchabo` und

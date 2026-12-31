@@ -58,5 +58,5 @@ node $I zurueckgeben <id>                         # zurück, geholte Seiten werd
 - Ist ein Buch verliehen („Gerade nicht leihbar“), sag es und frag, ob du es später versuchen
   sollst. Auf die Warteliste setzt das Skript nicht.
 - Seiten liegen in `~/.orca/bots/rahlbot/ia-leihen/seiten/<id>/` (anderer Ort über `IA_SEITEN`).
-  Schick Ann-Kathrin ein Seitenbild nur, wenn sie die Stelle sehen will, mit `telegram-bild`,
+  Schick Ann-Kathrin ein Seitenbild nur, wenn sie die Stelle sehen will, mit `orca bot reply --file`,
   einzelne Seiten, kein ganzes Kapitel.
