@@ -514,6 +514,8 @@ the Gedenkbuch copy had never been loaded, and all of it read as "0 hits".
 - The object pages of the Historisches Museum Frankfurt (texts and HTML, read off Common
   Crawl and the Internet Archive) live only in the skill's data folder. The museum says nothing about the rights to its
   texts, so they belong neither in git nor on the site; tests use invented objects.
+  Objects whose page is missing take values from other sources only by the old object number or
+  the inventory number, never by title, and name the source (`hmf-reiffenstein.ts`).
 - The Deutsche Digitale Bibliothek was removed on 2026-12-19 by the owner's decision.
 
 ## Newsletter consent is not a detail

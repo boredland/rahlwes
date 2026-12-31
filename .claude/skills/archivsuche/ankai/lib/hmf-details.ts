@@ -1,6 +1,8 @@
 import { existsSync, readFileSync, renameSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { listDetails } from "./hmf-commoncrawl.ts";
 import { loadedIds, readPage } from "./hmf-load.ts";
+import { type ManuscriptEntry, manuscriptDetails } from "./hmf-reiffenstein.ts";
 
 /**
  * What the archived object pages say beyond the short title. The pages print most values without
@@ -43,6 +45,10 @@ export interface HmfDetails {
   /** The line under the picture, verbatim. It speaks of the picture, not of the texts. */
   rights?: string;
   unclear?: string[];
+  /** Entries of Reiffenstein's manuscript that the museum put this drawing to. */
+  manuscript?: ManuscriptEntry[];
+  /** Where the values come from when the object's own page is missing. */
+  sources?: { name: string; url: string }[];
 }
 
 export interface HmfDetailsIndex {
@@ -51,13 +57,13 @@ export interface HmfDetailsIndex {
 }
 
 const ENTITIES: Record<string, string> = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " " };
-const decode = (s: string) =>
+export const decode = (s: string) =>
   s.replace(/&(#x[\da-f]+|#\d+|\w+);/gi, (whole, code: string) => {
     if (code[0] !== "#") return ENTITIES[code.toLowerCase()] ?? whole;
     const n = code[1]?.toLowerCase() === "x" ? parseInt(code.slice(2), 16) : Number(code.slice(1));
     return n > 0 && n <= 0x10ffff ? String.fromCodePoint(n) : whole;
   });
-const text = (html: string) =>
+export const text = (html: string) =>
   decode(html.replace(/<[^>]*>/g, " "))
     .replace(/\s+/g, " ")
     .trim();
@@ -250,7 +256,16 @@ export function settle({ details, loose }: ParsedPage, words: Vocabulary): HmfDe
   return d;
 }
 
-/** Reads every page on disk and writes the index the search uses. No network. */
+/** Fields of a second source fill gaps only; both are named. */
+function merged(a: HmfDetails, b: HmfDetails): HmfDetails {
+  return { ...b, ...a, sources: [...(a.sources ?? []), ...(b.sources ?? [])] };
+}
+
+/**
+ * Reads every page on disk and writes the index the search uses. No network. An object whose
+ * page is missing gets what other sources say about its old number (`hmf-reiffenstein.ts`, the
+ * lists in `hmf-commoncrawl.ts`); a loaded page is never mixed with them.
+ */
 export function buildHmfDetails(dataDir: string): { index: HmfDetailsIndex; unreadable: string[] } {
   const pages = new Map<string, ParsedPage>();
   const unreadable: string[] = [];
@@ -260,10 +275,14 @@ export function buildHmfDetails(dataDir: string): { index: HmfDetailsIndex; unre
     else unreadable.push(id);
   }
   const words = vocabulary(pages.values());
-  const index: HmfDetailsIndex = {
-    builtAt: new Date().toISOString(),
-    objects: Object.fromEntries([...pages].map(([id, page]) => [id, settle(page, words)])),
-  };
+  const objects = new Map([...pages].map(([id, page]) => [id, settle(page, words)]));
+  const others = manuscriptDetails(dataDir);
+  for (const [id, d] of listDetails(dataDir)) {
+    const known = others.get(id);
+    others.set(id, known ? merged(known, d) : d);
+  }
+  for (const [id, d] of others) if (!objects.has(id)) objects.set(id, d);
+  const index: HmfDetailsIndex = { builtAt: new Date().toISOString(), objects: Object.fromEntries(objects) };
   const file = join(dataDir, HMF_DETAILS_FILE);
   writeFileSync(`${file}.tmp`, JSON.stringify(index));
   renameSync(`${file}.tmp`, file);

@@ -1,6 +1,7 @@
 import { appendFileSync, existsSync, mkdirSync, readFileSync, unlinkSync } from "node:fs";
 import { join } from "node:path";
 import { gunzipSync, gzipSync } from "node:zlib";
+import { decode, type HmfDetails, text } from "./hmf-details.ts";
 import type { HmfObject } from "./hmf.ts";
 import { HMF_PAGES_DIR, isCoin, isObjectPage, loadedIds, LOCK_FILE, LOG_FILE, pageFile, takeLock, write } from "./hmf-load.ts";
 
@@ -16,6 +17,8 @@ import { HMF_PAGES_DIR, isCoin, isObjectPage, loadedIds, LOCK_FILE, LOG_FILE, pa
 const INDEX_DIR = "hmf-commoncrawl";
 /** The collection went online in 2020 at the earliest and was gone by the crawl 2025-51. */
 const YEARS = /^CC-MAIN-(?:202[0-5])-/;
+/** The museum's own result lists by artist and by department, one JSON line per list read. */
+const LISTS_FILE = "listen.jsonl";
 const AGENT = { "user-agent": "archivsuche/1.0" };
 
 export interface CrawlCopy {
@@ -42,6 +45,72 @@ export function crawlCopies(lines: Iterable<string>): Map<string, CrawlCopy> {
   return best;
 }
 
+const LIST_FILTER = /[?&]field_term_os_(collection|object_artist)_tid=(\d+)/;
+
+/**
+ * Newest copy per result list that is narrowed to one artist or one department. Lists by keyword
+ * (`…_social_tags=`) look the same but show all 16,419 objects, so that filter did nothing and
+ * they are left out, as is the full-text search, which does not say where it found the word.
+ */
+export function listCopies(lines: Iterable<string>): Map<string, CrawlCopy> {
+  const best = new Map<string, CrawlCopy>();
+  for (const line of lines) {
+    if (!line.includes("/onlinesammlung?")) continue;
+    const copy = JSON.parse(line) as CrawlCopy;
+    const filter = LIST_FILTER.exec(copy.url);
+    if (!filter || copy.status !== "200" || copy.url.includes("combine=")) continue;
+    const key = `${filter[1]}=${filter[2]}&page=${/[?&]page=(\d+)/.exec(copy.url)?.[1] ?? 0}`;
+    const known = best.get(key);
+    if (!known || copy.timestamp > known.timestamp) best.set(key, copy);
+  }
+  return best;
+}
+
+export interface ObjectList {
+  field: "collection" | "artist";
+  value: string;
+  ids: string[];
+}
+
+/** What a result list was narrowed to, read off its own form, and the objects on it. */
+export function parseList(html: string, url: string): ObjectList | undefined {
+  const [, kind, tid] = LIST_FILTER.exec(url) ?? [];
+  const select = new RegExp(`<select[^>]*name="field_term_os_${kind}_tid"[^>]*>([\\s\\S]*?)</select>`).exec(html)?.[1];
+  const value = text(new RegExp(`value="${tid}" selected="selected">([^<]*)`).exec(select ?? "")?.[1] ?? "");
+  const from = html.indexOf("iart_online_sammlung");
+  const to = html.indexOf('class="result_count"', from);
+  if (!kind || !value || from < 0 || to < 0) return undefined;
+  const ids = [...html.slice(from, to).matchAll(/href="[^"]*\/node\/(\d+)[^"]*"/g)].map((m) => m[1]!);
+  return { field: kind === "collection" ? "collection" : "artist", value, ids: [...new Set(ids)] };
+}
+
+/** The lists sort by family name ("Schütz, Christian Georg d.Ä."); the object pages do not. */
+const firstNameFirst = (name: string) => name.replace(/^([^,]+), ([^,]+)$/, "$2 $1");
+
+/** Artist and department per object, from the lists on disk. */
+export function listDetails(dataDir: string): Map<string, HmfDetails> {
+  const found = new Map<string, HmfDetails>();
+  const file = join(dataDir, INDEX_DIR, LISTS_FILE);
+  if (!existsSync(file)) return found;
+  for (const line of readFileSync(file, "utf8").split("\n")) {
+    if (!line) continue;
+    const { list, url } = JSON.parse(line) as { list?: ObjectList; url: string };
+    if (!list || list.value === "Kein Eintrag") continue;
+    for (const id of list.ids) {
+      const d: HmfDetails = found.get(id) ?? {
+        sources: [{ name: "Übersichtsliste der früheren Online-Sammlung (Common Crawl)", url }],
+      };
+      found.set(id, d);
+      if (list.field === "collection") d.collection ??= list.value;
+      else {
+        const name = list.value.startsWith("Unbekannt") ? "Unbekannt" : firstNameFirst(list.value);
+        if (!d.people?.some((p) => p.name === name)) (d.people ??= []).push({ name });
+      }
+    }
+  }
+  return found;
+}
+
 /** The HTML in one gzipped WARC record: WARC headers, HTTP headers, body. */
 export function warcBody(record: Uint8Array): string {
   const raw = gunzipSync(record);
@@ -60,6 +129,8 @@ export interface CrawlOptions {
 
 export interface CrawlReport {
   loaded: number;
+  /** Result lists read in this run. */
+  lists: number;
   failed: number;
   /** Wanted objects no crawl holds. */
   missing: number;
@@ -72,7 +143,7 @@ export async function loadFromCommonCrawl(dataDir: string, objects: HmfObject[],
   const gap = options.gapMs ?? 1_000;
   const deadline = Date.now() + (options.minutes ?? 100) * 60_000;
   const pause = () => new Promise<void>((resolve) => setTimeout(resolve, gap));
-  const report: CrawlReport = { loaded: 0, failed: 0, missing: 0, unanswered: [] };
+  const report: CrawlReport = { loaded: 0, lists: 0, failed: 0, missing: 0, unanswered: [] };
   const get = async (url: string, headers: Record<string, string> = {}) => {
     const started = Date.now();
     const res = await fetch(url, { headers: { ...AGENT, ...headers }, signal: AbortSignal.timeout(100_000) }).catch(() => undefined);
@@ -85,6 +156,20 @@ export async function loadFromCommonCrawl(dataDir: string, objects: HmfObject[],
     if (status === 429 || status === 403) report.stopped = "gedrosselt";
     await pause();
     return { status, body };
+  };
+
+  const record = async (copy: CrawlCopy) => {
+    const from = Number(copy.offset);
+    const { status, body } = await get(`https://data.commoncrawl.org/${copy.filename}`, {
+      range: `bytes=${from}-${from + Number(copy.length) - 1}`,
+    });
+    if (status !== 206) return { status, html: "" };
+    try {
+      return { status, html: warcBody(body) };
+    } catch {
+      // A truncated record counts as failed and is asked again on the next run.
+      return { status, html: "" };
+    }
   };
 
   mkdirSync(join(dataDir, HMF_PAGES_DIR), { recursive: true });
@@ -127,17 +212,7 @@ export async function loadFromCommonCrawl(dataDir: string, objects: HmfObject[],
         report.stopped = "zeit";
         break;
       }
-      const from = Number(copy.offset);
-      const { status, body } = await get(`https://data.commoncrawl.org/${copy.filename}`, {
-        range: `bytes=${from}-${from + Number(copy.length) - 1}`,
-      });
-      let html = "";
-      if (status === 206)
-        try {
-          html = warcBody(body);
-        } catch {
-          // A truncated record counts as failed below and is asked again on the next run.
-        }
+      const { status, html } = await record(copy);
       if (isObjectPage(html)) {
         write(pageFile(dataDir, id), gzipSync(html));
         if (++report.loaded % 100 === 0) options.onProgress?.(`${report.loaded} geladen`);
@@ -145,6 +220,25 @@ export async function loadFromCommonCrawl(dataDir: string, objects: HmfObject[],
         report.failed++;
         options.onProgress?.(`${id}: ${status === 206 ? "keine Objektseite" : `HTTP ${status}`} (${copy.url})`);
       }
+    }
+
+    const listsFile = join(dataDir, INDEX_DIR, LISTS_FILE);
+    const read = existsSync(listsFile) ? readFileSync(listsFile, "utf8").split("\n").filter(Boolean) : [];
+    const known = new Set(read.map((line) => (JSON.parse(line) as { key: string }).key));
+    for (const [key, copy] of options.ids ? [] : listCopies(lines)) {
+      if (known.has(key)) continue;
+      if (report.stopped) break;
+      if (Date.now() > deadline) {
+        report.stopped = "zeit";
+        break;
+      }
+      const { html } = await record(copy);
+      if (!html) {
+        report.failed++;
+        continue;
+      }
+      appendFileSync(listsFile, `${JSON.stringify({ key, url: copy.url, timestamp: copy.timestamp, list: parseList(html, copy.url) })}\n`);
+      report.lists++;
     }
   } finally {
     unlinkSync(lock);

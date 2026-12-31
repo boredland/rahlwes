@@ -26,6 +26,10 @@ function toRecord(o: HmfObject, d: HmfDetails | undefined, inTitle: boolean, lis
   if (d.date) record.date = d.date;
   const text = [d.teaser, d.text].filter(Boolean).join(" ");
   if (text) record.preview = excerpt(text);
+  else {
+    const entry = d.manuscript?.find((m) => m.text)?.text;
+    if (entry) record.preview = `Reiffensteins Manuskript zum Ort: ${excerpt(entry)}`;
+  }
   const facts: [string, string | undefined][] = [
     // "Beteiligt", not "Urheber": the page does not say what part an unlabelled name played.
     ["Beteiligt", d.people?.map(person).join("; ")],
@@ -36,7 +40,9 @@ function toRecord(o: HmfObject, d: HmfDetails | undefined, inTitle: boolean, lis
     ["Schlagworte", d.keywords?.filter((k) => k !== d.type).join("; ")],
     ["Bereich", d.collection],
     ["Eigentum laut Seite", d.owner],
+    ["Reiffensteins Manuskript", d.manuscript?.map((m) => [m.where, m.heading].filter(Boolean).join(": ")).join("; ")],
     ["Nicht zugeordnet", d.unclear?.join("; ")],
+    ["Angaben aus", d.sources?.map((s) => `${s.name}, ${s.url}`).join("; ")],
   ];
   record.facts = facts.flatMap(([label, value]) => (value ? [{ label, value }] : []));
   if (d.image) record.image = { url: archived(d.image), rights: d.rights };

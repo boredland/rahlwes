@@ -6,7 +6,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { hmfAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/hmf";
 import { HMF_DETAILS_FILE, buildHmfDetails, parseHmfPage, settle, vocabulary } from "../../.claude/skills/archivsuche/ankai/lib/hmf-details";
 import { HMF_CDX_FILE, HMF_PAGES_DIR, HMF_SKIPPED_FILE, captures, isCoin, loadHmfPages } from "../../.claude/skills/archivsuche/ankai/lib/hmf-load";
-import { crawlCopies, loadFromCommonCrawl } from "../../.claude/skills/archivsuche/ankai/lib/hmf-commoncrawl";
+import { crawlCopies, listCopies, loadFromCommonCrawl, parseList } from "../../.claude/skills/archivsuche/ankai/lib/hmf-commoncrawl";
+import { REIFFENSTEIN_DIR, parseManuscript } from "../../.claude/skills/archivsuche/ankai/lib/hmf-reiffenstein";
 import { HMF_INDEX_FILE, searchHmf } from "../../.claude/skills/archivsuche/ankai/lib/hmf";
 import { rankAcrossSources } from "../../.claude/skills/archivsuche/ankai/lib/relevance";
 import type { AnkaiEnv } from "../../.claude/skills/archivsuche/ankai/types";
@@ -167,6 +168,59 @@ describe("HMF search over titles and details", () => {
   });
 });
 
+/** Invented entries in the template of the manuscript site. */
+const picture = (id: string, file: string) => `<div class="carousel-cell"><a href="/sites/default/files/x/images/${file}">
+  <img loading="lazy" height="1" data-hmf-link="https://historisches-museum-frankfurt.de/node/${id}" title="Bild" src="x"></a></div>`;
+const segment = (group: string, heading: string, date: string, body: string, pictures = "") => `<div class="segment segment_mit_datum"
+  data-gruppe="${group}" data-page="0" data-zeile="1" data-band="6.0" data-seite="5" id="z">
+  ${pictures && `<div class="segment_bildheader">${pictures}</div>`}
+  <div class="segment_meta_ort">${heading}</div><div class="segment_meta_strasse"></div><div class="segment_meta_litera"></div>
+  <div class="segment_content_datum"> ${date} </div><div class="segment_content_text"><div class="">${body}</div></div>
+  <div class="segment_content_nachtrag"> </div><div class="segment_content_miniaturbilder"></div></div>`;
+const list = (kind: string, tid: string, value: string, ids: string[]) => `<select id="x" name="field_term_os_${kind}_tid">
+  <option value="All">- Alle - </option><option value="${tid}" selected="selected">${value}</option></select>
+  <div class="row iart_online_sammlung">${ids.map((id) => `<a href="/de/node/${id}"><div class="field-content">T</div></a>`).join("")}
+  <div class="result_count">2 Objekte total</div></div><a href="/de/node/99999">Fuß</a>`;
+
+describe("HMF objects without a page of their own", () => {
+  it("takes the inventory number and the entry for the old object number from the manuscript site", () => {
+    const found = parseManuscript(
+      segment("1", "Zur Lampe", "1. Mai 1850", "Ein Haus.", picture("91001", "R0001_1.jpg") + picture("91002", "Bibl.1%2C02_1.jpg")) +
+        segment("1", "Zur Lampe", "2. Mai 1851", "Abgebrochen.") +
+        segment("2", "Zum Stuhl", "[kein Datum]", "Ein anderes Haus."),
+    );
+    expect([...found.keys()]).toEqual(["91001", "91002"]);
+    expect(found.get("91001")).toMatchObject({
+      inventory: "R0001",
+      manuscript: [{ where: "Band 6, Seite 5", heading: "Zur Lampe", text: "1. Mai 1850: Ein Haus. 2. Mai 1851: Abgebrochen." }],
+    });
+    expect(found.get("91001")!.people).toBeUndefined();
+    expect(found.get("91002")!.inventory).toBe("Bibl.1,02");
+  });
+
+  it("reads what a list was narrowed to, and only the objects inside the list", () => {
+    const url = "https://historisches-museum-frankfurt.de/de/onlinesammlung?field_term_os_collection_tid=8";
+    expect(parseList(list("collection", "8", "Hausrat", ["91001", "91002"]), url)).toEqual({
+      field: "collection",
+      value: "Hausrat",
+      ids: ["91001", "91002"],
+    });
+    expect(parseList(list("collection", "All", "- Alle -", ["91001"]), url)).toBeUndefined();
+  });
+
+  it("leaves out keyword lists, whose filter did nothing, and full-text searches", () => {
+    const row = (query: string, timestamp = "1") =>
+      JSON.stringify({ url: `https://historisches-museum-frankfurt.de/de/onlinesammlung?${query}`, status: "200", timestamp });
+    const copies = listCopies([
+      row("field_term_os_object_artist_tid=3&page=1"),
+      row("language=de&field_term_os_object_artist_tid=3&page=1", "2"),
+      row("field_term_os_object_social_tags=3"),
+      row("combine=x&field_term_os_collection_tid=3"),
+    ]);
+    expect([...copies].map(([key, c]) => [key, c.timestamp])).toEqual([["object_artist=3&page=1", "2"]]);
+  });
+});
+
 describe("HMF data folder", () => {
   let dir: string;
   const objects = [
@@ -273,6 +327,28 @@ describe("HMF data folder", () => {
     writeFileSync(join(dir, "hmf-commoncrawl", "collinfo.json"), JSON.stringify([{ id: "CC-MAIN-2025-10" }]));
     vi.stubGlobal("fetch", async () => new Response('{"url": "https://hist'));
     expect((await loadFromCommonCrawl(dir, objects, { gapMs: 0 })).unanswered).toEqual(["CC-MAIN-2025-10"]);
+  });
+
+  it("fills objects without a page from the other sources, names them, and leaves loaded pages alone", async () => {
+    for (const sub of [HMF_PAGES_DIR, REIFFENSTEIN_DIR, "hmf-commoncrawl"]) mkdirSync(join(dir, sub));
+    writeFileSync(join(dir, HMF_PAGES_DIR, "91000.html.gz"), gzipSync(page({ title: "Lampe" })));
+    writeFileSync(
+      join(dir, REIFFENSTEIN_DIR, "band-6.0.html.gz"),
+      gzipSync(segment("1", "Zum Stuhl", "1850", "Hier wohnte Balduin Probst.", picture("91000", "R9_1.jpg") + picture("91001", "R8_1.jpg"))),
+    );
+    const listed = { field: "artist", value: "Muster, Erika", ids: ["91001"] };
+    writeFileSync(join(dir, "hmf-commoncrawl", "listen.jsonl"), `${JSON.stringify({ key: "k", url: "https://x.test/l", list: listed })}\n`);
+    const { objects: built } = buildHmfDetails(dir).index;
+    expect(built["91000"]).toMatchObject({ inventory: "X1" });
+    expect(built["91000"]!.sources).toBeUndefined();
+    expect(built["91001"]).toMatchObject({ inventory: "R8", people: [{ name: "Erika Muster" }], sources: [{}, { url: "https://x.test/l" }] });
+
+    const res = await hmfAdapter.search({ name: "Balduin Probst", limit: 5 }, { env: { dataDir: dir } as AnkaiEnv, signal: noSignal });
+    expect(res.records).toHaveLength(1);
+    expect(res.records[0]).toMatchObject({ sourceId: "91001", matchedIn: "details" });
+    expect(res.records[0]!.date).toBeUndefined();
+    expect(res.records[0]!.preview).toMatch(/^Reiffensteins Manuskript zum Ort: /);
+    expect(res.records[0]!.facts!.map((f) => f.label)).toContain("Angaben aus");
   });
 
   it("shows dating, people, picture and rights in the search result", async () => {

@@ -176,7 +176,10 @@ function detailWords(details: Record<string, HmfDetails>): Map<string, DetailWor
     for (const t of [d.teaser, d.text]) if (t) uses.set(t, (uses.get(t) ?? 0) + 1);
   const words = new Map<string, DetailWords>();
   for (const [id, d] of Object.entries(details)) {
-    const own = [d.teaser, d.text].filter((t) => t && uses.get(t)! <= SERIES_TEXT);
+    const own = [
+      ...[d.teaser, d.text].filter((t) => t && uses.get(t)! <= SERIES_TEXT),
+      ...(d.manuscript ?? []).flatMap((m) => [m.heading, m.text]),
+    ];
     const fields = [
       ...(d.people ?? []).flatMap((p) => [p.name, p.role]),
       ...[d.date, d.place, d.inventory, d.type, d.subject, d.material, d.collection],

@@ -14,6 +14,7 @@ import { loadHmfIndex, refreshHmfIndex } from './ankai/lib/hmf.ts'
 import { buildHmfDetails } from './ankai/lib/hmf-details.ts'
 import { loadFromCommonCrawl } from './ankai/lib/hmf-commoncrawl.ts'
 import { loadHmfPages } from './ankai/lib/hmf-load.ts'
+import { loadManuscript } from './ankai/lib/hmf-reiffenstein.ts'
 import { waybackSnapshots } from './ankai/lib/wayback.ts'
 import { EXPORT_LIMIT, queryGedenkbuch } from './ankai/adapters/gedenkbuch.ts'
 
@@ -85,7 +86,8 @@ export async function refreshHmf(env = environment()) {
 export async function loadHmfDetailPages({ wayback: fromWayback, ...options } = {}, env = environment()) {
   const { objects } = await loadHmfIndex(env.dataDir)
   const report = await (fromWayback ? loadHmfPages : loadFromCommonCrawl)(env.dataDir, objects, options)
-  return { ...report, ...rebuildHmfDetails(env) }
+  const manuscript = fromWayback ? { loaded: 0, failed: [] } : await loadManuscript(env.dataDir)
+  return { ...report, manuscript, ...rebuildHmfDetails(env) }
 }
 
 /** Reads the pages on disk again, without any request. */

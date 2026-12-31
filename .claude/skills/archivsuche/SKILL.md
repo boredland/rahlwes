@@ -140,12 +140,23 @@ Titeltreffer, dann Treffer in den Feldern, zuletzt nur in der Beschreibung. Ein 
 mehr als 20 Objekten steht (etwa der über Reiffensteins Sammlung), wird angezeigt, aber nicht
 durchsucht.
 
-- **Nicht jedes Objekt hat weitere Angaben.** Stand 2026-12-31: 2.613 von 14.708. Es fehlen
-  1.494 Objekte, die in keiner erreichbaren Kopie lagen (vor allem Zeichnungen Reiffensteins),
-  und fast alle Münzen: 10.658 sind nach Nummernbereich und Titel absichtlich ausgelassen
-  (Liste in `hmf-uebersprungen.json`). Diese Objekte sind nur über den Kurztitel zu finden.
+- **Nicht jedes Objekt hat weitere Angaben.** Stand 2026-12-31: 2.613 von 14.708 haben die
+  Angaben ihrer eigenen Objektseite. Von den 1.494 übrigen Nicht-Münzen haben 873 wenigstens
+  einen Teil aus zwei anderen Quellen (nächster Punkt), 621 nur den Kurztitel (Liste in
+  `hmf-offen.json`: vor allem Stadtfotografien und Blätter zur Judengasse). Fast alle Münzen
+  sind absichtlich ausgelassen: 10.658 nach Nummernbereich und Titel (Liste in
+  `hmf-uebersprungen.json`); gut 1.100 davon tragen Bereich oder Beteiligte aus den Listen.
   Eine Suche nach Künstler, Jahr oder Inventarnummer ohne Treffer heißt hier also **nicht**,
   dass das Museum nichts hat; sag das dazu.
+- **„Angaben aus“** steht bei Objekten ohne eigene Seite und nennt die Quelle:
+  - *Reiffenstein-Manuskript des Museums* (reiffenstein-sammlung-frankfurt.de, 786 Objekte):
+    Inventarnummer und die Manuskripteinträge, denen das Museum das Blatt zugeordnet hat. Das
+    Datum darin ist das des Eintrags, **nicht** das der Zeichnung, und der Text beschreibt den
+    Ort. Das Museum schreibt selbst, dass Zuordnungsfehler möglich sind. Wer das Blatt gezeichnet
+    hat, steht dort nicht: Einige sind von anderen als Reiffenstein, also nicht ergänzen.
+  - *Übersichtsliste der früheren Online-Sammlung* (Common Crawl): nur Bereich oder Beteiligte.
+  Beide Quellen führen die alte Objektnummer; über den Titel wird nie zugeordnet. Eine Lizenz
+  nennt keine von beiden: Für die Texte gilt dasselbe wie unten für die Beschreibungen.
 - **„Beteiligt“ heißt nicht „Urheber“.** Die alte Datenbank führte auch Städte und Fürsten als
   „Autor/in“; diese Rolle zeigt die Suche deshalb nicht. Andere Rollen (Fotograf/in,
   Verleger/in) stehen in Klammern.
@@ -164,6 +175,14 @@ node .claude/skills/archivsuche/search.mjs hmf-details-laden --muenzen     # auc
 node .claude/skills/archivsuche/search.mjs hmf-details-laden --wayback     # was dort fehlt, aus dem Internet Archive
 node .claude/skills/archivsuche/search.mjs hmf-details-lesen               # geladene Seiten neu auswerten, ohne Netz
 ```
+
+Der erste Befehl liest auch die Übersichtslisten und die 15 Bände des Manuskripts, je einmal.
+Am 2026-12-31 geprüft und für die fehlenden Objekte ohne Ergebnis: alle übrigen Durchgänge von
+Common Crawl (2008 bis 2019 und 2026, mit allen Subdomains), Wikimedia Commons, Wikidata und
+museum-digital. Arquivo.pt und das UK Government Web Archive verbieten automatische Abrufe in
+ihrer robots.txt. METAhub Frankfurt (CC-BY-SA 3.0) führt gut 200 Objekte des Museums
+mit Inventarnummer, aber ohne die alte Objektnummer; die Daten liegen ungenutzt in
+`hmf-metahub.jsonl`, weil nur der Titel sie verbinden würde.
 
 Common Crawl ist ein öffentliches Archiv für den Massenabruf und kommt deshalb zuerst. Das
 Internet Archive hat alle Seiten, hat diesen Anschluss aber am 2026-12-30 nach rund 60 Seiten
