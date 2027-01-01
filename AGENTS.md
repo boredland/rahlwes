@@ -533,6 +533,8 @@ the Gedenkbuch copy had never been loaded, and all of it read as "0 hits".
 - The Jüdisches Museum Berlin (`jmberlin`) is behind Anubis too and read on the same terms as Proveana. Keep
   `LANG: en-US` in the FlareSolverr compose file: unset, the museum answers 500; in German, FlareSolverr misses
   Cloudflare's check page. Its `mem_limit` must hold several browsers at once; 1.5 GB did not.
+- Hessen Kassel Heritage (`kassel`) has a weak server: on 2027-01-01 a handful of searches at the same time left even its
+  stylesheet unanswered. One request at a time, also when testing, and no retries.
 - APERTUS mixes up its answers when asked in parallel: one request at a time.
 - The Saarland finding aid (`saarland`) names thousands of people from denazification files. Like the
   museum's texts above it lives only in the data folder; tests use invented entries.

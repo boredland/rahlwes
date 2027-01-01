@@ -32,6 +32,7 @@ import { dodisAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/do
 import { oestaAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/oesta";
 import { holocaustCzAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/holocaust-cz";
 import { schweizAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/schweiz";
+import { kasselAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/kassel";
 import { epidatAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/epidat";
 import { refreshEpidat } from "../../.claude/skills/archivsuche/ankai/lib/epidat";
 import { personenlexikonAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/personenlexikon";
@@ -716,8 +717,18 @@ d("Houses read through the Deutsche Digitale Bibliothek", () => {
   });
 });
 
-d("Museen Hanau", () => {
-  it("still finds, pages and tells no hits", async () => {
+d("Kassel and Hanau", () => {
+  // One request after the other: the Kassel server does not stand several.
+  it("Kassel still finds, pages and tells no hits", { timeout: 120_000 }, async () => {
+    const mueller = await kasselAdapter.search({ name: "Müller", limit: 2, cursor: "24" }, ctx());
+    expect(mueller.total).toBeGreaterThan(500);
+    expect(mueller.records).toHaveLength(2);
+    const opp = await kasselAdapter.search({ name: "Oppenheimer", limit: 2 }, ctx());
+    expect(opp.records[0]!.sourceId).not.toBe(mueller.records[0]!.sourceId);
+    expect((await readEntryPage(opp.records[0]!.landingUrl, ctx())).text).toContain("Oppenheimer");
+    expect((await kasselAdapter.search({ name: "Xqzvwrtpl", limit: 2 }, ctx())).total).toBe(0);
+  });
+  it("Hanau still finds, pages and tells no hits", async () => {
     const opp = await hanauAdapter.search({ name: "Oppenheimer", limit: 2 }, ctx());
     expect(opp.records.map((r) => r.title)).toContain("Oppenheimer und Hanau (#183)");
     expect((await readEntryPage(opp.records[0]!.landingUrl, ctx())).text).toContain("Oppenheimer");

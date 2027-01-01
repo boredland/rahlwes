@@ -38,6 +38,7 @@ import { staedelAdapter } from './adapters/staedel.ts'
 import { lagisAdapter } from './adapters/lagis.ts'
 import { personenlexikonAdapter } from './adapters/personenlexikon.ts'
 import { hanauAdapter } from './adapters/hanau.ts'
+import { kasselAdapter } from './adapters/kassel.ts'
 import { jmberlinAdapter } from './adapters/jmberlin.ts'
 import { saarlandAdapter } from './adapters/saarland.ts'
 import { makAdapter } from './adapters/mak.ts'
@@ -95,6 +96,7 @@ export const recordProviders: ArchiveAdapter[] = [
   imjAdapter,
   staedelAdapter,
   makAdapter,
+  kasselAdapter,
   hanauAdapter,
   jmberlinAdapter,
   dhmAdapter,
