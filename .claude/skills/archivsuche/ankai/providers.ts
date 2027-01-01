@@ -12,10 +12,13 @@ import { nliAdapter } from './adapters/nli.ts'
 import { imjAdapter } from './adapters/imj.ts'
 import { internetArchiveAdapter, internetArchiveFullTextAdapter } from './adapters/internet-archive.ts'
 import { museumDigitalAdapter } from './adapters/museum-digital.ts'
+import { epidatAdapter } from './adapters/epidat.ts'
 import { europeanaAdapter } from './adapters/europeana.ts'
 import { staedelAdapter } from './adapters/staedel.ts'
 import { lagisAdapter } from './adapters/lagis.ts'
 import { personenlexikonAdapter } from './adapters/personenlexikon.ts'
+import { jmberlinAdapter } from './adapters/jmberlin.ts'
+import { saarlandAdapter } from './adapters/saarland.ts'
 import { makAdapter } from './adapters/mak.ts'
 import { ubffmAdapter } from './adapters/ubffm.ts'
 import { proveanaAdapter } from './adapters/proveana.ts'
@@ -42,12 +45,14 @@ export const recordProviders: ArchiveAdapter[] = [
   arcinsysNiAdapter,
   arcinsysShAdapter,
   apertusAdapter,
+  saarlandAdapter,
   gedenkbuchAdapter,
   shoahFrankfurtAdapter,
   yadVashemAdapter,
   jmfCollectionAdapter,
   personenlexikonAdapter,
   lagisAdapter,
+  epidatAdapter,
   kalliopeAdapter,
   arolsenAdapter,
   // Collections (objects, books, photographs) rather than person records.
@@ -57,6 +62,7 @@ export const recordProviders: ArchiveAdapter[] = [
   imjAdapter,
   staedelAdapter,
   makAdapter,
+  jmberlinAdapter,
   ubffmAdapter,
   proveanaAdapter,
   lostArtAdapter,

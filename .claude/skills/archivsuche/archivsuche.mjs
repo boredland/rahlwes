@@ -11,6 +11,8 @@ import { providerCatalog } from './ankai/providers.ts'
 import { SqliteStore } from './ankai/lib/store.ts'
 import { importGedenkbuch as importRows } from './ankai/lib/gedenkbuch.ts'
 import { loadHmfIndex, refreshHmfIndex } from './ankai/lib/hmf.ts'
+import { refreshEpidat } from './ankai/lib/epidat.ts'
+import { importSaarland as importFindbuch } from './ankai/lib/saarland.ts'
 import { buildHmfDetails } from './ankai/lib/hmf-details.ts'
 import { loadFromCommonCrawl } from './ankai/lib/hmf-commoncrawl.ts'
 import { isCoin, loadedIds, loadHmfPages } from './ankai/lib/hmf-load.ts'
@@ -88,6 +90,16 @@ export function importGedenkbuch(file, env = environment()) {
 /** Downloads the Historisches Museum Frankfurt's object list again. Returns the number of objects. */
 export async function refreshHmf(env = environment()) {
   return (await refreshHmfIndex(env.dataDir)).objects.length
+}
+
+/** Reads the Saarland finding aid (XML, saved from a browser). Returns the number of files in it. */
+export function importSaarland(file, env = environment()) {
+  return importFindbuch(env.dataDir, readFileSync(file, 'utf8'))
+}
+
+/** Loads the Epidat copy again. Returns its counts. */
+export function renewEpidat(env = environment()) {
+  return refreshEpidat(env.dataDir)
 }
 
 /**

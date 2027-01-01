@@ -4,7 +4,6 @@ import { decodeEntities } from "../lib/xml.ts";
 import type { AdapterResult, ArchiveAdapter, ArchiveRecord, Ctx, PersonQuery } from "../types.ts";
 
 export const APERTUS_SITE = "https://apertus.rlp.de";
-const CONCURRENCY = 3;
 
 /** VE: archival units, AW: the emigrants' database, BE: whole holdings. In display order. */
 const KINDS = ["VE", "AW", "BE"] as const;
@@ -132,19 +131,17 @@ export const apertusAdapter: ArchiveAdapter = {
       return ranks.length ? [{ i, bucket, start: ranks[0]!, rows: ranks.length }] : [];
     });
     const rows = new Map<string, ArchiveRecord>();
-    for (let n = 0; n < windows.length; n += CONCURRENCY) {
-      await Promise.all(
-        windows.slice(n, n + CONCURRENCY).map(async ({ i, bucket, start, rows: count }) => {
-          const html = await apertusPost(
-            "queryOneExt.php",
-            { ...filters, archiv: bucket.archive, panel: bucket.kind, panelID: "1", range: "", start: String(start), rows: String(count) },
-            ctx.signal,
-          );
-          const hits = parseApertusHits(html, bucket);
-          if (!hits.length) throw new Error("APERTUS: Trefferliste ohne lesbare Treffer (Aufbau geändert?)");
-          hits.forEach((hit, k) => rows.set(`${i}/${start + k}`, hit));
-        }),
+    // One after the other: with several requests at once the server mixes up its answers (seen by
+    // open-nzs, 2027-01-01), and hits would land under the wrong archive.
+    for (const { i, bucket, start, rows: count } of windows) {
+      const html = await apertusPost(
+        "queryOneExt.php",
+        { ...filters, archiv: bucket.archive, panel: bucket.kind, panelID: "1", range: "", start: String(start), rows: String(count) },
+        ctx.signal,
       );
+      const hits = parseApertusHits(html, bucket);
+      if (!hits.length) throw new Error("APERTUS: Trefferliste ohne lesbare Treffer (Aufbau geändert?)");
+      hits.forEach((hit, k) => rows.set(`${i}/${start + k}`, hit));
     }
     const records = wanted.flatMap((w) => rows.get(`${w.bucket}/${w.index}`) ?? []);
     const next = offset + wanted.length;

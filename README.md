@@ -282,7 +282,7 @@ The archive search runs locally, in the `archivsuche` skill
 (`.claude/skills/archivsuche/`), on the machine of whoever asks: the bot or a terminal. It
 searches the archives that matter for research in the name of victims of National
 Socialism — EHRI, Arolsen, Kalliope, the Shoah-Memorial Frankfurt, the Jüdisches Museum
-collection, Arcinsys (Hessen; Niedersachsen with Bremen; Schleswig-Holstein), APERTUS (Rheinland-Pfalz), LAGIS (Hessen), the Frankfurter Personenlexikon, Yad Vashem and the Bundesarchiv Gedenkbuch — and collections (see
+collection, Arcinsys (Hessen; Niedersachsen with Bremen; Schleswig-Holstein with Mecklenburg-Vorpommern), APERTUS (Rheinland-Pfalz), the Landesarchiv Saarland's denazification files, LAGIS (Hessen), Epidat (Jewish gravestones), the Frankfurter Personenlexikon, Yad Vashem and the Bundesarchiv Gedenkbuch — and collections (see
 *Collections* below), with deep links to Matricula, the Frankfurt museum libraries'
 catalogue and NARA.
 
@@ -337,6 +337,23 @@ modules about people are searched, at most two requests at a time: with more, th
 connections. The global search (`sn/lagis`) exists but ranks field names first for any surname that
 is also a trade. The Frankfurter Personenlexikon (`personenlexikon`) has a surname search only; each
 hit's article is read for life dates and GND.
+
+Epidat (`epidat`) is a local copy (`lib/epidat.ts`, `epidat.sqlite` in the data folder, 90 MB). The site
+is behind Anubis, but the Steinheim-Institut publishes every entry as TEI under CC BY 4.0 on
+`gitlab.rlp.net/epidat/data`: one archive of 25 MB, loaded on the first search, after 30 days, or by
+`search.mjs epidat-aktualisieren`. A new copy replaces the old one only when it is complete. It is fetched
+with `node:https`, because GitLab answers Node's `fetch` with 406 (`Sec-Fetch-Mode: cors`). 1,033 of
+48,041 files were broken in the export itself on 2027-01-01 and are counted, not hidden.
+
+The Saarland's denazification files (`saarland`) are one XML finding aid, imported by hand with
+`search.mjs saarland-import` (`lib/saarland.ts`), because the server gives it to browsers only. It names
+thousands of people and stays in the data folder, out of git.
+
+The Jüdisches Museum Berlin (`jmberlin`) is read like Proveana, one result page per search. Its proof of
+work takes longer, so `fetchPage` sits it out in a FlareSolverr session. `LANG: en-US` in the compose file
+matters: without it the browser sends `Accept-Language: C.UTF-8`, and the museum's server answers 500; in
+German FlareSolverr no longer recognises Cloudflare's check page. The National Library of Israel has been
+unreachable through it since 2027-01-01, with either setting.
 
 **The Gedenkbuch, live and kept.** The Bundesarchiv Gedenkbuch is a stateful JSF app with
 no API; its one machine-readable output is the CSV export of a result list.
@@ -429,7 +446,7 @@ read in German for dating, events and picture), `europeana` (Search API, needs a
 `EUROPEANA_KEY` from the environment or `~/.config/rahlbot/europeana.env`; without it the source is
 `not-configured`), `internetarchive` (catalogue fields, `--mediatyp`) and `ia-volltext` (OCR full
 text). Added 2026-12-31, `mak` and `ubffm` 2027-01-01. `search.mjs seite <url>` reads one entry
-of Arcinsys, APERTUS, LAGIS, the Personenlexikon, Proveana, Lost Art or the UB on request (`ankai/lib/entry-page.ts`); for a UB page with a hit
+of Arcinsys, APERTUS, LAGIS, Epidat, the Personenlexikon, Proveana, Lost Art, the Jüdisches Museum Berlin or the UB on request (`ankai/lib/entry-page.ts`); for a UB page with a hit
 that is its OCR text from `/download/fulltext/plain/<id>`, which has no bot check. NLI and the Israel Museum sit behind
 browser checks that only FlareSolverr's own browser passes (`lib/fetch-page.ts`), 10 to 20 s
 a search. NLI is searched in Latin letters OR Hebrew (`--hebraeisch`, else guessed by

@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { europeanaAdapter, europeanaQuery, parseEuropeana } from "../../.claude/skills/archivsuche/ankai/adapters/europeana";
 import { PAGE_STEP, parseStaedelWork, staedelAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/staedel";
 import { makAdapter, PAGE_SIZE as MAK_PAGE, parseMakDetail, parseMakList } from "../../.claude/skills/archivsuche/ankai/adapters/mak";
@@ -10,6 +10,9 @@ import { museumDigitalAdapter } from "../../.claude/skills/archivsuche/ankai/ada
 import { SourceUnavailable } from "../../.claude/skills/archivsuche/ankai/lib/unavailable";
 import type { AnkaiEnv, Ctx } from "../../.claude/skills/archivsuche/ankai/types";
 import { installMockFetch, noSignal, type MockFetch } from "./helpers/mock-fetch";
+
+// The pauses in front of an Anubis page would outlast the test.
+vi.mock("node:timers/promises", () => ({ setTimeout: async () => undefined }));
 
 let mock: MockFetch | undefined;
 afterEach(() => mock?.restore());

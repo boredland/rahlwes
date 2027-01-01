@@ -5,7 +5,7 @@
 
 import { parseArgs } from 'node:util'
 import { readFileSync } from 'node:fs'
-import { catalog, environment, importGedenkbuch, loadGedenkbuch, loadHmfDetailPages, rebuildHmfDetails, refreshHmf, search, wayback, entryPage } from './archivsuche.mjs'
+import { catalog, environment, importGedenkbuch, loadGedenkbuch, loadHmfDetailPages, rebuildHmfDetails, refreshHmf, search, wayback, entryPage, importSaarland, renewEpidat } from './archivsuche.mjs'
 
 const usage = `Aufruf:
   node search.mjs --quellen                       verfügbare Quellen anzeigen
@@ -14,14 +14,16 @@ const usage = `Aufruf:
                   [--liste namen.txt]            (ein Begriff je Zeile; * erlaubt; 10 s Pause dazwischen)
   node search.mjs gedenkbuch-import <datei.csv>   CSV-Export des Gedenkbuchs einlesen
   node search.mjs hmf-aktualisieren               Objektliste des Historischen Museums neu laden
+  node search.mjs epidat-aktualisieren            Kopie der jüdischen Grabinschriften (Epidat) neu laden
+  node search.mjs saarland-import <datei.xml>     Findbuch des Landesarchivs Saarland (Entnazifizierung) einlesen
   node search.mjs hmf-details-laden               Angaben zu den Objekten aus Common Crawl nachladen (fortsetzbar)
                   [--minuten 100] [--muenzen]    --muenzen: auch die Münzen
                   [--wayback]                    was überall fehlt, aus dem Internet Archive (30 s je Seite)
                   [--freigegeben]                nach einer Ablehnung, wenn sie mit dem Archiv geklärt ist
   node search.mjs hmf-details-lesen               schon geladene Objektseiten neu auswerten, ohne Netz
   node search.mjs wayback <adresse> [--limit 20]  Kopien einer Webseite im Internet Archive
-  node search.mjs seite <adresse> [--name "X"]    einen Eintrag lesen (Arcinsys, APERTUS, LAGIS,
-                                                 Personenlexikon, Proveana, Lost Art, UB Frankfurt):
+  node search.mjs seite <adresse> [--name "X"]    einen Eintrag lesen (Arcinsys, APERTUS, LAGIS, Epidat,
+                                                 Personenlexikon, Proveana, Lost Art, Jüdisches Museum Berlin, UB Frankfurt):
                                                  nur für einen Treffer, der interessiert, nie in Schleifen.
                                                  Bei einer UB-Seite mit Treffer: der OCR-Text, mit --name
                                                  nur die Stellen um den Namen
@@ -119,6 +121,22 @@ if (positionals[0] === 'hmf-aktualisieren') {
   const count = await refreshHmf(env)
   console.log(`${count} Objekte des Historischen Museums Frankfurt eingelesen.`)
   process.exit(count ? 0 : 1)
+}
+
+if (positionals[0] === 'saarland-import') {
+  const file = positionals[1]
+  if (!file) {
+    console.error('saarland-import braucht die XML-Datei des Findbuchs als Argument.')
+    process.exit(2)
+  }
+  console.log(`${importSaarland(file, env)} Akten aus dem Findbuch StKpolS des Landesarchivs Saarland eingelesen.`)
+  process.exit(0)
+}
+
+if (positionals[0] === 'epidat-aktualisieren') {
+  const { graves, broken } = await renewEpidat(env)
+  console.log(`${graves} Grabsteine aus Epidat eingelesen; ${broken} Einträge sind im Export des Instituts defekt und fehlen.`)
+  process.exit(0)
 }
 
 if (positionals[0] === 'hmf-details-laden') {

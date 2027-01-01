@@ -11,8 +11,13 @@ services:
     environment:
       LOG_LEVEL: info
       TZ: Europe/Berlin
+      # Ohne diese Angabe schickt der Browser `Accept-Language: C.UTF-8`; daran scheitert der Server
+      # des Jüdischen Museums Berlin mit „500 Request failed“ (2027-01-01). Nicht Deutsch:
+      # FlareSolverr erkennt Cloudflares Prüfseite nur an ihrem englischen Titel.
+      LANG: en-US
       # Kein Captcha-Löser: Seiten, die eins verlangen, gelten als nicht erreichbar.
       CAPTCHA_SOLVER: none
     # Chromium braucht mehr als die 64 MB, die Docker als /dev/shm vorgibt.
     shm_size: 1gb
-    mem_limit: 1500m
+    # 1,5 GB reichten nicht: mehrere Quellen öffnen zugleich einen Browser (2027-01-01: Tab abgestürzt).
+    mem_limit: 4g

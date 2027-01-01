@@ -1,6 +1,6 @@
 ---
 name: archivsuche
-description: "Durchsucht Archive und Sammlungen lokal (EHRI, Arcinsys Hessen, Niedersachsen/Bremen und Schleswig-Holstein, APERTUS Rheinland-Pfalz, LAGIS Hessen mit jüdischen Grabstätten und Auswanderern, Frankfurter Personenlexikon, Bundesarchiv Gedenkbuch, Shoah-Memorial Frankfurt, Yad Vashem, Jüdisches Museum Frankfurt, Kalliope, Arolsen; Historisches Museum Frankfurt, DigiBaeck/Leo Baeck Institute, National Library of Israel mit hebräischer Suche, Israel Museum Jerusalem, Städel Museum mit Provenienz, Museum Angewandte Kunst mit Zugang, UB Frankfurt mit Compact Memory, Proveana, Lost Art, museum-digital mit über 1.200 Museen, Europeana, Internet Archive) nach einer Person, Familie oder einem Begriff und gibt Treffer mit Links aus. Trigger: Archivsuche, Archivrecherche, Quellen suchen, in den Archiven nachsehen, Findmittel zu einer Person, Gedenkbuch, Arolsen, Yad Vashem, Landesarchiv, Niedersachsen, Schleswig-Holstein, Rheinland-Pfalz, Koblenz, Speyer, Auswanderer, LAGIS, Hessische Biografie, jüdischer Friedhof, Grabstein, Frankfurter Personenlexikon, Biografie, Entnazifizierung Saarland, Sammlung durchsuchen, Sammlungen, Museum, Objekt, Foto, Bibliothek, DigiBaeck, Leo Baeck, Nationalbibliothek Israel, hebräisch, Israel Museum, Städel, Museum Angewandte Kunst, MAK, UB Frankfurt, Compact Memory, jüdische Zeitschriften, Provenienz, Proveana, Lost Art, NS-Raubgut, museum-digital, Europeana, Museumssammlungen, Internet Archive, Wayback; English: archive search, search the archives for a person, search museum collections."
+description: "Durchsucht Archive und Sammlungen lokal (EHRI, Arcinsys Hessen, Niedersachsen/Bremen und Schleswig-Holstein/Mecklenburg-Vorpommern, APERTUS Rheinland-Pfalz, Landesarchiv Saarland (Entnazifizierung), LAGIS Hessen mit jüdischen Grabstätten und Auswanderern, Epidat mit jüdischen Grabinschriften, Frankfurter Personenlexikon, Bundesarchiv Gedenkbuch, Shoah-Memorial Frankfurt, Yad Vashem, Jüdisches Museum Frankfurt, Kalliope, Arolsen; Historisches Museum Frankfurt, DigiBaeck/Leo Baeck Institute, National Library of Israel mit hebräischer Suche, Israel Museum Jerusalem, Städel Museum mit Provenienz, Museum Angewandte Kunst mit Zugang, Jüdisches Museum Berlin, UB Frankfurt mit Compact Memory, Proveana, Lost Art, museum-digital mit über 1.200 Museen, Europeana, Internet Archive) nach einer Person, Familie oder einem Begriff und gibt Treffer mit Links aus. Trigger: Archivsuche, Archivrecherche, Quellen suchen, in den Archiven nachsehen, Findmittel zu einer Person, Gedenkbuch, Arolsen, Yad Vashem, Landesarchiv, Niedersachsen, Schleswig-Holstein, Mecklenburg-Vorpommern, Schwerin, Rheinland-Pfalz, Koblenz, Speyer, Auswanderer, LAGIS, Hessische Biografie, jüdischer Friedhof, Grabstein, Grabinschrift, Epidat, Frankfurter Personenlexikon, Biografie, Entnazifizierung Saarland, Sammlung durchsuchen, Sammlungen, Museum, Objekt, Foto, Bibliothek, DigiBaeck, Leo Baeck, Nationalbibliothek Israel, hebräisch, Israel Museum, Städel, Museum Angewandte Kunst, MAK, UB Frankfurt, Compact Memory, jüdische Zeitschriften, Provenienz, Proveana, Lost Art, NS-Raubgut, museum-digital, Europeana, Museumssammlungen, Internet Archive, Wayback; English: archive search, search the archives for a person, search museum collections."
 ---
 
 # Archivsuche und Sammlungen
@@ -68,7 +68,7 @@ suchen trotzdem.
    | `durchsucht, keine Treffer` | durchsucht, die Quelle hat nichts dazu |
    | `NICHT EINGERICHTET (…)` | eine Einstellung fehlt; Jonas Bescheid geben |
    | `NICHT ERREICHBAR (…)` | das Archiv ist ausgefallen, hat nicht rechtzeitig geantwortet, blockt (die Meldung nennt jeden versuchten Weg), hat seine Seite geändert, oder es gibt zu viele Treffer (Gedenkbuch über 2.000, Arolsen über 5.000 ähnliche Namen: Vornamen ergänzen) |
-   | `LEER (…)` | eine lokale Kopie hat keine Einträge (Historisches Museum: `hmf-aktualisieren`) |
+   | `LEER (…)` | eine lokale Kopie hat keine Einträge (Historisches Museum: `hmf-aktualisieren`, Epidat: `epidat-aktualisieren`, Saarland: `saarland-import`) |
 
    Nur die ersten beiden sind Antworten. Bei den anderen drei sag ausdrücklich, dass diese
    Quelle **nicht** durchsucht wurde; das Skript schreibt dann „Nicht durchsucht: …“ darunter.
@@ -81,14 +81,16 @@ suchen trotzdem.
 | `ehri` | EHRI Portal |
 | `arcinsys` | Arcinsys (Hessen) |
 | `arcinsys-ni` | Arcinsys (Niedersachsen und Bremen): Landesarchiv, Kommunal- und Universitätsarchive |
-| `arcinsys-sh` | Arcinsys (Schleswig-Holstein): Landesarchiv und Kommunalarchive; Entschädigungs- und Rückerstattungsakten stehen dort mit Namen |
+| `arcinsys-sh` | Arcinsys (Schleswig-Holstein und Mecklenburg-Vorpommern): Landesarchive (`LASH`, `LAMV`) und Kommunalarchive; Entschädigungs- und Rückerstattungsakten stehen dort mit Namen |
 | `apertus` | APERTUS (Rheinland-Pfalz): Landeshauptarchiv Koblenz, Landesarchiv Speyer, Personenstandsarchiv, Stadtarchiv Neuwied, mit Auswandererdatenbank |
+| `saarland` | Landesarchiv Saarland, Entnazifizierung: 5.803 Akten des Staatskommissars für die politische Säuberung (lokale Kopie des Findbuchs) |
 | `gedenkbuch` | Bundesarchiv Gedenkbuch (live; antwortet es nicht, die lokale Kopie) |
 | `shoah-ffm` | Shoah-Memorial Frankfurt |
 | `yadvashem` | Yad Vashem, Shoah Names |
 | `jmf-collection` | Jüdisches Museum Frankfurt, Sammlung |
 | `personenlexikon` | Frankfurter Personenlexikon: Artikel mit Lebensdaten, GND und Nachweisen bis zur Archivsignatur |
 | `lagis` | LAGIS Hessen: Hessische Biografie, Jüdische Grabstätten (mit Inschriften), Hessische Auswanderer, Quellen zur jüdischen Geschichte |
+| `epidat` | Epidat (Steinheim-Institut): 47.000 jüdische Grabinschriften von über 260 Friedhöfen, mit Übersetzung und Angaben zur Familie (lokale Kopie) |
 | `kalliope` | Kalliope-Verbund |
 | `arolsen` | Arolsen Archives |
 | `hmf` | Historisches Museum Frankfurt: Objektliste der früheren Online-Sammlung (lokale Kopie des PDFs) bei einem Teil mit Angaben aus archivierten Objektseiten |
@@ -97,6 +99,7 @@ suchen trotzdem.
 | `imj` | Israel Museum, Jerusalem: Sammlung (über FlareSolverr; nur Titel und Link) |
 | `staedel` | Städel Museum, Frankfurt: Digitale Sammlung, mit Erwerbung und Provenienz je Werk |
 | `mak` | Museum Angewandte Kunst, Frankfurt: Sammlung digital, mit Zugang (Art, Datum, von wem) je Objekt |
+| `jmberlin` | Jüdisches Museum Berlin, Sammlung online: 87.500 Objekte, Fotos und Familiendokumente (über FlareSolverr) |
 | `ubffm` | UB Frankfurt, Digitale Sammlungen: Compact Memory (jüdische Periodika 1806–1938), Judaica Frankfurt, Sammlung Freimann, Porträtsammlung Manskopf, Frankfurter Zeitungen und Adressbücher u. a., im Volltext (über FlareSolverr) |
 | `proveana` | Proveana: Personen, Körperschaften, Sammlungen, Ereignisse, Archivalien und Objekte der Provenienzforschung (über FlareSolverr) |
 | `lostart` | Lost Art-Datenbank: Such- und Fundmeldungen zu NS-Raubgut und kriegsbedingt verlagertem Kulturgut (über FlareSolverr) |
@@ -108,7 +111,7 @@ suchen trotzdem.
 
 Unter „Selbst weitersuchen“ stehen außerdem der Katalog der Frankfurter Museumsbibliotheken
 (Bibliotheken u. a. des Jüdischen und des Historischen Museums) und die vollständigen Suchen von
-Lost Art und Proveana (mit Filtern, für den Browser). Maßgeblich ist, was
+Lost Art und Proveana (mit Filtern, für den Browser), dazu die des Jüdischen Museums Berlin. Maßgeblich ist, was
 `--quellen` liefert. Die Deutsche Digitale Bibliothek wurde am 2026-12-19 entfernt. Von hier
 aus antworten alle Archivquellen direkt; FlareSolverr und der fetch-proxy sind nur der
 Umweg, falls eine blockt.
@@ -202,14 +205,29 @@ Suchen, die regelmäßig wiederholt werden sollen, speichert der Skill
   Inschrift, Übersetzung, Eltern und Ehepartner, bei Auswanderern Herkunft, Ziel und Datum. Nicht
   durchsucht werden die übrigen Module, etwa Flurnamen, Topografie des Nationalsozialismus und
   Synagogen: dafür [lagis.hessen.de](https://lagis.hessen.de) im Browser.
-- **Saarland, Entnazifizierung:** nicht durchsuchbar von hier. Das Landesarchiv hat das Findbuch zum
-  Bestand „Staatskommissar für die politische Säuberung“ (StKpolS / B17-003) am 2026-05-22 als
-  [PDF und XML](https://www.saarland.de/landesarchiv/DE/aktuelles/aktuelle-meldungen/_functions/2026_05_22_StKpolS-Findmittel)
-  veröffentlicht; die Datei lässt sich nur im Browser laden. Erhalten sind rund 5.700 Akten von
-  vermutlich 95.000 Betroffenen: wer fehlt, war deshalb nicht unbelastet. Das Archiv nennt als
-  weitere Wege das Amtsblatt des Saarlandes und eine Anfrage nach der Personalakte.
-- **Einen Eintrag lesen (`seite`):** wenn ein Treffer aus Arcinsys, APERTUS, LAGIS, dem Personenlexikon,
-  Proveana, Lost Art oder der UB interessiert, liest
+- **Epidat:** durchsucht Namen, Ort, Inschrift (deutsch und hebräisch) und Kommentare in einer lokalen
+  Kopie der Daten, die das Steinheim-Institut veröffentlicht (CC BY 4.0: Epidat als Quelle nennen und den
+  Eintrag verlinken). Sie lädt sich beim ersten Mal selbst und erneuert sich nach 30 Tagen; von Hand mit
+  `epidat-aktualisieren` (etwa 15 s). Aus Frankfurt sind Battonnstraße, Sophienstraße, Rödelheim und
+  Heddernheim dabei. Namen stehen in der Umschrift der Inschrift („Mosche ben Jizchak“, „Meir“), auf
+  älteren Steinen oft ohne Familiennamen: bei „keine Treffer“ auch den hebräischen Vornamen oder den
+  Vornamen des Vaters versuchen. Bei Frankfurter Gräbern nennt „Zur Person“ oft das Haus in der Judengasse.
+  Rund 1.000 Einträge fehlen, weil der Export des Instituts bei ihnen defekt ist (viele davon in
+  Essen und Mülheim): dort auf der Seite selbst nachsehen.
+- **Jüdisches Museum Berlin:** wie Proveana eine Ergebnisseite je Suche, etwa 10 s. Gezeigt werden Titel,
+  Datierung, Inventarnummer, dargestellte Personen und Schlagworte; „Konvolut …“ unter den
+  Schlagworten nennt die Familiensammlung, zu der ein Stück gehört. Herkunft („Schenkung von …“) und
+  verwandte Stücke stehen erst in der Objektseite: `seite`, nur gezielt.
+- **Saarland, Entnazifizierung:** durchsucht das Findbuch zum Bestand „Staatskommissar für die politische
+  Säuberung“ (StKpolS / B17-003), das das Landesarchiv am 2026-05-22 veröffentlicht hat. Es nennt Beruf,
+  Wohnort, Geburtsdatum, Ämter und Vorwürfe; das sind Angaben aus Verfahrensakten, also mit Signatur als
+  solche zitieren. Erhalten sind nur diese Akten von vermutlich 95.000 Betroffenen: wer fehlt, war deshalb nicht
+  unbelastet. Die Akten selbst liegen im Archiv, einzelne Links gibt es nicht. Eine neue Fassung der
+  [XML-Datei](https://www.saarland.de/landesarchiv/DE/aktuelles/aktuelle-meldungen/_functions/2026_05_22_StKpolS-Findmittel)
+  lässt sich nur im Browser laden, dann `search.mjs saarland-import <datei.xml>`. Die Kopie bleibt auf
+  diesem Rechner, nicht ins Git und nicht auf die Website.
+- **Einen Eintrag lesen (`seite`):** wenn ein Treffer aus Arcinsys, APERTUS, LAGIS, Epidat, dem Personenlexikon,
+  Proveana, Lost Art, dem Jüdischen Museum Berlin oder der UB interessiert, liest
 
   ```sh
   node .claude/skills/archivsuche/search.mjs seite <adresse> [--name "Vorname Nachname"]

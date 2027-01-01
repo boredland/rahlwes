@@ -126,6 +126,6 @@ describe("seite: one entry page on request", () => {
   });
 
   it("refuses other sites", async () => {
-    await expect(readEntryPage("https://example.org/x", ctx())).rejects.toThrow(/Proveana, Lost Art, Arcinsys, APERTUS, LAGIS, dem Frankfurter Personenlexikon und der UB Frankfurt/);
+    await expect(readEntryPage("https://example.org/x", ctx())).rejects.toThrow(/Proveana, Lost Art, dem Jüdischen Museum Berlin, Arcinsys, APERTUS, LAGIS, Epidat, dem Frankfurter Personenlexikon und der UB Frankfurt/);
   });
 });

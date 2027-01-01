@@ -109,6 +109,24 @@ export const linkOutBuilders: LinkOutBuilder[] = [
     },
   },
   {
+    // The source `jmberlin` reads the result page; the link is for its filters and the pictures.
+    id: "jmberlin-suche",
+    label: "Jüdisches Museum Berlin",
+    build(q: PersonQuery): LinkOut[] {
+      if (!q.name) return [];
+      const url = new URL("https://objekte.jmberlin.de/Suche");
+      url.searchParams.set("q", q.name.trim());
+      return [
+        {
+          source: "jmberlin-suche",
+          label: "Jüdisches Museum Berlin, Sammlung online (87.500 Objekte, Fotos und Dokumente)",
+          url: url.toString(),
+          note: "Die ganze Suche mit Filtern und Bildern, im Browser.",
+        },
+      ];
+    },
+  },
+  {
     id: "nara-nsdap",
     label: "NARA (NSDAP)",
     build(q: PersonQuery): LinkOut[] {

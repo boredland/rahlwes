@@ -1,3 +1,4 @@
+import { setTimeout as sleep } from "node:timers/promises";
 import { looksBlocked } from "./transport.ts";
 import { SourceUnavailable } from "./unavailable.ts";
 import type { Ctx } from "../types.ts";
@@ -30,9 +31,51 @@ export function isBrowserCheck(text: string): boolean {
   return /<title>Verifying your browser/i.test(text);
 }
 
-/** Anubis, a proof-of-work wall (Proveana, Lost Art), answers 200 with this page. */
+/**
+ * Anubis, a proof-of-work wall (Proveana, Lost Art, Jüdisches Museum Berlin), answers 200 with this
+ * page. Known by its script data, not its words: they come in the browser's language.
+ */
 export function isAnubis(text: string): boolean {
-  return /Making sure you(?:&#39;|')re not a bot/i.test(text);
+  return /id="anubis_(?:challenge|version)"|Making sure you(?:&#39;|')re not a bot/i.test(text);
+}
+
+interface Answer {
+  status?: string;
+  message?: string;
+  solution?: { status?: number; response?: string };
+}
+
+const ANUBIS_WAITS_MS = [4_000, 6_000, 8_000];
+
+/**
+ * FlareSolverr does not know Anubis and hands back its page while the browser is still computing.
+ * In a session the page stays open and finishes; the next request then has the cookie.
+ */
+async function sitOutAnubis(
+  url: string,
+  endpoint: string,
+  ask: (command: Record<string, unknown>) => Promise<Answer | null>,
+  signal: AbortSignal,
+): Promise<Answer | null> {
+  const session = `ankai-${crypto.randomUUID()}`;
+  await ask({ cmd: "sessions.create", session });
+  try {
+    let answer = await ask({ cmd: "request.get", session, url, maxTimeout: 50_000 });
+    for (const wait of ANUBIS_WAITS_MS) {
+      if (!isAnubis(answer?.solution?.response ?? "")) break;
+      await sleep(wait, undefined, { signal });
+      answer = await ask({ cmd: "request.get", session, url, maxTimeout: 50_000 });
+    }
+    return answer;
+  } finally {
+    // Not through `ask`: the browser must close after a timeout too.
+    await fetch(endpoint, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ cmd: "sessions.destroy", session }),
+      signal: AbortSignal.timeout(10_000),
+    }).catch(() => undefined);
+  }
 }
 
 export async function fetchPage(url: string, ctx: Ctx, label: string): Promise<PageResult> {
@@ -49,30 +92,32 @@ export async function fetchPage(url: string, ctx: Ctx, label: string): Promise<P
 
   const endpoint = ctx.env.FLARESOLVERR_URL;
   if (!endpoint) throw new SourceUnavailable("unreachable", `${label} blocks the request (${note}; FlareSolverr not configured)`);
-  let answer: { status?: string; message?: string; solution?: { status?: number; response?: string } } | null;
-  try {
-    const res = await fetch(endpoint, {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ cmd: "request.get", url, maxTimeout: 50_000 }),
-      signal: ctx.signal,
-    });
-    answer = await res.json().catch(() => null);
-  } catch (error) {
-    if (ctx.signal.aborted) throw error;
-    throw new SourceUnavailable(
-      "unreachable",
-      `${label} blocks the request (${note}; FlareSolverr not reachable at ${endpoint}: docker compose up -d in .claude/skills/archivsuche)`,
-    );
-  }
+  const ask = async (command: Record<string, unknown>): Promise<Answer | null> => {
+    try {
+      const res = await fetch(endpoint, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify(command),
+        signal: ctx.signal,
+      });
+      return (await res.json().catch(() => null)) as Answer | null;
+    } catch (error) {
+      if (ctx.signal.aborted) throw error;
+      throw new SourceUnavailable(
+        "unreachable",
+        `${label} blocks the request (${note}; FlareSolverr not reachable at ${endpoint}: docker compose up -d in .claude/skills/archivsuche)`,
+      );
+    }
+  };
+
+  let answer = await ask({ cmd: "request.get", url, maxTimeout: 50_000 });
+  if (isAnubis(answer?.solution?.response ?? "")) answer = await sitOutAnubis(url, endpoint, ask, ctx.signal);
   const status = answer?.solution?.status ?? 0;
   const text = answer?.solution?.response ?? "";
   // A wall FlareSolverr's browser did not get past is a refusal, not an empty page.
   if (answer?.status !== "ok" || status < 200 || status >= 300 || isAnubis(text) || isBrowserCheck(text)) {
-    throw new SourceUnavailable(
-      "unreachable",
-      `${label} blocks the request (${note}; FlareSolverr: ${answer?.message || `HTTP ${status}`})`,
-    );
+    const why = isAnubis(text) ? "the proof-of-work page did not give way" : answer?.message || `HTTP ${status}`;
+    throw new SourceUnavailable("unreachable", `${label} blocks the request (${note}; FlareSolverr: ${why})`);
   }
   return { text, route: "FlareSolverr" };
 }

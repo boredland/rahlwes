@@ -530,6 +530,12 @@ the Gedenkbuch copy had never been loaded, and all of it read as "0 hits".
   the search Ann-Kathrin would run herself (owner, 2026-12-31): one result page per search, no
   loops over names. Their `robots.txt` bars `/search`, not the `/de/suche` used here. Keep it at
   that scale; anything bigger needs asking the Deutsches Zentrum Kulturgutverluste.
+- The Jüdisches Museum Berlin (`jmberlin`) is behind Anubis too and read on the same terms as Proveana. Keep
+  `LANG: en-US` in the FlareSolverr compose file: unset, the museum answers 500; in German, FlareSolverr misses
+  Cloudflare's check page. Its `mem_limit` must hold several browsers at once; 1.5 GB did not.
+- APERTUS mixes up its answers when asked in parallel: one request at a time.
+- The Saarland finding aid (`saarland`) names thousands of people from denazification files. Like the
+  museum's texts above it lives only in the data folder; tests use invented entries.
 - The UB Frankfurt's Digitale Sammlungen (`ubffm`, Compact Memory included) have a bot check in front,
   and their `robots.txt` bars every `?query=` URL. The owner decided on 2027-01-01 to read the one
   result page anyway, under the same limits as Proveana. The OCR text of a page

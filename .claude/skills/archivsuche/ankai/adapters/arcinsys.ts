@@ -160,6 +160,6 @@ function toRecord(row: ArcinsysRow, source: string, origin: string): ArchiveReco
 
 export const arcinsysShAdapter = createArcinsysAdapter({
   id: "arcinsys-sh",
-  label: "Arcinsys (SH)",
+  label: "Arcinsys (SH, MV)",
   origin: "https://arcinsys.schleswig-holstein.de",
 });

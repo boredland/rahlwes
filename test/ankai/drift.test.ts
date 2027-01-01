@@ -1,3 +1,6 @@
+import { mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import { ehriAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/ehri";
 import { shoahFrankfurtAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/shoah-frankfurt";
@@ -7,11 +10,14 @@ import { kalliopeAdapter } from "../../.claude/skills/archivsuche/ankai/adapters
 import { expandNameVariants } from "../../.claude/skills/archivsuche/ankai/lib/gnd";
 import { parseArcinsysDetail } from "../../.claude/skills/archivsuche/ankai/lib/arcinsys-parse";
 import { lagisAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/lagis";
+import { epidatAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/epidat";
+import { refreshEpidat } from "../../.claude/skills/archivsuche/ankai/lib/epidat";
 import { personenlexikonAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/personenlexikon";
 import { apertusAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/apertus";
 import { arcinsysAdapter, arcinsysNiAdapter, arcinsysShAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/arcinsys";
 import { museumDigitalAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/museum-digital";
 import { staedelAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/staedel";
+import { jmberlinAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/jmberlin";
 import { ubffmAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/ubffm";
 import { readEntryPage } from "../../.claude/skills/archivsuche/ankai/lib/entry-page";
 import { makAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/mak";
@@ -320,6 +326,15 @@ d("Proveana and Lost Art result pages", () => {
     expect(res.total).toBeGreaterThan(5);
     expect(res.records.some((r) => r.documentType === "Person" && r.landingUrl.includes("/de/person/"))).toBe(true);
   });
+  it("the Jüdisches Museum Berlin lists objects for two names and reads one", async () => {
+    const wait = { ...ctx(fs), signal: AbortSignal.timeout(80_000) };
+    const opp = await jmberlinAdapter.search({ name: "Oppenheimer", limit: 2 }, wait);
+    expect(opp.total).toBeGreaterThan(200);
+    const second = await jmberlinAdapter.search({ name: "Goldschmidt", limit: 2, cursor: "20" }, wait);
+    expect(second.records[0]!.sourceId).not.toBe(opp.records[0]!.sourceId);
+    expect((await jmberlinAdapter.search({ name: "Xqzvwrtpl", limit: 2 }, wait)).total).toBe(0);
+    expect((await readEntryPage(opp.records[0]!.landingUrl, wait)).text).toContain("Creditline:");
+  }, 90_000);
   it("the UB Frankfurt still lists Compact Memory with hit pages, and a hit page has OCR text", async () => {
     const res = await ubffmAdapter.search({ name: "Goldschmidt", limit: 20 }, ctx(fs));
     expect(res.total).toBeGreaterThan(1000);
@@ -333,5 +348,23 @@ d("Proveana and Lost Art result pages", () => {
     const res = await lostArtAdapter.search({ name: "Goldschmidt", limit: 5 }, ctx(fs));
     expect(res.total).toBeGreaterThan(5);
     expect(res.records[0]!.reference).toMatch(/^Lost Art-ID \d+$/);
+  });
+});
+
+d("Epidat's published data", () => {
+  it("still loads as TEI and answers two names", async () => {
+    const dataDir = mkdtempSync(join(tmpdir(), "epidat-"));
+    try {
+      const copy = await refreshEpidat(dataDir, AbortSignal.timeout(40_000));
+      expect(copy.graves).toBeGreaterThan(46_000);
+      expect(copy.broken).toBeLessThan(2_000);
+      const opp = await epidatAdapter.search({ name: "Oppenheimer", limit: 2 }, ctx({ dataDir }));
+      expect(opp.total).toBeGreaterThan(200);
+      const may = await epidatAdapter.search({ name: "May", limit: 2 }, ctx({ dataDir }));
+      expect(may.records[0]!.sourceId).not.toBe(opp.records[0]!.sourceId);
+      expect((await epidatAdapter.search({ name: "Xqzvwrtpl", limit: 2 }, ctx({ dataDir }))).total).toBe(0);
+    } finally {
+      rmSync(dataDir, { recursive: true, force: true });
+    }
   });
 });

@@ -94,4 +94,17 @@ describe("APERTUS (Rheinland-Pfalz)", () => {
     expect(calls.map((c) => c.path)).toEqual(["vz_php.php", "auswand_php.php"]);
     expect(page).toMatchObject({ title: "Beispiel Erna", text: "Landesarchiv Speyer\nBestand 1\nBeispiel Erna\nWohnort\nKöln" });
   });
+
+  it("never asks for two lists at once, because the server mixes up parallel answers", async () => {
+    let open = 0;
+    let most = 0;
+    vi.stubGlobal("fetch", async (url: string, init: RequestInit) => {
+      most = Math.max(most, ++open);
+      await new Promise((resolve) => setTimeout(resolve, 2));
+      open--;
+      return new Response(Buffer.from(url.endsWith("queryfacet.php") ? OVERVIEW : rows(new URLSearchParams(init.body as string)), "latin1"));
+    });
+    expect((await apertusAdapter.search({ name: "Beispiel", limit: 6 }, ctx)).records.length).toBeGreaterThan(2);
+    expect(most).toBe(1);
+  });
 });
