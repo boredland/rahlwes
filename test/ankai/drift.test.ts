@@ -9,6 +9,7 @@ import { parseArcinsysDetail } from "../../.claude/skills/archivsuche/ankai/lib/
 import { arcinsysAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/arcinsys";
 import { museumDigitalAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/museum-digital";
 import { staedelAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/staedel";
+import { makAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/mak";
 import { proveanaAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/proveana";
 import { lostArtAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/lostart";
 import { europeanaAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/europeana";
@@ -241,6 +242,23 @@ d("Städel search and work pages", () => {
 
   it("answers a search without hits with an empty list", async () => {
     expect((await staedelAdapter.search({ name: "Xqzvwrtpl", limit: 2 }, ctx())).total).toBe(0);
+  });
+});
+
+d("Museum Angewandte Kunst result and object pages", () => {
+  it("finds objects for two names and reads the acquisition from the object page", async () => {
+    const gold = await makAdapter.search({ name: "Goldschmidt", limit: 3 }, ctx());
+    expect(gold.total).toBeGreaterThan(0);
+    expect(gold.note).toBeUndefined();
+    expect(gold.records.some((r) => r.facts?.some((f) => f.label === "Zugang" && /Goldschmidt/.test(f.value)))).toBe(true);
+    expect(gold.records.every((r) => r.reference)).toBe(true);
+    const mue = await makAdapter.search({ name: "Müller", limit: 2 }, ctx());
+    expect(mue.total).toBeGreaterThan(50);
+    expect(mue.records[0]!.sourceId).not.toBe(gold.records[0]!.sourceId);
+  });
+
+  it("answers a search without hits with an empty list", async () => {
+    expect((await makAdapter.search({ name: "Xqzvwrtpl", limit: 2 }, ctx())).total).toBe(0);
   });
 });
 

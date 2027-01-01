@@ -1,6 +1,6 @@
 ---
 name: archivsuche
-description: "Durchsucht Archive und Sammlungen lokal (EHRI, Arcinsys, Bundesarchiv Gedenkbuch, Shoah-Memorial Frankfurt, Yad Vashem, Jüdisches Museum Frankfurt, Kalliope, Arolsen; Historisches Museum Frankfurt, DigiBaeck/Leo Baeck Institute, National Library of Israel mit hebräischer Suche, Israel Museum Jerusalem, Städel Museum mit Provenienz, Proveana, Lost Art, museum-digital mit über 1.200 Museen, Europeana, Internet Archive) nach einer Person, Familie oder einem Begriff und gibt Treffer mit Links aus. Trigger: Archivsuche, Archivrecherche, Quellen suchen, in den Archiven nachsehen, Findmittel zu einer Person, Gedenkbuch, Arolsen, Yad Vashem, Sammlung durchsuchen, Sammlungen, Museum, Objekt, Foto, Bibliothek, DigiBaeck, Leo Baeck, Nationalbibliothek Israel, hebräisch, Israel Museum, Städel, Provenienz, Proveana, Lost Art, NS-Raubgut, museum-digital, Europeana, Museumssammlungen, Internet Archive, Wayback; English: archive search, search the archives for a person, search museum collections."
+description: "Durchsucht Archive und Sammlungen lokal (EHRI, Arcinsys, Bundesarchiv Gedenkbuch, Shoah-Memorial Frankfurt, Yad Vashem, Jüdisches Museum Frankfurt, Kalliope, Arolsen; Historisches Museum Frankfurt, DigiBaeck/Leo Baeck Institute, National Library of Israel mit hebräischer Suche, Israel Museum Jerusalem, Städel Museum mit Provenienz, Museum Angewandte Kunst mit Zugang, Proveana, Lost Art, museum-digital mit über 1.200 Museen, Europeana, Internet Archive) nach einer Person, Familie oder einem Begriff und gibt Treffer mit Links aus. Trigger: Archivsuche, Archivrecherche, Quellen suchen, in den Archiven nachsehen, Findmittel zu einer Person, Gedenkbuch, Arolsen, Yad Vashem, Sammlung durchsuchen, Sammlungen, Museum, Objekt, Foto, Bibliothek, DigiBaeck, Leo Baeck, Nationalbibliothek Israel, hebräisch, Israel Museum, Städel, Museum Angewandte Kunst, MAK, Provenienz, Proveana, Lost Art, NS-Raubgut, museum-digital, Europeana, Museumssammlungen, Internet Archive, Wayback; English: archive search, search the archives for a person, search museum collections."
 ---
 
 # Archivsuche und Sammlungen
@@ -44,7 +44,7 @@ suchen trotzdem.
    Sammlungen sind dieselbe Suche, eingegrenzt auf ihre Quellen:
 
    ```sh
-   node .claude/skills/archivsuche/search.mjs "Rothschild" --sources hmf,digibaeck,nli,imj,staedel,museum-digital,europeana,internetarchive,ia-volltext,jmf-collection --je-quelle
+   node .claude/skills/archivsuche/search.mjs "Rothschild" --sources hmf,digibaeck,nli,imj,staedel,mak,museum-digital,europeana,internetarchive,ia-volltext,jmf-collection --je-quelle
    ```
 
    Weitere Optionen: `--je-quelle` (Treffer nach Quelle gruppiert), `--hebraeisch "שם"`
@@ -91,6 +91,7 @@ suchen trotzdem.
 | `nli` | National Library of Israel: Katalog, Archive, Digitalisate (über FlareSolverr) |
 | `imj` | Israel Museum, Jerusalem: Sammlung (über FlareSolverr; nur Titel und Link) |
 | `staedel` | Städel Museum, Frankfurt: Digitale Sammlung, mit Erwerbung und Provenienz je Werk |
+| `mak` | Museum Angewandte Kunst, Frankfurt: Sammlung digital, mit Zugang (Art, Datum, von wem) je Objekt |
 | `proveana` | Proveana: Personen, Körperschaften, Sammlungen, Ereignisse, Archivalien und Objekte der Provenienzforschung (über FlareSolverr) |
 | `lostart` | Lost Art-Datenbank: Such- und Fundmeldungen zu NS-Raubgut und kriegsbedingt verlagertem Kulturgut (über FlareSolverr) |
 | `museum-digital` | museum-digital: über 1.200 Museen, darunter 41 in Hessen (in Frankfurt u. a. Goethe-Museum, Dommuseum, Norbert Wollheim Memorial, Sammlungen der Goethe-Universität) |
@@ -142,6 +143,16 @@ Suchen, die regelmäßig wiederholt werden sollen, speichert der Skill
   Lücke in der bekannten Geschichte des Werks, nicht ein gekürzter Text. Das Städel erforscht
   seit 2001 die Herkunft aller Werke, die 1933 bis 1945 erworben wurden; was dort steht, ist
   der Stand des Museums, gib es so weiter und nenne die Werkseite.
+- **Museum Angewandte Kunst:** die Suche von „Sammlung digital“ durchsucht auch das Feld
+  „Zugang“ (Ankauf oder Schenkung, Datum, von wem), findet also Händler und Stifter: „Goldschmidt“
+  findet drei Stücke, die Frankfurter Kunsthändler namens Goldschmidt 1895 bis 1927 verkauft
+  oder geschenkt haben. Umlaute gleicht sie selbst an. Zu jedem Treffer wird die Objektseite gelesen
+  (Beteiligte mit Rolle, Datierung, Inventarnummer, Zugang); eine Provenienzkette wie beim Städel
+  gibt es dort nicht, der Zugang nennt nur den letzten Vorbesitzer.
+- **Weltkulturen Museum** (Frankfurt): hat keine durchsuchbare Sammlung im Netz (Stand
+  2027-01-01), auch nicht bei museum-digital oder Europeana. Es verweist nur auf Digital Benin
+  und das Inventar kenianischer Objekte des International Inventories Programme; für eine
+  Person dort nachzufragen geht nur beim Museum selbst.
 - **Proveana und Lost Art** (Deutsches Zentrum Kulturgutverluste) haben keine Schnittstelle
   und stehen hinter einer Bot-Sperre (Anubis), die jeder Browser löst. Die Archivsuche liest
   deshalb die Ergebnisseite durch den Browser von FlareSolverr: eine Anfrage je Datenbank und

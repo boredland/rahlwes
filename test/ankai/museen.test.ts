@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { europeanaAdapter, europeanaQuery, parseEuropeana } from "../../.claude/skills/archivsuche/ankai/adapters/europeana";
 import { PAGE_STEP, parseStaedelWork, staedelAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/staedel";
+import { makAdapter, PAGE_SIZE as MAK_PAGE, parseMakDetail, parseMakList } from "../../.claude/skills/archivsuche/ankai/adapters/mak";
 import { lostArtAdapter, parseLostArt } from "../../.claude/skills/archivsuche/ankai/adapters/lostart";
 import { parseProveana, proveanaAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/proveana";
 import { isAnubis } from "../../.claude/skills/archivsuche/ankai/lib/fetch-page";
@@ -227,6 +228,101 @@ describe("Städel", () => {
     expect(new URL(mock.calls[0]!.url).searchParams.get("p")).toBe("2");
     expect(res.records[0]).toMatchObject({ title: "Bildnis der Erna Beispiel…", reference: "SG 121" });
     expect(res.note).toMatch(/1 Werkseite/);
+    expect(res.cursor).toBeUndefined();
+  });
+});
+
+// Invented objects in the markup of the MAK's result and object pages (2027-01-01).
+const makId = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
+const makCard = (n: number) => `
+<div class="col-md-6 col-lg-3 card-view-item"><div class="teaser"><a href="/detail/collection/${makId(n)}"><h3>Karte ${n}</h3></a></div></div>
+<div class="col-md-12 list-view-item"><div class="teaser"><a href="/detail/collection/${makId(n)}">
+<img src="/collection/${makId(n)}_MEDIUM.jpg" class="list-view-img" alt="x"><div class="text"><h3>
+<span class="list-main-title">Teekanne ${n}</span>
+<span class="list-subjects">  Manufaktur Beispiel   ;   Erna Beispiel </span></h3>
+<p class="list-date">um 1900</p></div></a></div></div>`;
+const makList = (total: number, from: number, count: number) =>
+  `<main class="main tpl-result"><h1>${total.toLocaleString("de-DE")} Ergebnisse</h1>${Array.from({ length: count }, (_, i) => makCard(from + i)).join("")}</main>`;
+const MAK_EMPTY = `<h1>Keine Ergebnisse</h1><p>Der aktuelle Suchbegriff ergab leider keine Ergebnisse.</p><p>0 Ergebnisse</p>`;
+const MAK_DETAIL = `<img src="/collection/x_MEDIUM.jpg" class="iiif-image" data-id="y" alt="Objektabbildung zoomen Bauchige Teekanne mit &quot;Stempel&quot;." data-credit="Foto: Beispiel © Museum">
+<div class="collapse in" id="collapseDetails"><div class="meta">
+<h5 class="label">Titel</h5><p class="meta">Teekanne mit Deckel<br></p>
+<h5 class="label">Beteiligte</h5><p class="meta"><a href="x">Erna Beispiel</a> (Entwurf) <sup><a class="gnd" href="g">GND</a></sup>
+<br><a href="x"> Manufaktur Beispiel</a> (Herstellung) <sup><a class="gnd" href="g">GND</a></sup></p>
+<h5 class="label">Datierung</h5><p class="meta">1905 (Herstellung)<br />1900 (Entwurf)<br /></p>
+<h5 class="label">Material / Technik</h5><p class="meta materialtech">Porzellan, glasiert</p>
+<h5 class="label">Objektbezeichnung</h5><p class="meta">Teekanne</p>
+<h5 class="label">Inventarnummer</h5><p class="meta">4711</p>
+<h5 class="label">Zugang</h5><p class="meta">Ankauf; 01.02.1939; Kunsthandlung Beispiel, Frankfurt am Main</p>
+<h5 class="label">Titel</h5><p class="meta">Teekanne mit Deckel (Druckfassung)</p>
+</div></div>`;
+
+describe("Museum Angewandte Kunst", () => {
+  it("reads the hits and the total of a result page, and 0 from the empty one", () => {
+    const list = parseMakList(makList(1234, 1, 2));
+    expect(list.total).toBe(1234);
+    expect(list.hits).toHaveLength(2); // the card view repeats each hit and is skipped
+    expect(list.hits[0]).toEqual({
+      id: makId(1),
+      title: "Teekanne 1",
+      people: "Manufaktur Beispiel; Erna Beispiel",
+      date: "um 1900",
+      image: `https://sammlung-digital.museumangewandtekunst.de/collection/${makId(1)}_MEDIUM.jpg`,
+    });
+    expect(parseMakList(MAK_EMPTY)).toEqual({ total: 0, hits: [] });
+    expect(() => parseMakList("<html>Wartung</html>")).toThrow(/Trefferzahl/);
+  });
+
+  it("reads the first copy of the object data, with roles and without the GND links", () => {
+    expect(parseMakDetail(MAK_DETAIL)).toEqual({
+      fields: {
+        Titel: "Teekanne mit Deckel",
+        Beteiligte: "Erna Beispiel (Entwurf); Manufaktur Beispiel (Herstellung)",
+        Datierung: "1905 (Herstellung); 1900 (Entwurf)",
+        "Material / Technik": "Porzellan, glasiert",
+        Objektbezeichnung: "Teekanne",
+        Inventarnummer: "4711",
+        Zugang: "Ankauf; 01.02.1939; Kunsthandlung Beispiel, Frankfurt am Main",
+      },
+      description: 'Bauchige Teekanne mit "Stempel".',
+      credit: "Foto: Beispiel © Museum",
+    });
+  });
+
+  it("pages within pages of 50 and maps a hit with its object page", async () => {
+    mock = installMockFetch([
+      { match: "/suche/collection/ergebnisse?", body: makList(120, 51, MAK_PAGE), headers: { "content-type": "text/html" } },
+      { match: "/detail/collection/", body: MAK_DETAIL, headers: { "content-type": "text/html" } },
+    ]);
+    const res = await makAdapter.search({ name: "Beispiel", limit: 5, cursor: "98" }, ctx());
+    const search = new URL(mock.calls[0]!.url);
+    expect(search.searchParams.get("query")).toBe("Beispiel");
+    expect(search.searchParams.get("page")).toBe("1");
+    expect(search.searchParams.get("pageSize")).toBe(String(MAK_PAGE));
+    expect(res.records.map((r) => r.sourceId)).toEqual([makId(99), makId(100)]);
+    expect(res.cursor).toBe("100");
+    expect(res.total).toBe(120);
+    expect(res.records[0]).toMatchObject({
+      source: "mak",
+      title: "Teekanne mit Deckel",
+      date: "1905 (Herstellung); 1900 (Entwurf)",
+      documentType: "Teekanne",
+      reference: "4711",
+      landingUrl: `https://sammlung-digital.museumangewandtekunst.de/detail/collection/${makId(99)}`,
+      image: { rights: "Foto: Beispiel © Museum" },
+    });
+    expect(res.records[0]!.personName).toBeUndefined();
+    expect(res.records[0]!.facts).toContainEqual({ label: "Zugang", value: "Ankauf; 01.02.1939; Kunsthandlung Beispiel, Frankfurt am Main" });
+  });
+
+  it("keeps a hit whose object page failed, and says so", async () => {
+    mock = installMockFetch([
+      { match: "/suche/collection/ergebnisse?", body: makList(1, 1, 1), headers: { "content-type": "text/html" } },
+      { match: "/detail/collection/", status: 500, body: "x" },
+    ]);
+    const res = await makAdapter.search({ name: "Beispiel", limit: 5 }, ctx());
+    expect(res.records[0]).toMatchObject({ title: "Teekanne 1", date: "um 1900", reference: undefined });
+    expect(res.note).toMatch(/1 Objektseite/);
     expect(res.cursor).toBeUndefined();
   });
 });

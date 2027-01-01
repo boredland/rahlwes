@@ -401,7 +401,9 @@ folder and searched with German spelling folding; its online collection is offli
 `digibaeck` (the Leo Baeck Institute's digitized holdings in the CJH Primo), `nli` (National
 Library of Israel Primo), `imj` (Israel Museum, Jerusalem), `staedel` (the Städel's Digital Collection through the JSON
 search its own page calls, `/api/search?q=&lang=de&p=`, pages of 120; each work page is read for
-acquisition and provenance chain), `proveana` and `lostart` (the German Lost Art Foundation's
+acquisition and provenance chain), `mak` (the Museum Angewandte Kunst's "Sammlung digital": its
+HTML search form, pages of 50, and each object page for participants, inventory number and the
+"Zugang" field, which the full text also covers), `proveana` and `lostart` (the German Lost Art Foundation's
 two databases; no API, an Anubis proof-of-work wall in front, so the result page is read through
 FlareSolverr, one request per search and no entry pages; `robots.txt` bars `/search`, not
 `/de/suche`; the full searches are also link-outs), `museum-digital` (the global
@@ -409,7 +411,7 @@ instance's JSON API, which holds every regional one, Hessen included; each hit's
 read in German for dating, events and picture), `europeana` (Search API, needs a free
 `EUROPEANA_KEY` from the environment or `~/.config/rahlbot/europeana.env`; without it the source is
 `not-configured`), `internetarchive` (catalogue fields, `--mediatyp`) and `ia-volltext` (OCR full
-text). Added 2026-12-31. NLI and the Israel Museum sit behind
+text). Added 2026-12-31, `mak` 2027-01-01. NLI and the Israel Museum sit behind
 browser checks that only FlareSolverr's own browser passes (`lib/fetch-page.ts`), 10 to 20 s
 a search. NLI is searched in Latin letters OR Hebrew (`--hebraeisch`, else guessed by
 `lib/hebrew.ts` and labelled as a guess); Hebrew titles are printed as originals for the

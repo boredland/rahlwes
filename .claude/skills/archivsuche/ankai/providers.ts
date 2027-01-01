@@ -13,6 +13,7 @@ import { internetArchiveAdapter, internetArchiveFullTextAdapter } from './adapte
 import { museumDigitalAdapter } from './adapters/museum-digital.ts'
 import { europeanaAdapter } from './adapters/europeana.ts'
 import { staedelAdapter } from './adapters/staedel.ts'
+import { makAdapter } from './adapters/mak.ts'
 import { proveanaAdapter } from './adapters/proveana.ts'
 import { lostArtAdapter } from './adapters/lostart.ts'
 import { nsdapKarteiAdapter } from './adapters/nsdap-kartei.ts'
@@ -46,6 +47,7 @@ export const recordProviders: ArchiveAdapter[] = [
   nliAdapter,
   imjAdapter,
   staedelAdapter,
+  makAdapter,
   proveanaAdapter,
   lostArtAdapter,
   museumDigitalAdapter,
