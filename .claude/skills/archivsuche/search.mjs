@@ -5,7 +5,7 @@
 
 import { parseArgs } from 'node:util'
 import { readFileSync } from 'node:fs'
-import { catalog, environment, importGedenkbuch, loadGedenkbuch, loadHmfDetailPages, rebuildHmfDetails, refreshHmf, search, wayback, entryPage, importSaarland, renewEpidat, renewBundesarchiv } from './archivsuche.mjs'
+import { catalog, environment, importGedenkbuch, loadGedenkbuch, loadHmfDetailPages, rebuildHmfDetails, refreshHmf, search, wayback, entryPage, importSaarland, renewEpidat, renewSchweiz, renewBundesarchiv } from './archivsuche.mjs'
 
 const usage = `Aufruf:
   node search.mjs --quellen                       verfügbare Quellen anzeigen
@@ -15,6 +15,7 @@ const usage = `Aufruf:
   node search.mjs gedenkbuch-import <datei.csv>   CSV-Export des Gedenkbuchs einlesen
   node search.mjs hmf-aktualisieren               Objektliste des Historischen Museums neu laden
   node search.mjs bundesarchiv-aktualisieren      Findbücher des Bundesarchivs neu laden (rund 800 MB, 1 Minute)
+  node search.mjs schweiz-aktualisieren           Kopie der Flüchtlingslisten aus der Schweiz neu laden
   node search.mjs epidat-aktualisieren            Kopie der jüdischen Grabinschriften (Epidat) neu laden
   node search.mjs saarland-import <datei.xml>     Findbuch des Landesarchivs Saarland (Entnazifizierung) einlesen
   node search.mjs hmf-details-laden               Angaben zu den Objekten aus Common Crawl nachladen (fortsetzbar)
@@ -146,6 +147,12 @@ if (positionals[0] === 'saarland-import') {
 if (positionals[0] === 'bundesarchiv-aktualisieren') {
   const { holdings, files } = await renewBundesarchiv(env, (holding) => console.error(`eingelesen: ${holding}`))
   console.log(`${files} Akten aus ${holdings} Findbüchern des Bundesarchivs eingelesen.`)
+  process.exit(0)
+}
+
+if (positionals[0] === 'schweiz-aktualisieren') {
+  const { files, geneva } = await renewSchweiz(env)
+  console.log(`${files} Dossiers des Schweizerischen Bundesarchivs und ${geneva} Namen von der Genfer Grenze eingelesen.`)
   process.exit(0)
 }
 

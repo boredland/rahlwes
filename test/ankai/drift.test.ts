@@ -17,6 +17,7 @@ import { HOLDINGS, refreshBundesarchiv } from "../../.claude/skills/archivsuche/
 import { oorlogsbronnenAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/oorlogsbronnen";
 import { zeitungenAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/zeitungen";
 import { holocaustCzAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/holocaust-cz";
+import { schweizAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/schweiz";
 import { epidatAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/epidat";
 import { refreshEpidat } from "../../.claude/skills/archivsuche/ankai/lib/epidat";
 import { personenlexikonAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/personenlexikon";
@@ -447,6 +448,21 @@ d("holocaust.cz", () => {
     expect(second.total).toBeGreaterThan(400);
     expect(second.records).toHaveLength(20);
     expect((await holocaustCzAdapter.search({ name: "Xqzvwrtpl", limit: 2 }, ctx())).total).toBe(0);
+  });
+});
+
+d("Swiss refugee lists", () => {
+  it("still loads both lists and finds the same girl in each", async () => {
+    const dataDir = mkdtempSync(join(tmpdir(), "schweiz-"));
+    try {
+      const judith = await schweizAdapter.search({ name: "Judith Oppenheimer", limit: 5 }, { ...ctx({ dataDir }), signal: AbortSignal.timeout(40_000) });
+      expect(judith.note).toBe("Bundesarchiv 1, Genf 1");
+      expect(judith.records.map((r) => r.birth?.date)).toEqual(["27.11.1932", "27.11.1932"]);
+      expect((await schweizAdapter.search({ name: "Müller", limit: 1 }, ctx({ dataDir }))).total).toBeGreaterThan(500);
+      expect((await schweizAdapter.search({ name: "Xqzvwrtpl", limit: 1 }, ctx({ dataDir }))).total).toBe(0);
+    } finally {
+      rmSync(dataDir, { recursive: true, force: true });
+    }
   });
 });
 

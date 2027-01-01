@@ -16,6 +16,7 @@ import { ddbArchivesAdapter, ddbMuseumsAdapter, dhmAdapter } from './adapters/dd
 import { zeitungenAdapter } from './adapters/zeitungen.ts'
 import { bundesarchivAdapter } from './adapters/bundesarchiv.ts'
 import { holocaustCzAdapter } from './adapters/holocaust-cz.ts'
+import { schweizAdapter } from './adapters/schweiz.ts'
 import { oorlogsbronnenAdapter } from './adapters/oorlogsbronnen.ts'
 import { epidatAdapter } from './adapters/epidat.ts'
 import { europeanaAdapter } from './adapters/europeana.ts'
@@ -59,6 +60,7 @@ export const recordProviders: ArchiveAdapter[] = [
   yadVashemAdapter,
   holocaustCzAdapter,
   oorlogsbronnenAdapter,
+  schweizAdapter,
   jmfCollectionAdapter,
   personenlexikonAdapter,
   lagisAdapter,

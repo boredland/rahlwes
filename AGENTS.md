@@ -550,6 +550,7 @@ the Gedenkbuch copy had never been loaded, and all of it read as "0 hits".
   search, no loops over names. The Swiss federal archives through LINDAS, and Dodis, were allowed the same day.
 - The Bundesarchiv's finding aids (`bundesarchiv`) are CC0, but name thousands of victims and accused, patients among them. The
   copy lives only in the data folder; tests use invented entries.
+- The Swiss refugee lists (`schweiz`) name refugees and people expelled as Nazis. The copy stays in the data folder; tests use invented entries.
 - The Deutsche Digitale Bibliothek as a whole was removed on 2026-12-19 by the owner's decision. On 2027-01-01
   the owner let it back in as the way to chosen houses only (`adapters/ddb.ts`): do not turn it into a
   search over everything. Its newspapers (`zeitungen`) came the same day, on the owner's request. The Deutsches Historisches Museum is read there because its own database

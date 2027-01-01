@@ -12,6 +12,7 @@ import { SqliteStore } from './ankai/lib/store.ts'
 import { importGedenkbuch as importRows } from './ankai/lib/gedenkbuch.ts'
 import { loadHmfIndex, refreshHmfIndex } from './ankai/lib/hmf.ts'
 import { refreshBundesarchiv } from './ankai/lib/bundesarchiv.ts'
+import { refreshSchweiz } from './ankai/lib/schweiz.ts'
 import { refreshEpidat } from './ankai/lib/epidat.ts'
 import { importSaarland as importFindbuch } from './ankai/lib/saarland.ts'
 import { buildHmfDetails } from './ankai/lib/hmf-details.ts'
@@ -101,6 +102,11 @@ export function importSaarland(file, env = environment()) {
 /** Loads the Bundesarchiv's finding aids again (about 800 MB). Returns the counts. */
 export function renewBundesarchiv(env = environment(), progress) {
   return refreshBundesarchiv(env.dataDir, { progress })
+}
+
+/** Loads the Swiss refugee lists again. Returns their counts. */
+export function renewSchweiz(env = environment()) {
+  return refreshSchweiz(env.dataDir)
 }
 
 /** Loads the Epidat copy again. Returns its counts. */
