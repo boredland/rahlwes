@@ -378,6 +378,10 @@ has to be in the address, empty ones too, or the bare form comes back without an
 "Friedrich" without "Friedr.", so each form is one request, twelve at most, and their lists are paged through one after the other. The whole data set is also CC0 on Zenodo
 (10.5281/zenodo.18330751) should the site ever fail.
 
+The directories (`adressbuecher`) are CompGen's other database (`adressbuecher.genealogy.net/search`, HTML, 50 a page, `page=` from 0), barred by `robots.txt` and
+allowed by the owner at one result page per search. So the other spelling of an umlaut is only named in the note, and the given name is cut to a wildcard (`Herm*`)
+instead of asking twice. The site has no filter by year; `--jahre` filters only when its one page holds every hit. `seite` adds book and page.
+
 The Gazette (`gazette`) is its open feed (`/all-notices/notice/data.json?text=`, Open Government Licence, personal data excepted). `robots.txt`
 asks for ten seconds between requests, so the adapter queues them, one per spelling, four at most; it also repeats a 503 once. Joined with `OR` the
 feed drops the marked line and returns the top of the page. Umlauts find nothing there. `seite` reads the text layer of the page's PDF.
@@ -520,7 +524,7 @@ read in German for dating, events and picture), `europeana` (Search API, needs a
 `EUROPEANA_KEY` from the environment or `~/.config/rahlbot/europeana.env`; without it the source is
 `not-configured`), `internetarchive` (catalogue fields, `--mediatyp`) and `ia-volltext` (OCR full
 text). Added 2026-12-31, `mak`, `hanau`, `ubffm`, `rose-valland`, `agorha`, `dodis`, `ajr` and `cjh` 2027-01-01. `search.mjs seite <url>` reads one entry
-of Arcinsys, APERTUS, LAGIS, Epidat, the Personenlexikon, Proveana, Lost Art, Rose Valland, AGORHA, Dodis, the AJR Journal, the Center for Jewish History, the Jüdisches Museum Berlin, the Museen Hanau or the UB on request (`ankai/lib/entry-page.ts`); for a UB page with a hit
+of Arcinsys, APERTUS, LAGIS, Epidat, the Personenlexikon, Proveana, Lost Art, Rose Valland, AGORHA, Dodis, the AJR Journal, the Center for Jewish History, CompGen's directories, the Jüdisches Museum Berlin, the Museen Hanau or the UB on request (`ankai/lib/entry-page.ts`); for a UB page with a hit
 that is its OCR text from `/download/fulltext/plain/<id>`, which has no bot check. NLI and the Israel Museum sit behind
 browser checks that only FlareSolverr's own browser passes (`lib/fetch-page.ts`), 10 to 20 s
 a search. NLI is searched in Latin letters OR Hebrew (`--hebraeisch`, else guessed by

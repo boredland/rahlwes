@@ -24,6 +24,7 @@ import { ushmmAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/us
 import { openarchievenAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/openarchieven";
 import { roseVallandAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/rose-valland";
 import { cjhAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/cjh";
+import { adressbuecherAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/adressbuecher";
 import { ajrAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/ajr";
 import { agorhaAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/agorha";
 import { dodisAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/dodis";
@@ -613,6 +614,19 @@ d("Center for Jewish History", () => {
     }
     expect(none!.total).toBe(0);
     expect((await readEntryPage("https://links.cjh.org/primo/lbi/CJH_ALEPH000196331", ctx())).text).toContain("Merton, Richard");
+  });
+});
+
+d("Adressbücher (CompGen)", () => {
+  it("still finds a Frankfurt doctor of 1877 with book and page, and tells no hits", async () => {
+    const [found, none] = await Promise.all([
+      adressbuecherAdapter.search({ name: "Hermann Oppenheimer", place: "Frankfurt", limit: 10 }, ctx()),
+      adressbuecherAdapter.search({ name: "Xqzvwrtpl", limit: 5 }, ctx()),
+    ]);
+    const doctor = found.records.find((r) => r.sourceId === "273ebf31-8a4c-411e-a61a-13f31b8a2137")!;
+    expect(doctor).toMatchObject({ title: "Oppenheimer, Hermann", date: "1877" });
+    expect(none.total).toBe(0);
+    expect((await readEntryPage(doctor.landingUrl, ctx())).text).toMatch(/Buch: Adress-Buch von Frankfurt a\. M\.\nSeite: 308/);
   });
 });
 
