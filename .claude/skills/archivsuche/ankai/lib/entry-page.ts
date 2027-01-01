@@ -5,6 +5,7 @@ import { decodeEntities } from "./xml.ts";
 import { APERTUS_SITE, apertusPost } from "../adapters/apertus.ts";
 import { DDB_SITE, ddbText } from "../adapters/ddb.ts";
 import { EPIDAT_SITE, epidatText } from "../adapters/epidat.ts";
+import { HANAU_SITE, hanauArticle } from "../adapters/hanau.ts";
 import { JMBERLIN_SITE, jmberlinText } from "../adapters/jmberlin.ts";
 import { LAGIS_SITE, lagisEntry } from "../adapters/lagis.ts";
 import { LEXIKON_SITE, lexikonText } from "../adapters/personenlexikon.ts";
@@ -15,7 +16,7 @@ import type { Ctx } from "../types.ts";
 /**
  * One entry page, read because a hit is of interest (owner, 2026-12-31: entry pages are fine
  * when chosen, never in a loop). For the sources whose search lists hits without their details:
- * Proveana, Lost Art, the Jüdisches Museum Berlin, Arcinsys, APERTUS, LAGIS, Epidat, the DDB, the Frankfurter Personenlexikon and the UB Frankfurt's Digitale Sammlungen, where a page
+ * Proveana, Lost Art, the Jüdisches Museum Berlin, the Museen Hanau, Arcinsys, APERTUS, LAGIS, Epidat, the DDB, the Frankfurter Personenlexikon and the UB Frankfurt's Digitale Sammlungen, where a page
  * with a hit is read as its OCR text. The other sources already carry their details in the hit.
  */
 export interface EntryPage {
@@ -162,11 +163,17 @@ export async function readEntryPage(address: string, ctx: Ctx, name?: string): P
     return cap({ url: url.toString(), route: page.route, ...jmberlinText(page.text) });
   }
 
+  if (host === new URL(HANAU_SITE).hostname.replace(/^www\./, "")) {
+    const html = await fetchText(url.toString(), ctx.signal);
+    const { text } = htmlToText(hanauArticle(html));
+    return cap({ url: url.toString(), route: "direkt", title: text.split("\n")[0], text });
+  }
+
   if (host === new URL(LEXIKON_SITE).hostname) {
     return { url: url.toString(), route: "direkt", ...lexikonText(await fetchText(url.toString(), ctx.signal), MAX_TEXT) };
   }
 
   throw new Error(
-    "seite liest einzelne Einträge von Proveana, Lost Art, dem Jüdischen Museum Berlin, Arcinsys, APERTUS, LAGIS, Epidat, der DDB (auch DHM), dem Frankfurter Personenlexikon und der UB Frankfurt. Die anderen Quellen haben ihre Angaben schon im Treffer; dort die Seite im Browser öffnen.",
+    "seite liest einzelne Einträge von Proveana, Lost Art, dem Jüdischen Museum Berlin, den Museen Hanau, Arcinsys, APERTUS, LAGIS, Epidat, der DDB (auch DHM), dem Frankfurter Personenlexikon und der UB Frankfurt. Die anderen Quellen haben ihre Angaben schon im Treffer; dort die Seite im Browser öffnen.",
   );
 }

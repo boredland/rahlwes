@@ -51,6 +51,7 @@ export const ARCHIVES = [
 
 export const MUSEUMS = [
   "Germanisches Nationalmuseum",
+  "Museum Wiesbaden",
   "Staatliche Museen zu Berlin",
   "Stiftung Stadtmuseum Berlin",
   "Berlinische Galerie - Museum für Moderne Kunst",
@@ -215,4 +216,4 @@ function createDdbAdapter(id: string, label: string, houses: string[]): ArchiveA
 
 export const dhmAdapter = createDdbAdapter("dhm", "Deutsches Historisches Museum, Berlin", DHM);
 export const ddbArchivesAdapter = createDdbAdapter("ddb-archive", "Bundesarchiv, Landes- und Stadtarchive (über die DDB)", ARCHIVES);
-export const ddbMuseumsAdapter = createDdbAdapter("ddb-museen", "Museen in Nürnberg, Berlin, Dresden u. a. (über die DDB)", MUSEUMS);
+export const ddbMuseumsAdapter = createDdbAdapter("ddb-museen", "Museen in Nürnberg, Wiesbaden, Berlin, Dresden u. a. (über die DDB)", MUSEUMS);

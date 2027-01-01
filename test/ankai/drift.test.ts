@@ -11,6 +11,7 @@ import { expandNameVariants } from "../../.claude/skills/archivsuche/ankai/lib/g
 import { parseArcinsysDetail } from "../../.claude/skills/archivsuche/ankai/lib/arcinsys-parse";
 import { lagisAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/lagis";
 import { ARCHIVES, ddbArchivesAdapter, DHM, dhmAdapter, MUSEUMS } from "../../.claude/skills/archivsuche/ankai/adapters/ddb";
+import { hanauAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/hanau";
 import { epidatAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/epidat";
 import { refreshEpidat } from "../../.claude/skills/archivsuche/ankai/lib/epidat";
 import { personenlexikonAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/personenlexikon";
@@ -388,5 +389,17 @@ d("Houses read through the Deutsche Digitale Bibliothek", () => {
     expect((await readEntryPage(opp.records[0]!.landingUrl, ctx())).text).toContain("Oppenheimer");
     expect((await dhmAdapter.search({ name: "Goldschmidt", limit: 1 }, ctx())).total).toBeGreaterThan(100);
     expect((await dhmAdapter.search({ name: "Xqzvwrtpl", limit: 1 }, ctx())).total).toBe(0);
+  });
+});
+
+d("Museen Hanau", () => {
+  it("still finds, pages and tells no hits", async () => {
+    const opp = await hanauAdapter.search({ name: "Oppenheimer", limit: 2 }, ctx());
+    expect(opp.records.map((r) => r.title)).toContain("Oppenheimer und Hanau (#183)");
+    expect((await readEntryPage(opp.records[0]!.landingUrl, ctx())).text).toContain("Oppenheimer");
+    const second = await hanauAdapter.search({ name: "Schloss", limit: 2, cursor: "20" }, ctx());
+    expect(second.total).toBeGreaterThan(200);
+    expect(second.records).toHaveLength(2);
+    expect((await hanauAdapter.search({ name: "Xqzvwrtpl", limit: 2 }, ctx())).total).toBe(0);
   });
 });

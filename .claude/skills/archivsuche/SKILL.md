@@ -1,6 +1,6 @@
 ---
 name: archivsuche
-description: "Durchsucht Archive und Sammlungen lokal (EHRI, Arcinsys Hessen, Niedersachsen/Bremen und Schleswig-Holstein/Mecklenburg-Vorpommern, APERTUS Rheinland-Pfalz, Landesarchiv Saarland (Entnazifizierung), Bundesarchiv und Landesarchive Baden-Württemberg, NRW, Berlin, Brandenburg, Sachsen, Sachsen-Anhalt, Thüringen, Hamburg, Bayern über die DDB, LAGIS Hessen mit jüdischen Grabstätten und Auswanderern, Epidat mit jüdischen Grabinschriften, Frankfurter Personenlexikon, Bundesarchiv Gedenkbuch, Shoah-Memorial Frankfurt, Yad Vashem, Jüdisches Museum Frankfurt, Kalliope, Arolsen; Historisches Museum Frankfurt, DigiBaeck/Leo Baeck Institute, National Library of Israel mit hebräischer Suche, Israel Museum Jerusalem, Städel Museum mit Provenienz, Museum Angewandte Kunst mit Zugang, Jüdisches Museum Berlin, Deutsches Historisches Museum, Germanisches Nationalmuseum und weitere Museen, UB Frankfurt mit Compact Memory, Proveana, Lost Art, museum-digital mit über 1.200 Museen, Europeana, Internet Archive) nach einer Person, Familie oder einem Begriff und gibt Treffer mit Links aus. Trigger: Archivsuche, Archivrecherche, Quellen suchen, in den Archiven nachsehen, Findmittel zu einer Person, Gedenkbuch, Arolsen, Yad Vashem, Landesarchiv, Niedersachsen, Schleswig-Holstein, Mecklenburg-Vorpommern, Schwerin, Rheinland-Pfalz, Koblenz, Speyer, Auswanderer, LAGIS, Hessische Biografie, jüdischer Friedhof, Grabstein, Grabinschrift, Epidat, Frankfurter Personenlexikon, Biografie, Entnazifizierung Saarland, Sammlung durchsuchen, Sammlungen, Museum, Objekt, Foto, Bibliothek, DigiBaeck, Leo Baeck, Nationalbibliothek Israel, hebräisch, Israel Museum, Städel, Museum Angewandte Kunst, MAK, Deutsches Historisches Museum, DHM, Germanisches Nationalmuseum, Bundesarchiv, Wiedergutmachung, Vermögensverwertungsstelle, Oberfinanzpräsident, UB Frankfurt, Compact Memory, jüdische Zeitschriften, Provenienz, Proveana, Lost Art, NS-Raubgut, museum-digital, Europeana, Museumssammlungen, Internet Archive, Wayback; English: archive search, search the archives for a person, search museum collections."
+description: "Durchsucht Archive und Sammlungen lokal (EHRI, Arcinsys Hessen, Niedersachsen/Bremen und Schleswig-Holstein/Mecklenburg-Vorpommern, APERTUS Rheinland-Pfalz, Landesarchiv Saarland (Entnazifizierung), Bundesarchiv und Landesarchive Baden-Württemberg, NRW, Berlin, Brandenburg, Sachsen, Sachsen-Anhalt, Thüringen, Hamburg, Bayern über die DDB, LAGIS Hessen mit jüdischen Grabstätten und Auswanderern, Epidat mit jüdischen Grabinschriften, Frankfurter Personenlexikon, Bundesarchiv Gedenkbuch, Shoah-Memorial Frankfurt, Yad Vashem, Jüdisches Museum Frankfurt, Kalliope, Arolsen; Historisches Museum Frankfurt, DigiBaeck/Leo Baeck Institute, National Library of Israel mit hebräischer Suche, Israel Museum Jerusalem, Städel Museum mit Provenienz, Museum Angewandte Kunst mit Zugang, Museen Hanau, Museum Wiesbaden, Jüdisches Museum Berlin, Deutsches Historisches Museum, Germanisches Nationalmuseum und weitere Museen, UB Frankfurt mit Compact Memory, Proveana, Lost Art, museum-digital mit über 1.200 Museen, Europeana, Internet Archive) nach einer Person, Familie oder einem Begriff und gibt Treffer mit Links aus. Trigger: Archivsuche, Archivrecherche, Quellen suchen, in den Archiven nachsehen, Findmittel zu einer Person, Gedenkbuch, Arolsen, Yad Vashem, Landesarchiv, Niedersachsen, Schleswig-Holstein, Mecklenburg-Vorpommern, Schwerin, Rheinland-Pfalz, Koblenz, Speyer, Auswanderer, LAGIS, Hessische Biografie, jüdischer Friedhof, Grabstein, Grabinschrift, Epidat, Frankfurter Personenlexikon, Biografie, Entnazifizierung Saarland, Sammlung durchsuchen, Sammlungen, Museum, Objekt, Foto, Bibliothek, DigiBaeck, Leo Baeck, Nationalbibliothek Israel, hebräisch, Israel Museum, Städel, Museum Angewandte Kunst, MAK, Deutsches Historisches Museum, DHM, Germanisches Nationalmuseum, Bundesarchiv, Wiedergutmachung, Vermögensverwertungsstelle, Oberfinanzpräsident, UB Frankfurt, Compact Memory, jüdische Zeitschriften, Provenienz, Proveana, Lost Art, NS-Raubgut, museum-digital, Europeana, Museumssammlungen, Internet Archive, Wayback; English: archive search, search the archives for a person, search museum collections."
 ---
 
 # Archivsuche und Sammlungen
@@ -44,7 +44,7 @@ suchen trotzdem.
    Sammlungen sind dieselbe Suche, eingegrenzt auf ihre Quellen:
 
    ```sh
-   node .claude/skills/archivsuche/search.mjs "Rothschild" --sources hmf,digibaeck,nli,imj,staedel,mak,museum-digital,europeana,internetarchive,ia-volltext,jmf-collection --je-quelle
+   node .claude/skills/archivsuche/search.mjs "Rothschild" --sources hmf,digibaeck,nli,imj,staedel,mak,hanau,museum-digital,europeana,internetarchive,ia-volltext,jmf-collection --je-quelle
    ```
 
    Weitere Optionen: `--je-quelle` (Treffer nach Quelle gruppiert), `--hebraeisch "שם"`
@@ -100,9 +100,10 @@ suchen trotzdem.
 | `imj` | Israel Museum, Jerusalem: Sammlung (über FlareSolverr; nur Titel und Link) |
 | `staedel` | Städel Museum, Frankfurt: Digitale Sammlung, mit Erwerbung und Provenienz je Werk |
 | `mak` | Museum Angewandte Kunst, Frankfurt: Sammlung digital, mit Zugang (Art, Datum, von wem) je Objekt |
+| `hanau` | Museen Hanau: rund 350 Artikel „Objekt der Woche“, Ausstellungen und Texte zur Sammlung (keine Objektdatenbank) |
 | `jmberlin` | Jüdisches Museum Berlin, Sammlung online: 87.500 Objekte, Fotos und Familiendokumente (über FlareSolverr) |
 | `dhm` | Deutsches Historisches Museum, Berlin: rund 728.000 Objekte (über die DDB) |
-| `ddb-museen` | Germanisches Nationalmuseum, Staatliche Museen zu Berlin, Stadtmuseum Berlin, Kunstsammlungen Dresden, Museum für Kunst und Gewerbe Hamburg, Landesmuseen in Karlsruhe und Stuttgart u. a. (über die DDB) |
+| `ddb-museen` | Germanisches Nationalmuseum, Museum Wiesbaden (rund 290 Stücke), Staatliche Museen zu Berlin, Stadtmuseum Berlin, Kunstsammlungen Dresden, Museum für Kunst und Gewerbe Hamburg, Landesmuseen in Karlsruhe und Stuttgart u. a. (über die DDB) |
 | `ubffm` | UB Frankfurt, Digitale Sammlungen: Compact Memory (jüdische Periodika 1806–1938), Judaica Frankfurt, Sammlung Freimann, Porträtsammlung Manskopf, Frankfurter Zeitungen und Adressbücher u. a., im Volltext (über FlareSolverr) |
 | `proveana` | Proveana: Personen, Körperschaften, Sammlungen, Ereignisse, Archivalien und Objekte der Provenienzforschung (über FlareSolverr) |
 | `lostart` | Lost Art-Datenbank: Such- und Fundmeldungen zu NS-Raubgut und kriegsbedingt verlagertem Kulturgut (über FlareSolverr) |
@@ -217,11 +218,19 @@ Suchen, die regelmäßig wiederholt werden sollen, speichert der Skill
   älteren Steinen oft ohne Familiennamen: bei „keine Treffer“ auch den hebräischen Vornamen oder den
   Vornamen des Vaters versuchen. Bei Frankfurter Gräbern nennt „Zur Person“ oft das Haus in der Judengasse.
   Rund 1.000 Einträge fehlen, weil der Export des Instituts bei ihnen defekt ist (viele davon in
-  Essen und Mülheim): dort auf der Seite selbst nachsehen.
+  Essen und Mülheim): dort auf der Seite selbst nachsehen. Vor der Website steht eine Bot-Prüfung, an der
+  auch mancher normale Browser hängen bleibt: dann etwas warten oder einen anderen Browser nehmen, oder den ganzen
+  Eintrag mit `seite <adresse>` aus der lokalen Kopie lesen und hier wiedergeben. Die Bild-Links gehen ohne Prüfung.
 - **Jüdisches Museum Berlin:** wie Proveana eine Ergebnisseite je Suche, etwa 10 s. Gezeigt werden Titel,
   Datierung, Inventarnummer, dargestellte Personen und Schlagworte; „Konvolut …“ unter den
   Schlagworten nennt die Familiensammlung, zu der ein Stück gehört. Herkunft („Schenkung von …“) und
   verwandte Stücke stehen erst in der Objektseite: `seite`, nur gezielt.
+- **Hanau und Wiesbaden:** Hanau hat noch keine Objektdatenbank; durchsucht wird die Website des Museums.
+  Die Artikel erzählen oft Familiengeschichten (#183: die Hanauer Vorfahren Robert Oppenheimers), `seite` liest
+  sie ganz. Das Museum Wiesbaden zeigt online nur seine Naturkunde
+  ([Listen](https://hessens-historisches-erbe.de/lists?style=muwi), nicht durchsucht) und einen kleinen Teil über die DDB
+  (`ddb-museen`); bei der Kunst heißt „keine Treffer“ dort also wenig. Das Stadtarchiv Wiesbaden ist in `arcinsys`
+  dabei (`StadtA WI`).
 - **Häuser über die DDB (`ddb-archive`, `dhm`, `ddb-museen`):** durchsucht wird der ganze Eintrag, alle
   Wörter müssen vorkommen; die Quellenzeile nennt die Häuser mit den meisten Treffern. Umlaut und ae/oe/ue
   gelten als gleich, andere Schreibweisen nicht („Meyer“ und „Meier“ getrennt suchen). Häufige Namen
@@ -240,7 +249,7 @@ Suchen, die regelmäßig wiederholt werden sollen, speichert der Skill
   lässt sich nur im Browser laden, dann `search.mjs saarland-import <datei.xml>`. Die Kopie bleibt auf
   diesem Rechner, nicht ins Git und nicht auf die Website.
 - **Einen Eintrag lesen (`seite`):** wenn ein Treffer aus Arcinsys, APERTUS, LAGIS, Epidat, einem Haus der DDB, dem Personenlexikon,
-  Proveana, Lost Art, dem Jüdischen Museum Berlin oder der UB interessiert, liest
+  Proveana, Lost Art, dem Jüdischen Museum Berlin, aus Hanau oder der UB interessiert, liest
 
   ```sh
   node .claude/skills/archivsuche/search.mjs seite <adresse> [--name "Vorname Nachname"]
