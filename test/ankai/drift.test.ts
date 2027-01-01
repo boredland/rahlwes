@@ -24,6 +24,7 @@ import { ushmmAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/us
 import { openarchievenAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/openarchieven";
 import { roseVallandAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/rose-valland";
 import { agorhaAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/agorha";
+import { dodisAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/dodis";
 import { oestaAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/oesta";
 import { holocaustCzAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/holocaust-cz";
 import { schweizAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/schweiz";
@@ -569,6 +570,19 @@ d("Rose Valland", () => {
     } finally {
       rmSync(dataDir, { recursive: true, force: true });
     }
+  });
+});
+
+d("Dodis", () => {
+  it("still finds a Frankfurt manager, a document naming him, reads both, and tells no hits", async () => {
+    const merton = await dodisAdapter.search({ name: "Richard Merton", limit: 20 }, ctx());
+    expect(merton.records[0]).toMatchObject({ sourceId: "P14900", birth: { place: "Frankfurt am Main" } });
+    expect(merton.records.map((r) => r.sourceId)).toContain("18714");
+    expect(merton.records.map((r) => r.sourceId)).not.toContain("72052");
+    expect((await readEntryPage("https://dodis.ch/P14900", ctx())).text).toContain("Metallgesellschaft");
+    expect((await readEntryPage("https://dodis.ch/18714", ctx(), "Richard Merton")).passages!.length).toBeGreaterThan(0);
+    expect((await dodisAdapter.search({ name: "Goldschmidt", limit: 50 }, ctx())).total!).toBeLessThan(60);
+    expect((await dodisAdapter.search({ name: "Xqzvwrtpl", limit: 5 }, ctx())).total).toBe(0);
   });
 });
 

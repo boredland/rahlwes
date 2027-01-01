@@ -510,13 +510,15 @@ built in the browser, so the copy is searched, names in running text and footnot
 Institut national d'histoire de l'art, CC BY 4.0: the art trade in occupied France, RAMA, and collectors of Asian art; 3,210 entries
 through the documented export, flattened to text and kept as `agorha.json`, 15 MB, for 60 days or until `search.mjs agorha-aktualisieren`;
 the export's page token runs out within minutes and then gives a short answer without an error, so each part has a minimum count;
-the name search is shared with `rose-valland`, `lib/french-search.ts`), `museum-digital` (the global
+the name search is shared with `rose-valland`, `lib/french-search.ts`), `dodis` (Diplomatic Documents of Switzerland, open API, CC BY 4.0: its
+search joins words with OR and splits compounds, "Goldschmidt" finds gold, so persons and organisations are kept only with the name in
+their title, and documents, asked as a phrase, only when the name is found in title, summary, name list or the opened text of the first 24), `museum-digital` (the global
 instance's JSON API, which holds every regional one, Hessen included; each hit's object page is
 read in German for dating, events and picture), `europeana` (Search API, needs a free
 `EUROPEANA_KEY` from the environment or `~/.config/rahlbot/europeana.env`; without it the source is
 `not-configured`), `internetarchive` (catalogue fields, `--mediatyp`) and `ia-volltext` (OCR full
-text). Added 2026-12-31, `mak`, `hanau`, `ubffm`, `rose-valland` and `agorha` 2027-01-01. `search.mjs seite <url>` reads one entry
-of Arcinsys, APERTUS, LAGIS, Epidat, the Personenlexikon, Proveana, Lost Art, Rose Valland, AGORHA, the Jüdisches Museum Berlin, the Museen Hanau or the UB on request (`ankai/lib/entry-page.ts`); for a UB page with a hit
+text). Added 2026-12-31, `mak`, `hanau`, `ubffm`, `rose-valland`, `agorha` and `dodis` 2027-01-01. `search.mjs seite <url>` reads one entry
+of Arcinsys, APERTUS, LAGIS, Epidat, the Personenlexikon, Proveana, Lost Art, Rose Valland, AGORHA, Dodis, the Jüdisches Museum Berlin, the Museen Hanau or the UB on request (`ankai/lib/entry-page.ts`); for a UB page with a hit
 that is its OCR text from `/download/fulltext/plain/<id>`, which has no bot check. NLI and the Israel Museum sit behind
 browser checks that only FlareSolverr's own browser passes (`lib/fetch-page.ts`), 10 to 20 s
 a search. NLI is searched in Latin letters OR Hebrew (`--hebraeisch`, else guessed by
