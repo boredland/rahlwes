@@ -4,7 +4,8 @@ import { join } from "node:path";
 import { Readable } from "node:stream";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { epidatAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/epidat";
-import { buildEpidat, epidatQuery, parseGrave, tarFiles } from "../../.claude/skills/archivsuche/ankai/lib/epidat";
+import { buildEpidat, parseGrave, tarFiles } from "../../.claude/skills/archivsuche/ankai/lib/epidat";
+import { allWords } from "../../.claude/skills/archivsuche/ankai/lib/fts";
 import { readEntryPage } from "../../.claude/skills/archivsuche/ankai/lib/entry-page";
 import type { AnkaiEnv, Ctx } from "../../.claude/skills/archivsuche/ankai/types";
 import { noSignal } from "./helpers/mock-fetch";
@@ -96,8 +97,8 @@ describe("Epidat", () => {
     expect((await epidatAdapter.search({ name: "Ida Müller", limit: 5 }, ctx)).total).toBe(0);
     expect((await epidatAdapter.search({ name: "May", limit: 5 }, ctx)).total).toBe(0);
     expect((await epidatAdapter.search({ name: "משה", limit: 5 }, ctx)).total).toBe(4);
-    expect(epidatQuery('"; DROP')).toBe('("drop")');
-    expect(epidatQuery(" -")).toBeUndefined();
+    expect(allWords('"; DROP')).toBe('("drop")');
+    expect(allWords(" -")).toBeUndefined();
   });
 
   it("reads one entry from the copy and says when it is not in it", async () => {

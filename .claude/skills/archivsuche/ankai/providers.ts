@@ -13,6 +13,7 @@ import { imjAdapter } from './adapters/imj.ts'
 import { internetArchiveAdapter, internetArchiveFullTextAdapter } from './adapters/internet-archive.ts'
 import { museumDigitalAdapter } from './adapters/museum-digital.ts'
 import { ddbArchivesAdapter, ddbMuseumsAdapter, dhmAdapter } from './adapters/ddb.ts'
+import { bundesarchivAdapter } from './adapters/bundesarchiv.ts'
 import { epidatAdapter } from './adapters/epidat.ts'
 import { europeanaAdapter } from './adapters/europeana.ts'
 import { staedelAdapter } from './adapters/staedel.ts'
@@ -48,6 +49,7 @@ export const recordProviders: ArchiveAdapter[] = [
   arcinsysShAdapter,
   apertusAdapter,
   saarlandAdapter,
+  bundesarchivAdapter,
   ddbArchivesAdapter,
   gedenkbuchAdapter,
   shoahFrankfurtAdapter,

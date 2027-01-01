@@ -544,6 +544,12 @@ the Gedenkbuch copy had never been loaded, and all of it read as "0 hits".
   (owner, 2027-01-01): `search.mjs seite <url>`, never fetched for every hit or in a loop. MAK, Städel and
   museum-digital read their object pages with each search because their result lists carry almost
   nothing; do not add that to the walled sources.
+- The owner allowed these on 2027-01-01 although their `robots.txt` bars the search, because rahlbot is only an interface for the searches
+  Ann-Kathrin would run herself: hebis (`hwk1.hebis.de`), the US Holocaust Memorial Museum, the Mémorial de la Shoah (once its
+  TLS certificate is valid again), the Center for Jewish History and CompGen's address books. Same limits as the UB: one result page per
+  search, no loops over names. The Swiss federal archives through LINDAS, and Dodis, were allowed the same day.
+- The Bundesarchiv's finding aids (`bundesarchiv`) are CC0, but name thousands of victims and accused, patients among them. The
+  copy lives only in the data folder; tests use invented entries.
 - The Deutsche Digitale Bibliothek as a whole was removed on 2026-12-19 by the owner's decision. On 2027-01-01
   the owner let it back in as the way to chosen houses only (`adapters/ddb.ts`): do not turn it into a
   search over everything. The Deutsches Historisches Museum is read there because its own database

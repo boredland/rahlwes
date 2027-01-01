@@ -282,7 +282,7 @@ The archive search runs locally, in the `archivsuche` skill
 (`.claude/skills/archivsuche/`), on the machine of whoever asks: the bot or a terminal. It
 searches the archives that matter for research in the name of victims of National
 Socialism — EHRI, Arolsen, Kalliope, the Shoah-Memorial Frankfurt, the Jüdisches Museum
-collection, Arcinsys (Hessen; Niedersachsen with Bremen; Schleswig-Holstein with Mecklenburg-Vorpommern), APERTUS (Rheinland-Pfalz), the Landesarchiv Saarland's denazification files, LAGIS (Hessen), Epidat (Jewish gravestones), the Frankfurter Personenlexikon, Yad Vashem and the Bundesarchiv Gedenkbuch — and collections (see
+collection, Arcinsys (Hessen; Niedersachsen with Bremen; Schleswig-Holstein with Mecklenburg-Vorpommern), APERTUS (Rheinland-Pfalz), the Landesarchiv Saarland's denazification files, the Bundesarchiv's finding aids on the Nazi era, LAGIS (Hessen), Epidat (Jewish gravestones), the Frankfurter Personenlexikon, Yad Vashem and the Bundesarchiv Gedenkbuch — and collections (see
 *Collections* below), with deep links to Matricula, the Frankfurt museum libraries'
 catalogue and NARA.
 
@@ -346,6 +346,12 @@ is behind Anubis, but the Steinheim-Institut publishes every entry as TEI under 
 `search.mjs epidat-aktualisieren`. A new copy replaces the old one only when it is complete. It is fetched
 with `node:https`, because GitLab answers Node's `fetch` with 406 (`Sec-Fetch-Mode: cors`). 1,033 of
 48,041 files were broken in the export itself on 2027-01-01 and are counted, not hidden.
+
+The Bundesarchiv (`bundesarchiv`) is a local copy too (`lib/bundesarchiv.ts`, `bundesarchiv.sqlite`, 540 MB): 54 of the
+finding aids it publishes as EAD-XML under CC0 on `open-data.bundesarchiv.de/ddb-bestand`, chosen in `HOLDINGS`. Its own
+search, invenio, shows nothing without an account, and the DDB has only part of the files. Loading 800 MB takes about a minute
+and happens only by `search.mjs bundesarchiv-aktualisieren`; a broken connection is retried, and the old copy stays
+until the new one is complete. The live test checks that each listed file still exists.
 
 Three sources read chosen houses through the search interface of the Deutsche Digitale Bibliothek
 (`adapters/ddb.ts`, version 2, open without a key, metadata CC0): `dhm`, `ddb-archive` and `ddb-museen`. The

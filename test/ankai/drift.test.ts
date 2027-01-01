@@ -12,6 +12,8 @@ import { parseArcinsysDetail } from "../../.claude/skills/archivsuche/ankai/lib/
 import { lagisAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/lagis";
 import { ARCHIVES, ddbArchivesAdapter, DHM, dhmAdapter, MUSEUMS } from "../../.claude/skills/archivsuche/ankai/adapters/ddb";
 import { hanauAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/hanau";
+import { bundesarchivAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/bundesarchiv";
+import { HOLDINGS, refreshBundesarchiv } from "../../.claude/skills/archivsuche/ankai/lib/bundesarchiv";
 import { epidatAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/epidat";
 import { refreshEpidat } from "../../.claude/skills/archivsuche/ankai/lib/epidat";
 import { personenlexikonAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/personenlexikon";
@@ -368,6 +370,31 @@ d("Epidat's published data", () => {
       const may = await epidatAdapter.search({ name: "May", limit: 2 }, ctx({ dataDir }));
       expect(may.records[0]!.sourceId).not.toBe(opp.records[0]!.sourceId);
       expect((await epidatAdapter.search({ name: "Xqzvwrtpl", limit: 2 }, ctx({ dataDir }))).total).toBe(0);
+    } finally {
+      rmSync(dataDir, { recursive: true, force: true });
+    }
+  });
+});
+
+d("Bundesarchiv finding aids", () => {
+  it("still publishes every finding aid listed here", async () => {
+    const missing: string[] = [];
+    for (const name of HOLDINGS) {
+      const res = await fetch(`https://open-data.bundesarchiv.de/ddb-bestand/DE-1958_${name}.xml`, { method: "HEAD" });
+      if (!res.ok) missing.push(`${name}: ${res.status}`);
+    }
+    expect(missing).toEqual([]);
+  });
+
+  it("loads the smallest useful one and finds people in it", async () => {
+    const dataDir = mkdtempSync(join(tmpdir(), "bundesarchiv-"));
+    try {
+      await refreshBundesarchiv(dataDir, { holdings: ["R_8150"] });
+      const opp = await bundesarchivAdapter.search({ name: "Oppenheimer", limit: 2 }, ctx({ dataDir }));
+      expect(opp.total).toBeGreaterThan(0);
+      expect(opp.records[0]!.personName).toMatch(/Oppenheimer/);
+      expect((await readEntryPage(opp.records[0]!.landingUrl, ctx({ dataDir }))).text).toContain("Oppenheimer");
+      expect((await bundesarchivAdapter.search({ name: "Xqzvwrtpl", limit: 2 }, ctx({ dataDir }))).total).toBe(0);
     } finally {
       rmSync(dataDir, { recursive: true, force: true });
     }

@@ -11,6 +11,7 @@ import { providerCatalog } from './ankai/providers.ts'
 import { SqliteStore } from './ankai/lib/store.ts'
 import { importGedenkbuch as importRows } from './ankai/lib/gedenkbuch.ts'
 import { loadHmfIndex, refreshHmfIndex } from './ankai/lib/hmf.ts'
+import { refreshBundesarchiv } from './ankai/lib/bundesarchiv.ts'
 import { refreshEpidat } from './ankai/lib/epidat.ts'
 import { importSaarland as importFindbuch } from './ankai/lib/saarland.ts'
 import { buildHmfDetails } from './ankai/lib/hmf-details.ts'
@@ -95,6 +96,11 @@ export async function refreshHmf(env = environment()) {
 /** Reads the Saarland finding aid (XML, saved from a browser). Returns the number of files in it. */
 export function importSaarland(file, env = environment()) {
   return importFindbuch(env.dataDir, readFileSync(file, 'utf8'))
+}
+
+/** Loads the Bundesarchiv's finding aids again (about 800 MB). Returns the counts. */
+export function renewBundesarchiv(env = environment(), progress) {
+  return refreshBundesarchiv(env.dataDir, { progress })
 }
 
 /** Loads the Epidat copy again. Returns its counts. */

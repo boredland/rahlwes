@@ -5,7 +5,7 @@
 
 import { parseArgs } from 'node:util'
 import { readFileSync } from 'node:fs'
-import { catalog, environment, importGedenkbuch, loadGedenkbuch, loadHmfDetailPages, rebuildHmfDetails, refreshHmf, search, wayback, entryPage, importSaarland, renewEpidat } from './archivsuche.mjs'
+import { catalog, environment, importGedenkbuch, loadGedenkbuch, loadHmfDetailPages, rebuildHmfDetails, refreshHmf, search, wayback, entryPage, importSaarland, renewEpidat, renewBundesarchiv } from './archivsuche.mjs'
 
 const usage = `Aufruf:
   node search.mjs --quellen                       verfügbare Quellen anzeigen
@@ -14,6 +14,7 @@ const usage = `Aufruf:
                   [--liste namen.txt]            (ein Begriff je Zeile; * erlaubt; 10 s Pause dazwischen)
   node search.mjs gedenkbuch-import <datei.csv>   CSV-Export des Gedenkbuchs einlesen
   node search.mjs hmf-aktualisieren               Objektliste des Historischen Museums neu laden
+  node search.mjs bundesarchiv-aktualisieren      Findbücher des Bundesarchivs neu laden (rund 800 MB, 1 Minute)
   node search.mjs epidat-aktualisieren            Kopie der jüdischen Grabinschriften (Epidat) neu laden
   node search.mjs saarland-import <datei.xml>     Findbuch des Landesarchivs Saarland (Entnazifizierung) einlesen
   node search.mjs hmf-details-laden               Angaben zu den Objekten aus Common Crawl nachladen (fortsetzbar)
@@ -22,7 +23,7 @@ const usage = `Aufruf:
                   [--freigegeben]                nach einer Ablehnung, wenn sie mit dem Archiv geklärt ist
   node search.mjs hmf-details-lesen               schon geladene Objektseiten neu auswerten, ohne Netz
   node search.mjs wayback <adresse> [--limit 20]  Kopien einer Webseite im Internet Archive
-  node search.mjs seite <adresse> [--name "X"]    einen Eintrag lesen (Arcinsys, APERTUS, LAGIS, Epidat, DDB,
+  node search.mjs seite <adresse> [--name "X"]    einen Eintrag lesen (Arcinsys, APERTUS, LAGIS, Epidat, Bundesarchiv, DDB,
                                                  Personenlexikon, Proveana, Lost Art, Jüdisches Museum Berlin,
                                                  Museen Hanau, UB Frankfurt):
                                                  nur für einen Treffer, der interessiert, nie in Schleifen.
@@ -134,6 +135,12 @@ if (positionals[0] === 'saarland-import') {
     process.exit(2)
   }
   console.log(`${importSaarland(file, env)} Akten aus dem Findbuch StKpolS des Landesarchivs Saarland eingelesen.`)
+  process.exit(0)
+}
+
+if (positionals[0] === 'bundesarchiv-aktualisieren') {
+  const { holdings, files } = await renewBundesarchiv(env, (holding) => console.error(`eingelesen: ${holding}`))
+  console.log(`${files} Akten aus ${holdings} Findbüchern des Bundesarchivs eingelesen.`)
   process.exit(0)
 }
 

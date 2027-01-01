@@ -4,6 +4,7 @@ import { get } from "node:https";
 import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { createGunzip } from "node:zlib";
+import { allWords } from "./fts.ts";
 import { USER_AGENT } from "./http.ts";
 import { decodeEntities } from "./xml.ts";
 
@@ -212,27 +213,6 @@ export async function refreshEpidat(dataDir: string, signal?: AbortSignal): Prom
   return buildEpidat(dataDir, packed.pipe(unpacked));
 }
 
-/**
- * All words must occur, anywhere in the entry. Longer words also match their beginnings
- * ("Oppenheimer" finds "Oppenheimers"); short ones only whole, or "May" would find every "Mayer".
- * Spellings with ae/oe/ue are also asked as umlauts, and the other way round.
- */
-export function epidatQuery(terms: string): string | undefined {
-  const words = terms.match(/[\p{L}\p{N}]+/gu) ?? [];
-  if (!words.length) return undefined;
-  return words
-    .map((w) => {
-      const lower = w.toLowerCase();
-      const spellings = new Set([
-        lower,
-        lower.replace(/ae/g, "ä").replace(/oe/g, "ö").replace(/(?<!q)ue/g, "ü"),
-        lower.replace(/ä/g, "ae").replace(/ö/g, "oe").replace(/ü/g, "ue").replace(/ß/g, "ss"),
-      ]);
-      return `(${[...spellings].map((s) => `"${s}"${s.length >= 5 ? "*" : ""}`).join(" OR ")})`;
-    })
-    .join(" AND ");
-}
-
 export class EpidatStore {
   private readonly db: DatabaseSync;
 
@@ -251,7 +231,7 @@ export class EpidatStore {
 
   /** People of that name first, then stones and notes that mention it. */
   search(terms: string, limit: number, offset: number): { graves: EpidatGrave[]; total: number; byName: number } {
-    const query = epidatQuery(terms);
+    const query = allWords(terms);
     if (!query) return { graves: [], total: 0, byName: 0 };
     const inNames = `names : (${query})`;
     const count = (match: string) => (this.db.prepare("SELECT COUNT(*) AS n FROM words WHERE words MATCH ?").get(match) as { n: number }).n;

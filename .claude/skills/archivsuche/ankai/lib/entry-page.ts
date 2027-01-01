@@ -3,6 +3,7 @@ import { extractFields, firstTitle } from "./arcinsys-parse.ts";
 import { fetchText } from "./http.ts";
 import { decodeEntities } from "./xml.ts";
 import { APERTUS_SITE, apertusPost } from "../adapters/apertus.ts";
+import { bundesarchivText, INVENIO } from "../adapters/bundesarchiv.ts";
 import { DDB_SITE, ddbText } from "../adapters/ddb.ts";
 import { EPIDAT_SITE, epidatText } from "../adapters/epidat.ts";
 import { HANAU_SITE, hanauArticle } from "../adapters/hanau.ts";
@@ -16,7 +17,7 @@ import type { Ctx } from "../types.ts";
 /**
  * One entry page, read because a hit is of interest (owner, 2026-12-31: entry pages are fine
  * when chosen, never in a loop). For the sources whose search lists hits without their details:
- * Proveana, Lost Art, the Jüdisches Museum Berlin, the Museen Hanau, Arcinsys, APERTUS, LAGIS, Epidat, the DDB, the Frankfurter Personenlexikon and the UB Frankfurt's Digitale Sammlungen, where a page
+ * Proveana, Lost Art, the Jüdisches Museum Berlin, the Museen Hanau, Arcinsys, APERTUS, LAGIS, Epidat, the Bundesarchiv, the DDB, the Frankfurter Personenlexikon and the UB Frankfurt's Digitale Sammlungen, where a page
  * with a hit is read as its OCR text. The other sources already carry their details in the hit.
  */
 export interface EntryPage {
@@ -152,6 +153,12 @@ export async function readEntryPage(address: string, ctx: Ctx, name?: string): P
     return cap({ url: url.toString(), route: "lokale Kopie", ...(await epidatText(id, ctx)) });
   }
 
+  if (host === new URL(INVENIO).hostname) {
+    const id = /\/direktlink\/([0-9a-f-]{36})/.exec(url.pathname)?.[1];
+    if (!id) throw new Error("Bundesarchiv: die Adresse zeigt auf keinen Eintrag (…/direktlink/<kennung>/).");
+    return cap({ url: url.toString(), route: "lokale Kopie", ...bundesarchivText(id, ctx) });
+  }
+
   if (host === new URL(DDB_SITE).hostname.replace(/^www\./, "")) {
     const id = /\/item\/([A-Z0-9]{32})/.exec(url.pathname)?.[1];
     if (!id) throw new Error("Deutsche Digitale Bibliothek: die Adresse zeigt auf keinen Eintrag (…/item/<kennung>).");
@@ -174,6 +181,6 @@ export async function readEntryPage(address: string, ctx: Ctx, name?: string): P
   }
 
   throw new Error(
-    "seite liest einzelne Einträge von Proveana, Lost Art, dem Jüdischen Museum Berlin, den Museen Hanau, Arcinsys, APERTUS, LAGIS, Epidat, der DDB (auch DHM), dem Frankfurter Personenlexikon und der UB Frankfurt. Die anderen Quellen haben ihre Angaben schon im Treffer; dort die Seite im Browser öffnen.",
+    "seite liest einzelne Einträge von Proveana, Lost Art, dem Jüdischen Museum Berlin, den Museen Hanau, Arcinsys, APERTUS, LAGIS, Epidat, dem Bundesarchiv, der DDB (auch DHM), dem Frankfurter Personenlexikon und der UB Frankfurt. Die anderen Quellen haben ihre Angaben schon im Treffer; dort die Seite im Browser öffnen.",
   );
 }
