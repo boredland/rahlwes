@@ -1,5 +1,6 @@
 import { parseArcinsysDetail, roleHintFromContext } from "../lib/arcinsys-parse.ts";
 import { decodeEntities } from "../lib/xml.ts";
+import { tokenize } from "../lib/relevance.ts";
 import { WebSession } from "../lib/transport.ts";
 import { SourceUnavailable } from "../lib/unavailable.ts";
 import type { AdapterResult, ArchiveAdapter, ArchiveRecord, Ctx, PersonQuery } from "../types.ts";
@@ -37,6 +38,32 @@ const COLUMNS = [
   "columnKeyActions",
 ];
 
+interface TreeNode {
+  id?: string;
+  text?: string;
+  children?: TreeNode[] | boolean;
+}
+
+/** The result tree's first level: every archive with hits, "Institut für Stadtgeschichte Frankfurt a. M. (161)". */
+export function archivesInTree(root: TreeNode | undefined): { node: string; name: string; hits: number }[] {
+  const children = Array.isArray(root?.children) ? root.children : [];
+  return children
+    .flatMap((c) => {
+      const m = /^(.*\S)\s*\((\d+)\)$/s.exec(clean(c.text));
+      return m && c.id?.startsWith("a") ? [{ node: c.id, name: m[1]!, hits: Number(m[2]) }] : [];
+    })
+    .sort((a, b) => b.hits - a.hits);
+}
+
+/** The tree has full names only; call numbers and people say ISG. */
+const SHORT: Record<string, string> = {
+  isg: "Institut für Stadtgeschichte",
+  "isg ffm": "Institut für Stadtgeschichte",
+  hhstaw: "Hauptstaatsarchiv Wiesbaden",
+  hstad: "Staatsarchiv Darmstadt",
+  hstam: "Staatsarchiv Marburg",
+};
+
 interface ArcinsysRow {
   DT_RowId?: string;
   columnKeySignatur?: string;
@@ -70,8 +97,24 @@ const createArcinsysAdapter = ({ id: source, label, origin }: ArcinsysSite): Arc
     if (!csrf) throw new SourceUnavailable("unreachable", "Arcinsys result page has no _csrf token (layout changed?)");
 
     const tree = await web.fetch(`${origin}/arcinsys/search_getFacetTreeJson.action?executionId=${executionId}&id=`);
-    const root = parseJson<{ id?: string }[]>(tree.text)?.[0]?.id;
-    if (!root) throw new SourceUnavailable("unreachable", "Arcinsys result tree has no root node");
+    const top = parseJson<TreeNode[]>(tree.text)?.[0];
+    if (!top?.id) throw new SourceUnavailable("unreachable", "Arcinsys result tree has no root node");
+    const archives = archivesInTree(top);
+    let node = top.id;
+    let note = archives.length > 1 ? `nach Archiv: ${archives.slice(0, 6).map((a) => `${a.name} ${a.hits}`).join(", ")}${archives.length > 6 ? ` und ${archives.length - 6} weitere` : ""}` : undefined;
+    if (q.archive) {
+      if (!archives.length) throw new SourceUnavailable("unreachable", "Arcinsys result tree lists no archives (layout changed?)");
+      const wanted = tokenize(SHORT[q.archive.trim().toLowerCase()] ?? q.archive);
+      const matching = archives.filter((a) => {
+        const words = tokenize(a.name);
+        return wanted.every((w) => words.some((x) => x.includes(w)));
+      });
+      const chosen = matching[0];
+      if (!chosen) return { records: [], total: 0, route: web.route, note: `kein Archiv „${q.archive}“ unter denen mit Treffern; ${note ?? `nur ${archives[0]!.name} ${archives[0]!.hits}`}` };
+      node = chosen.node;
+      note = `nur ${chosen.name}`;
+      if (matching.length > 1) note += `; „${q.archive}“ passt auch auf ${matching.slice(1, 6).map((a) => `${a.name} ${a.hits}`).join(", ")}`;
+    }
 
     const offset = q.cursor ? Number(q.cursor) : 0;
     const state = {
@@ -83,7 +126,7 @@ const createArcinsysAdapter = ({ id: source, label, origin }: ArcinsysSite): Arc
       search: { value: "", regex: false },
       selectedRowIdsPerPage: [],
     };
-    const rows = await web.fetch(`${origin}/arcinsys/search_doSearch.action?executionId=${executionId}&nodeId=${root}`, {
+    const rows = await web.fetch(`${origin}/arcinsys/search_doSearch.action?executionId=${executionId}&nodeId=${node}`, {
       method: "POST",
       body: new URLSearchParams({ tableStateJson: JSON.stringify(state), _csrf: csrf }).toString(),
       headers: { "content-type": "application/x-www-form-urlencoded; charset=UTF-8", "x-requested-with": "XMLHttpRequest" },
@@ -96,7 +139,7 @@ const createArcinsysAdapter = ({ id: source, label, origin }: ArcinsysSite): Arc
     const records = data.data.filter((r) => r.DT_RowId).map((row) => toRecord(row, source, origin));
     const total = data.recordsTotal ?? records.length;
     const next = offset + records.length;
-    return { records, total, cursor: records.length && next < total ? String(next) : undefined, route: web.route };
+    return { records, total, cursor: records.length && next < total ? String(next) : undefined, route: web.route, note };
   },
 
   async getRecord(id: string, ctx: Ctx): Promise<ArchiveRecord | null> {

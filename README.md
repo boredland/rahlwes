@@ -324,7 +324,9 @@ Arcinsys is queried through the JSON behind its own result table
 (`search_doSearch.action`), so it pages and reports its real total; the Worker version
 parsed the first ten rendered rows. Hessen (`arcinsys`), Niedersachsen (`arcinsys-ni`) and
 Schleswig-Holstein (`arcinsys-sh`) run the same software on separate servers, so one factory in
-`adapters/arcinsys.ts` makes all three.
+`adapters/arcinsys.ts` makes all three. The result tree counts the hits per archive; the source line prints
+that, and `--archiv ISG` posts the archive's node instead of the root, so only its hits come back. That is how the
+Institut für Stadtgeschichte Frankfurt is searched: its holdings are in Arcinsys Hessen, with no interface of its own.
 
 APERTUS (`apertus`) is read through the two POSTs of its own result page: `queryfacet.php` for the
 counts per archive and kind, `queryOneExt.php` for the rows. It has no common ranking, so the

@@ -40,6 +40,8 @@ Optionen:
   --hebraeisch "שם"        hebräische Schreibweise des Namens (NLI); mehrere mit Komma.
                            Ohne: das Skript rät einfache Schreibweisen
   --mediatyp texts         Internet Archive nur: texts, image, audio, movies
+  --archiv ISG             Arcinsys nur: Treffer eines Archivs (ISG oder ein Teil des Namens, „Stadtarchiv
+                           Hanau“); ohne --sources werden dann nur die Arcinsys-Quellen gefragt
   --je-quelle              Treffer nach Quelle gruppiert statt gemeinsam sortiert
   --kartei                 zusätzlich die NSDAP-Kartei durchsuchen (läuft sonst nie mit;
                            gleich wie nsdap-kartei in --sources)
@@ -61,6 +63,7 @@ const { values, positionals } = parseArgs({
     json: { type: 'boolean' },
     hebraeisch: { type: 'string' },
     mediatyp: { type: 'string' },
+    archiv: { type: 'string' },
     'je-quelle': { type: 'boolean' },
     kartei: { type: 'boolean' },
     daten: { type: 'string' },
@@ -221,6 +224,7 @@ if (values.mediatyp && !mediaTypes.includes(values.mediatyp)) {
 
 const known = new Set(sources.filter((s) => s.kind !== 'linkout').map((s) => s.id))
 let chosen = values.sources?.split(',').map((s) => s.trim()).filter(Boolean)
+if (values.archiv && !chosen) chosen = [...known].filter((id) => id.startsWith('arcinsys'))
 // --kartei adds the membership file to what would run anyway; it never runs unasked.
 if (values.kartei) {
   chosen = [...new Set([...(chosen ?? sources.filter((s) => s.kind !== 'linkout' && !s.onRequestOnly).map((s) => s.id)), 'nsdap-kartei'])]
@@ -245,6 +249,7 @@ const data = await search(
     timeoutMs: values.timeout ? Number(values.timeout) * 1000 : undefined,
     hebrewNames: values.hebraeisch?.split(',').map((s) => s.trim()).filter(Boolean),
     mediaType: values.mediatyp,
+    archive: values.archiv,
   },
   env,
 )

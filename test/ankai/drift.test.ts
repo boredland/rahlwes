@@ -185,6 +185,9 @@ d("Arcinsys result-table contract", () => {
       expect(first.total).toBeGreaterThan(5);
       expect(first.records).toHaveLength(5);
       expect(first.cursor).toBe("5");
+      const isg = await arcinsysAdapter.search({ name: "Paul Ehrlich", limit: 5, archive: "ISG" }, ctx(local));
+      expect(isg.total).toBeLessThan(first.total!);
+      expect(isg.records.map((r) => r.holdingInstitution)).toEqual(Array(5).fill("ISG FFM"));
       const second = await arcinsysAdapter.search({ name: "Paul Ehrlich", limit: 5, cursor: "5" }, ctx(local));
       expect(second.records[0]!.sourceId).not.toBe(first.records[0]!.sourceId);
       expect(first.records[0]!.landingUrl).toContain("detailAction?detailid=");

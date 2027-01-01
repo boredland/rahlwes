@@ -17,6 +17,7 @@ export interface SearchParams {
   hebrewNames?: string[];
   /** Internet Archive media type: texts, image, audio, movies. */
   mediaType?: string;
+  archive?: string;
   /**
    * Per source. 60 s by default: locally there is no Worker limit, and a source that has
    * to go through FlareSolverr first needs 20 to 40 s for the challenge alone. The Worker
@@ -40,6 +41,7 @@ export async function runSearch(params: SearchParams, env: AnkaiEnv): Promise<Se
     hebrewNames: params.hebrewNames?.length ? params.hebrewNames : guessHebrew(params.name ?? ""),
     hebrewGiven: params.hebrewNames?.length ? true : undefined,
     mediaType: params.mediaType,
+    archive: params.archive,
   };
 
   if (params.expandNames && query.name) {

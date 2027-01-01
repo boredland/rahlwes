@@ -296,6 +296,40 @@ describe("Arcinsys adapter (its own JSON result table)", () => {
     expect(res.records[1]!.personName).toBeUndefined(); // an institution, not "Surname, Given"
   });
 
+  describe("with the hits of one archive", () => {
+    const tree = [{ id: "r0_0_12", text: "Alle Treffer (12)", children: [
+      { id: "a52_3", text: "Institut für Stadtgeschichte Frankfurt a. M. (3)", children: [{ id: "b52_1_3", text: "H.15 Juden (3)", children: false }] },
+      { id: "a47_7", text: "Hessisches Hauptstaatsarchiv Wiesbaden (7)", children: false },
+      { id: "a54_2", text: "Goethe-Universität Frankfurt a. M. (2)", children: false },
+    ] }];
+    const withTree = (t: unknown) => [{ match: "search_getFacetTreeJson.action", body: t }, ...routes({ recordsTotal: 3, data: [{ DT_RowId: "v1", columnKeySignatur: "ISG FFM, A, 1", columnKeyBezeichnung: "Beispiel" }] })];
+    const node = () => new URL(mock!.calls.find((c) => c.url.includes("search_doSearch"))!.url).searchParams.get("nodeId");
+
+    it("asks for the archive's own node, by short name or part of the name", async () => {
+      for (const archive of ["ISG", "stadtgeschichte"]) {
+        mock = installMockFetch(withTree(tree));
+        const res = await arcinsysAdapter.search({ name: "Beispiel", limit: 1, archive }, ctx());
+        expect(node()).toBe("a52_3");
+        expect(res).toMatchObject({ total: 3, cursor: "1", note: "nur Institut für Stadtgeschichte Frankfurt a. M." });
+        mock.restore();
+      }
+    });
+
+    it("says which archives have hits, which others the name fits, and when none does", async () => {
+      mock = installMockFetch(withTree(tree));
+      const all = await arcinsysAdapter.search({ name: "Beispiel", limit: 1 }, ctx());
+      expect(node()).toBe("r0_0_12");
+      expect(all.note).toMatch(/^nach Archiv: Hessisches Hauptstaatsarchiv Wiesbaden 7, Institut für Stadtgeschichte Frankfurt a\. M\. 3/);
+      expect((await arcinsysAdapter.search({ name: "Beispiel", limit: 1, archive: "Frankfurt" }, ctx())).note).toContain("passt auch auf Goethe-Universität");
+      expect(await arcinsysAdapter.search({ name: "Beispiel", limit: 1, archive: "Gießen" }, ctx())).toMatchObject({ total: 0, records: [], note: expect.stringContaining("kein Archiv „Gießen“") });
+    });
+
+    it("does not read a changed tree as an archive without hits", async () => {
+      mock = installMockFetch(withTree([{ id: "r0_0_12", text: "Alle Treffer (12)" }]));
+      await expect(arcinsysAdapter.search({ name: "Beispiel", limit: 1, archive: "ISG" }, ctx())).rejects.toThrow(/lists no archives/);
+    });
+  });
+
   it.each([
     [arcinsysNiAdapter, "arcinsys-ni", "https://www.arcinsys.niedersachsen.de"],
     [arcinsysShAdapter, "arcinsys-sh", "https://arcinsys.schleswig-holstein.de"],

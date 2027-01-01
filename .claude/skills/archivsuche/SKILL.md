@@ -48,7 +48,7 @@ suchen trotzdem.
    ```
 
    Weitere Optionen: `--je-quelle` (Treffer nach Quelle gruppiert), `--hebraeisch "שם"`
-   (siehe unten), `--mediatyp texts|image|audio|movies` (nur Internet Archive), `--expand` (Namensvarianten über die GND), `--birth`/`--death`
+   (siehe unten), `--mediatyp texts|image|audio|movies` (nur Internet Archive), `--archiv ISG` (nur die Treffer eines Archivs in Arcinsys), `--expand` (Namensvarianten über die GND), `--birth`/`--death`
    (Jahre, schärfen die Sortierung), `--limit`, `--cursor` (nächste Seite, das Skript nennt
    ihn), `--timeout` (Sekunden je Quelle, Standard 60; Arolsen bekommt immer mindestens
    300, weil jede seiner Antworten zeitweise 40 bis 60 s braucht), `--json` (rohe Antwort).
@@ -79,7 +79,7 @@ suchen trotzdem.
 | ID | Quelle |
 | --- | --- |
 | `ehri` | EHRI Portal |
-| `arcinsys` | Arcinsys (Hessen) |
+| `arcinsys` | Arcinsys (Hessen): Landesarchiv, **Institut für Stadtgeschichte Frankfurt** (`ISG FFM`), über 80 Stadt-, Kreis-, Universitäts- und Wirtschaftsarchive |
 | `arcinsys-ni` | Arcinsys (Niedersachsen und Bremen): Landesarchiv, Kommunal- und Universitätsarchive |
 | `arcinsys-sh` | Arcinsys (Schleswig-Holstein und Mecklenburg-Vorpommern): Landesarchive (`LASH`, `LAMV`) und Kommunalarchive; Entschädigungs- und Rückerstattungsakten stehen dort mit Namen |
 | `apertus` | APERTUS (Rheinland-Pfalz): Landeshauptarchiv Koblenz, Landesarchiv Speyer, Personenstandsarchiv, Stadtarchiv Neuwied, mit Auswandererdatenbank |
@@ -124,6 +124,12 @@ Umweg, falls eine blockt.
 Wie die Archivquellen suchen (geprüft 2026-12-19 mit mehreren Namen, mit Umlauten, ohne
 Treffer und mit Blättern):
 
+- **Institut für Stadtgeschichte Frankfurt (ISG):** sein Archivgut ist in `arcinsys`, geht dort aber oft unter: bei
+  „Oppenheimer Frankfurt“ kommen zuerst nur Wiesbadener Akten, obwohl 161 Treffer im ISG liegen. Geht es um
+  Frankfurt, deshalb zusätzlich `"Name" --archiv ISG` suchen. Die Quellenzeile nennt bei jeder Arcinsys-Suche, wie
+  sich die Treffer auf die Archive verteilen; `--archiv` nimmt jeden dieser Namen oder einen Teil davon („Stadtarchiv
+  Hanau“, „Wirtschaftsarchiv“). Kirchenbücher und Standesregister liegen dort meist als Bände ohne
+  Namensregister; die Namenssuche findet sie nicht. Die Bibliothek des ISG steht im Katalog der Frankfurter Museumsbibliotheken.
 - Shoah-Memorial und Jüdisches Museum durchsuchen auch Biografietexte; ein Treffer kann eine
   Person sein, in deren Text der Name vorkommt. Das Jüdische Museum zählt Objekte,
   Biografien und Geschichten zusammen (12 je Seite).

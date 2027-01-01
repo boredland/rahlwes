@@ -62,6 +62,8 @@ export interface PersonQuery {
   hebrewGiven?: boolean
   /** Internet Archive media type filter: texts, image, audio, movies. */
   mediaType?: string
+  /** Arcinsys: only the hits of this archive, by its name or part of it. */
+  archive?: string
 }
 
 export interface AdapterResult {
