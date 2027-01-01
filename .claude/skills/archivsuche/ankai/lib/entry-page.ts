@@ -22,6 +22,7 @@ import { AJR_SITE, ajrText } from "../adapters/ajr.ts";
 import { CJH_HOSTS, cjhText } from "../adapters/cjh.ts";
 import { DIRECTORY_SITE, directoryEntry } from "../adapters/adressbuecher.ts";
 import { MEMORIAL_SITE, memorialText } from "../adapters/memorial-shoah.ts";
+import { NLI_SITE, nliText } from "../adapters/nli.ts";
 import { agorhaText } from "../adapters/agorha.ts";
 import { DODIS_SITE, dodisText } from "../adapters/dodis.ts";
 import { AGORHA_SITE } from "./agorha.ts";
@@ -35,7 +36,7 @@ import type { Ctx } from "../types.ts";
 /**
  * One entry page, read because a hit is of interest (owner, 2026-12-31: entry pages are fine
  * when chosen, never in a loop). For the sources whose search lists hits without their details:
- * Proveana, Lost Art, the Jüdisches Museum Berlin, Hessen Kassel Heritage, the Museen Hanau, Arcinsys, APERTUS, LAGIS, Epidat, the Bundesarchiv, the DDB (newspapers as OCR text), holocaust.cz, the Österreichisches Staatsarchiv, the Hessian newspapers (OCR text), the US Holocaust Memorial Museum (with transcripts), Open Archives, the French MNR list (Rose Valland), AGORHA, The Gazette (OCR text), Dodis (with the text of a document), the AJR Journal (text of the PDF), the Center for Jewish History, CompGen's directories, the Mémorial de la Shoah, the casualty lists (Verlustlisten), ANNO (the lines with the name), the Frankfurter Personenlexikon and the UB Frankfurt's Digitale Sammlungen, where a page
+ * Proveana, Lost Art, the Jüdisches Museum Berlin, Hessen Kassel Heritage, the Museen Hanau, Arcinsys, APERTUS, LAGIS, Epidat, the Bundesarchiv, the DDB (newspapers as OCR text), holocaust.cz, the Österreichisches Staatsarchiv, the Hessian newspapers (OCR text), the US Holocaust Memorial Museum (with transcripts), Open Archives, the French MNR list (Rose Valland), AGORHA, The Gazette (OCR text), Dodis (with the text of a document), the AJR Journal (text of the PDF), the Center for Jewish History, CompGen's directories, the Mémorial de la Shoah, the National Library of Israel (catalogue record), the casualty lists (Verlustlisten), ANNO (the lines with the name), the Frankfurter Personenlexikon and the UB Frankfurt's Digitale Sammlungen, where a page
  * with a hit is read as its OCR text. The other sources already carry their details in the hit.
  */
 export interface EntryPage {
@@ -273,6 +274,10 @@ export async function readEntryPage(address: string, ctx: Ctx, name?: string): P
     return cap({ url: url.toString(), route: "direkt", ...(await memorialText(url, ctx.signal)) });
   }
 
+  if (host === new URL(NLI_SITE).hostname.replace(/^www\./, "")) {
+    return cap({ url: url.toString(), route: "direkt", ...(await nliText(url, ctx.signal)) });
+  }
+
   if (host === new URL(DES_SITE).hostname) {
     if (!/^\/search\/show\/\d+$/.test(url.pathname)) throw new Error("Verlustlisten: die Adresse zeigt auf keinen Eintrag (…/search/show/<nummer>).");
     return cap({ url: url.toString(), route: "direkt", ...entryText(await fetchText(url.toString(), ctx.signal)) });
@@ -287,6 +292,6 @@ export async function readEntryPage(address: string, ctx: Ctx, name?: string): P
   }
 
   throw new Error(
-    "seite liest einzelne Einträge von Proveana, Lost Art, dem Jüdischen Museum Berlin, Hessen Kassel Heritage, den Museen Hanau, Arcinsys, APERTUS, LAGIS, Epidat, dem Bundesarchiv, der DDB (auch DHM und Zeitungsseiten), holocaust.cz, dem Österreichischen Staatsarchiv, den hessischen Zeitungen (hebis), dem US Holocaust Memorial Museum, Open Archives, Rose Valland, AGORHA, The Gazette, Dodis, dem AJR Journal, dem Center for Jewish History, dem Mémorial de la Shoah, den Verlustlisten, den Adressbüchern (CompGen), ANNO, dem Frankfurter Personenlexikon und der UB Frankfurt. Die anderen Quellen haben ihre Angaben schon im Treffer; dort die Seite im Browser öffnen.",
+    "seite liest einzelne Einträge von Proveana, Lost Art, dem Jüdischen Museum Berlin, Hessen Kassel Heritage, den Museen Hanau, Arcinsys, APERTUS, LAGIS, Epidat, dem Bundesarchiv, der DDB (auch DHM und Zeitungsseiten), holocaust.cz, dem Österreichischen Staatsarchiv, den hessischen Zeitungen (hebis), dem US Holocaust Memorial Museum, Open Archives, Rose Valland, AGORHA, The Gazette, Dodis, dem AJR Journal, dem Center for Jewish History, dem Mémorial de la Shoah, der National Library of Israel, den Verlustlisten, den Adressbüchern (CompGen), ANNO, dem Frankfurter Personenlexikon und der UB Frankfurt. Die anderen Quellen haben ihre Angaben schon im Treffer; dort die Seite im Browser öffnen.",
   );
 }

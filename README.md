@@ -423,8 +423,8 @@ thousands of people and stays in the data folder, out of git.
 The Jüdisches Museum Berlin (`jmberlin`) is read like Proveana, one result page per search. Its proof of
 work takes longer, so `fetchPage` sits it out in a FlareSolverr session. `LANG: en-US` in the compose file
 matters: without it the browser sends `Accept-Language: C.UTF-8`, and the museum's server answers 500; in
-German FlareSolverr no longer recognises Cloudflare's check page. The National Library of Israel has been
-unreachable through it since 2027-01-01, with either setting.
+German FlareSolverr no longer recognises Cloudflare's check page. The National Library of Israel has closed its
+search page to programs since 2027-01-01; it is asked through its API instead.
 
 **The Gedenkbuch, live and kept.** The Bundesarchiv Gedenkbuch is a stateful JSF app with
 no API; its one machine-readable output is the CSV export of a result list.
@@ -501,7 +501,8 @@ books, photographs), each an ordinary adapter: `hmf` (the Historisches Museum Fr
 published object PDF, 14,708 short titles with Wayback links, downloaded once into the data
 folder and searched with German spelling folding; its online collection is offline),
 `cjh` (Center for Jewish History, New York: the whole Primo catalogue of the Leo Baeck Institute, YIVO and three partners, the name as a phrase both ways round), `digibaeck` (its digitized Leo Baeck part, only on request since `cjh` contains it), `nli` (National
-Library of Israel Primo), `imj` (Israel Museum, Jerusalem), `staedel` (the Städel's Digital Collection through the JSON
+Library of Israel with the Central Archives for the History of the Jewish People, `api.nli.org.il/openlibrary/search`, needs a free `NLI_API_KEY` from the environment or
+`~/.config/rahlbot/nli.env`, 1,000 requests quota; the total is in the header `totalarticles`, a failure comes as plain text with status 200; `seite` reads the MARC record), `imj` (Israel Museum, Jerusalem), `staedel` (the Städel's Digital Collection through the JSON
 search its own page calls, `/api/search?q=&lang=de&p=`, pages of 120; each work page is read for
 acquisition and provenance chain), `mak` (the Museum Angewandte Kunst's "Sammlung digital": its
 HTML search form, pages of 50, and each object page for participants, inventory number and the
@@ -529,9 +530,9 @@ read in German for dating, events and picture), `europeana` (Search API, needs a
 `EUROPEANA_KEY` from the environment or `~/.config/rahlbot/europeana.env`; without it the source is
 `not-configured`), `internetarchive` (catalogue fields, `--mediatyp`) and `ia-volltext` (OCR full
 text). Added 2026-12-31, `mak`, `kassel`, `hanau`, `ubffm`, `rose-valland`, `agorha`, `dodis`, `ajr` and `cjh` 2027-01-01. `search.mjs seite <url>` reads one entry
-of Arcinsys, APERTUS, LAGIS, Epidat, the Personenlexikon, Proveana, Lost Art, Rose Valland, AGORHA, Dodis, the AJR Journal, the Center for Jewish History, CompGen's directories, the Mémorial de la Shoah, the Jüdisches Museum Berlin, Hessen Kassel Heritage, the Museen Hanau or the UB on request (`ankai/lib/entry-page.ts`); for a UB page with a hit
-that is its OCR text from `/download/fulltext/plain/<id>`, which has no bot check. NLI and the Israel Museum sit behind
-browser checks that only FlareSolverr's own browser passes (`lib/fetch-page.ts`), 10 to 20 s
+of Arcinsys, APERTUS, LAGIS, Epidat, the Personenlexikon, Proveana, Lost Art, Rose Valland, AGORHA, Dodis, the AJR Journal, the Center for Jewish History, CompGen's directories, the Mémorial de la Shoah, the National Library of Israel, the Jüdisches Museum Berlin, Hessen Kassel Heritage, the Museen Hanau or the UB on request (`ankai/lib/entry-page.ts`); for a UB page with a hit
+that is its OCR text from `/download/fulltext/plain/<id>`, which has no bot check. The Israel Museum sits behind
+a browser check that only FlareSolverr's own browser passes (`lib/fetch-page.ts`), 10 to 20 s
 a search. NLI is searched in Latin letters OR Hebrew (`--hebraeisch`, else guessed by
 `lib/hebrew.ts` and labelled as a guess); Hebrew titles are printed as originals for the
 calling agent to translate. `search.mjs wayback <url>` lists Wayback snapshots of an address.

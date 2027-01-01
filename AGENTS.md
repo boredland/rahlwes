@@ -552,6 +552,8 @@ the Gedenkbuch copy had never been loaded, and all of it read as "0 hits".
 - The server of the Mémorial let its TLS certificate run out on 2026-12-30, and the owner asked to work around it (2027-01-01). `lib/lapsed-tls.ts` still checks it: only the date
   may be wrong, the public key must be the known one, and not for longer than 90 days. Never switch the check off (`rejectUnauthorized: false` alone, `curl -k`) for this or another
   source. Before pinning a key, verify the certificate for a date on which it was valid (`openssl s_client -attime`).
+- The National Library of Israel (`nli`) answers programs only through its API (`NLI_API_KEY`). Its website and catalogue turn them away since 2027-01-01: do not send
+  FlareSolverr there again. The key never goes into an error message, a log or git.
 - ANNO (`anno`) is asked through the interface of its own search page, which `robots.txt` leaves open. Its page viewer stands behind a Turnstile check:
   do not send FlareSolverr there. The lines with the name come from the preview call, one issue at a time, through `seite`.
 - The Bundesarchiv's finding aids (`bundesarchiv`) are CC0, but name thousands of victims and accused, patients among them. The

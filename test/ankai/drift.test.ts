@@ -26,6 +26,8 @@ import { roseVallandAdapter } from "../../.claude/skills/archivsuche/ankai/adapt
 import { cjhAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/cjh";
 import { adressbuecherAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/adressbuecher";
 import { memorialShoahAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/memorial-shoah";
+import { nliAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/nli";
+import { environment } from "../../.claude/skills/archivsuche/archivsuche.mjs";
 import { ajrAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/ajr";
 import { agorhaAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/agorha";
 import { dodisAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/dodis";
@@ -646,6 +648,19 @@ d("Mémorial de la Shoah", () => {
     expect(second.records.map((r) => r.sourceId)).toEqual(all.records.slice(5).map((r) => r.sourceId));
     expect(none.total).toBe(0);
     expect((await readEntryPage(blanka.landingUrl, ctx())).text).toMatch(/Stadt: DEAUVILLE[\s\S]*Ziel: Auschwitz/);
+  });
+});
+
+d("National Library of Israel", () => {
+  it("still finds a restitution file, reads its record, pages without gaps, and tells no hits", async () => {
+    const env = { NLI_API_KEY: environment({ store: {} } as never).NLI_API_KEY };
+    const ask = (name: string, limit: number, cursor?: string) => nliAdapter.search({ name, hebrewNames: [], limit, cursor }, ctx(env));
+    const [all, second, none] = await Promise.all([ask("Max Rothschild", 50), ask("Max Rothschild", 5, "5"), ask("Xqzvwrtpl", 5)]);
+    const file = all.records.find((r) => r.sourceId === "990041954340205171")!;
+    expect(file.holdingInstitution).toContain("Central Archives");
+    expect(second.records.map((r) => r.sourceId)).toEqual(all.records.slice(5, 10).map((r) => r.sourceId));
+    expect(none.total).toBe(0);
+    expect((await readEntryPage(file.landingUrl, ctx())).text).toMatch(/Signatur: URO-Lon-837[\s\S]*Dachau/);
   });
 });
 

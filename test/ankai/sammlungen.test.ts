@@ -12,7 +12,6 @@ import {
   parseFullText,
 } from "../../.claude/skills/archivsuche/ankai/adapters/internet-archive";
 import { jmfCollectionAdapter, resultCount } from "../../.claude/skills/archivsuche/ankai/adapters/jmf-collection";
-import { nliAdapter, parseNli } from "../../.claude/skills/archivsuche/ankai/adapters/nli";
 import { jsonFromPage, looksChallenged } from "../../.claude/skills/archivsuche/ankai/lib/fetch-page";
 import { guessHebrew, transliterateWord } from "../../.claude/skills/archivsuche/ankai/lib/hebrew";
 import { foldGerman, HMF_INDEX_FILE, parseHmfText, searchHmf } from "../../.claude/skills/archivsuche/ankai/lib/hmf";
@@ -169,65 +168,6 @@ describe("Primo sources", () => {
     expect(search.url).toContain("scope=LBI");
     expect(decodeURIComponent(search.url)).toContain("qInclude=facet_tlevel,exact,online_resources");
     expect(res).toMatchObject({ total: 30, cursor: "1" });
-  });
-
-  it("keeps a Hebrew title as the original and marks a hit found only through the guess", () => {
-    const [r] = parseNli(
-      {
-        docs: pnx(
-          {
-            title: ["משפחת רוטשילד"],
-            creationdate: ["1950"],
-            type: ["book"],
-            lds100: ["NNL_ALEPH990001"],
-            availlibrary: ["$$INNL$$LNLI$$1Stacks$$2(S 12)$$Savailable"],
-          },
-          "dedupmrg1",
-        ),
-      },
-      "Rothschild",
-      ["רוטשילד"],
-    );
-    expect(r).toMatchObject({
-      source: "nli",
-      reference: "S 12",
-      landingUrl: "https://www.nli.org.il/en/books/NNL_ALEPH990001/NLI",
-      original: { lang: "he", title: "משפחת רוטשילד" },
-      guessedFrom: "רוטשילד",
-    });
-  });
-
-  it("does not mark a hit as guessed when the Latin name is in it", () => {
-    const [r] = parseNli({ docs: pnx({ title: ["Rothschild / רוטשילד"] }) }, "Rothschild", ["רוטשילד"]);
-    expect(r!.guessedFrom).toBeUndefined();
-  });
-
-  it("NLI goes through FlareSolverr when the direct request meets the browser check", async () => {
-    const json = JSON.stringify({ info: { total: 1 }, docs: pnx({ title: ["Rothschild."] }) });
-    mock = installMockFetch([
-      { match: "merhav.nli.org.il", status: 403, body: "<title>Checking your browser...</title>", headers: { "content-type": "text/html" } },
-      {
-        match: "localhost:8191",
-        body: { status: "ok", solution: { status: 200, response: `<html><body><pre>${json.replace(/&/g, "&amp;")}</pre></body></html>` } },
-      },
-    ]);
-    const res = await nliAdapter.search(
-      { name: "Rothschild", hebrewNames: ["רוטשילד"], limit: 5 },
-      ctx({ FLARESOLVERR_URL: "http://localhost:8191/v1" }),
-    );
-    expect(res.route).toBe("FlareSolverr");
-    expect(res.records[0]!.title).toBe("Rothschild.");
-    const asked = JSON.parse(mock.calls[1]!.body!).url as string;
-    expect(new URL(asked).searchParams.get("q")).toBe("any,contains,Rothschild,OR;any,contains,רוטשילד,AND");
-  });
-
-  it("NLI without FlareSolverr is unreachable, not 'no hits'", async () => {
-    mock = installMockFetch([
-      { match: "merhav.nli.org.il", status: 403, body: "<title>Checking your browser...</title>", headers: { "content-type": "text/html" } },
-    ]);
-    const err = await nliAdapter.search({ name: "Frank", limit: 5 }, ctx()).catch((e) => e);
-    expect(err).toBeInstanceOf(SourceUnavailable);
-    expect(err.state).toBe("unreachable");
   });
 });
 

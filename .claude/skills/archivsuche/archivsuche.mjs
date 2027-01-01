@@ -68,6 +68,7 @@ export function environment({ dataDir = process.env.ARCHIVSUCHE_DATEN ?? DEFAULT
     dataDir,
     EHRI_TOKEN: process.env.EHRI_TOKEN,
     EUROPEANA_KEY: process.env.EUROPEANA_KEY ?? secretFile('europeana', 'EUROPEANA_KEY'),
+    NLI_API_KEY: process.env.NLI_API_KEY ?? secretFile('nli', 'NLI_API_KEY'),
     FLARESOLVERR_URL: process.env.FLARESOLVERR_URL ?? DEFAULT_FLARESOLVERR,
     fetchProxy: { url: process.env.FETCH_PROXY_URL ?? DEFAULT_FETCH_PROXY, token: proxyToken() },
     forceRoute: { flaresolverr: 'FlareSolverr', 'fetch-proxy': 'fetch-proxy' }[process.env.ARCHIVSUCHE_WEG ?? ''],

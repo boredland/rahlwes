@@ -104,6 +104,8 @@ export interface AnkaiEnv {
   EHRI_TOKEN?: string
   /** Free personal key for Europeana's search API. */
   EUROPEANA_KEY?: string
+  /** Free personal key for the National Library of Israel's API. */
+  NLI_API_KEY?: string
   /** FlareSolverr's `/v1` endpoint; tried when a site answers with a challenge. */
   FLARESOLVERR_URL?: string
   /** Last resort after FlareSolverr. */
