@@ -369,6 +369,10 @@ are kept, later ones are about people who may be alive. Geneva's register is a P
 The US Holocaust Memorial Museum (`ushmm`) is its Blacklight catalogue as JSON (`/search/catalog.json?q=`, one entry at `/search/catalog/<id>.json`).
 The entry carries the whole text of transcripts and finding aids, which `seite` searches for the name. It treats ü, ue and u alike. Paging is by page number.
 
+The Gazette (`gazette`) is its open feed (`/all-notices/notice/data.json?text=`, Open Government Licence, personal data excepted). `robots.txt`
+asks for ten seconds between requests, so the adapter queues them, one per spelling, four at most; it also repeats a 503 once. Joined with `OR` the
+feed drops the marked line and returns the top of the page. Umlauts find nothing there. `seite` reads the text layer of the page's PDF.
+
 Open Archives (`openarchieven`) is its official interface (`api.openarchieven.nl/1.1`, four requests a second). `-`, `&`, `*`, `~` and `>` in a name are
 commands there, so only letters and digits are sent. The place of birth is compared as a whole, so "Frankfurt" is asked in three spellings. Its
 German labels are machine-made; the adapter translates the Dutch ones. With no hits the field `docs` is missing.

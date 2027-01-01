@@ -16,6 +16,7 @@ import { bundesarchivAdapter } from "../../.claude/skills/archivsuche/ankai/adap
 import { HOLDINGS, refreshBundesarchiv } from "../../.claude/skills/archivsuche/ankai/lib/bundesarchiv";
 import { oorlogsbronnenAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/oorlogsbronnen";
 import { zeitungenAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/zeitungen";
+import { gazetteAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/gazette";
 import { hebisAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/hebis";
 import { ushmmAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/ushmm";
 import { openarchievenAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/openarchieven";
@@ -500,6 +501,19 @@ d("Open Archives", () => {
     const card = await readEntryPage("https://www.openarchieven.nl/hga:75149AB1-63B0-426B-B06B-34A743362ACA/de", ctx());
     expect(card.text).toContain("Erich Kurt Oppenheimer (verzeichnete Person); geboren: 27.04.1925 Frankfurt");
     expect((await openarchievenAdapter.search({ name: "Xqzvwrtpl", limit: 5 }, ctx())).total).toBe(0);
+  });
+});
+
+d("The Gazette", () => {
+  it("still finds Hans Goldschmidt of Nottingham with the line that names him, reads the page, and tells no hits", { timeout: 120_000 }, async () => {
+    const long = { ...ctx(), signal: AbortSignal.timeout(110_000) };
+    const hans = await gazetteAdapter.search({ name: "Hans Goldschmidt", limit: 20 }, long);
+    const nottingham = hans.records.find((r) => r.sourceId === "London/issue/34826/page/2064")!;
+    expect(nottingham.preview).toMatch(/Goldschmidt, Hans; Germany/);
+    expect(hans.records.some((r) => r.preview?.includes("Harold Goldsmith"))).toBe(true);
+    const page = await readEntryPage(nottingham.landingUrl, long, "Hans Goldschmidt");
+    expect(page.passages!.join(" ")).toMatch(/Surgeon; 4, Oxford Street, Nottingham/);
+    expect((await gazetteAdapter.search({ name: "Xqzvwrtpl", limit: 5 }, long)).total).toBe(0);
   });
 });
 

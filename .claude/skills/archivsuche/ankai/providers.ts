@@ -15,6 +15,7 @@ import { museumDigitalAdapter } from './adapters/museum-digital.ts'
 import { ddbArchivesAdapter, ddbMuseumsAdapter, dhmAdapter } from './adapters/ddb.ts'
 import { zeitungenAdapter } from './adapters/zeitungen.ts'
 import { bundesarchivAdapter } from './adapters/bundesarchiv.ts'
+import { gazetteAdapter } from './adapters/gazette.ts'
 import { hebisAdapter } from './adapters/hebis.ts'
 import { oestaAdapter } from './adapters/oesta.ts'
 import { openarchievenAdapter } from './adapters/openarchieven.ts'
@@ -94,6 +95,7 @@ export const recordProviders: ArchiveAdapter[] = [
   europeanaAdapter,
   zeitungenAdapter,
   hebisAdapter,
+  gazetteAdapter,
   internetArchiveAdapter,
   internetArchiveFullTextAdapter,
   // Only when a search names it (`onRequestOnly`).

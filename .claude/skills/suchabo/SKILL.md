@@ -33,7 +33,8 @@ node $S pruefen --name "Fleisch" # nur eine
   steht. Speichere sie nur, wenn Ann-Kathrin das ausdrücklich so möchte; „alle Quellen“
   heißt ohne sie.
 - Auch die Zeitungen (`zeitungen`, `hebis`) laufen nur mit, wenn sie in `--quellen` stehen: dort kommen ständig
-  Zeitungen dazu, und fast jede Woche gäbe es neue Namensvettern.
+  Zeitungen dazu, und fast jede Woche gäbe es neue Namensvettern. Ebenso `gazette`: dort kommt für die alten Jahre kaum etwas dazu, und jede
+  Anfrage braucht 10 s Abstand.
 - `--keywords`, `--geburt`, `--tod` filtern nicht, sie schärfen nur die Sortierung.
 
 ## Wie „pruefen“ vergleicht

@@ -126,6 +126,6 @@ describe("seite: one entry page on request", () => {
   });
 
   it("refuses other sites", async () => {
-    await expect(readEntryPage("https://example.org/x", ctx())).rejects.toThrow(/Proveana, Lost Art, dem Jüdischen Museum Berlin, den Museen Hanau, Arcinsys, APERTUS, LAGIS, Epidat, dem Bundesarchiv, der DDB \(auch DHM und Zeitungsseiten\), holocaust\.cz, dem Österreichischen Staatsarchiv, den hessischen Zeitungen \(hebis\), dem US Holocaust Memorial Museum, Open Archives, Rose Valland, dem Frankfurter Personenlexikon und der UB Frankfurt/);
+    await expect(readEntryPage("https://example.org/x", ctx())).rejects.toThrow(/Proveana, Lost Art, dem Jüdischen Museum Berlin, den Museen Hanau, Arcinsys, APERTUS, LAGIS, Epidat, dem Bundesarchiv, der DDB \(auch DHM und Zeitungsseiten\), holocaust\.cz, dem Österreichischen Staatsarchiv, den hessischen Zeitungen \(hebis\), dem US Holocaust Memorial Museum, Open Archives, Rose Valland, The Gazette, dem Frankfurter Personenlexikon und der UB Frankfurt/);
   });
 });
