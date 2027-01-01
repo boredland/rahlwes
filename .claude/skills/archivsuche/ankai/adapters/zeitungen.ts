@@ -1,6 +1,7 @@
 import { queryWords } from "../lib/fts.ts";
 import { fetchText } from "../lib/http.ts";
 import { decodeEntities } from "../lib/xml.ts";
+import { yearRange } from "../lib/years.ts";
 import type { AdapterResult, ArchiveAdapter, ArchiveRecord, Ctx, PersonQuery } from "../types.ts";
 
 const API = "https://api.deutsche-digitale-bibliothek.de/2/search/index/newspaper-issues/select";
@@ -60,12 +61,7 @@ export function newspaperQuery(name: string): string | undefined {
   return `plainpagefulltext:"${words.join(" ")}"${words.length > 1 ? `~${2 * words.length - 1}` : ""}`;
 }
 
-/** "1933-1945" or "1938". */
-function yearsFilter(years: string): string {
-  const found = /^\s*(\d{4})(?:\s*[-–]\s*(\d{4}))?\s*$/.exec(years);
-  if (!found) throw new Error(`Deutsches Zeitungsportal: Jahre bitte als 1933-1945 oder 1938 angeben, nicht „${years}“.`);
-  return `publication_date:[${found[1]} TO ${found[2] ?? found[1]}]`;
-}
+const yearsFilter = (years: string) => `publication_date:[${yearRange(years, "Deutsches Zeitungsportal").join(" TO ")}]`;
 
 /** The index compares the place letter by letter: "frankfurt" finds nothing, "Frankfurt" begins "Frankfurt am Main". */
 const placeFilter = (place: string) => `place_of_distribution:${queryWords(place).map((w, i) => (i ? w : w[0]!.toUpperCase() + w.slice(1))).join("\\ ")}*`;

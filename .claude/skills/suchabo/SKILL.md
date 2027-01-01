@@ -32,7 +32,7 @@ node $S pruefen --name "Fleisch" # nur eine
 - Die NSDAP-Kartei (`nsdap-kartei`) läuft in einem Suchabo nur, wenn sie in `--quellen`
   steht. Speichere sie nur, wenn Ann-Kathrin das ausdrücklich so möchte; „alle Quellen“
   heißt ohne sie.
-- Auch das Deutsche Zeitungsportal (`zeitungen`) läuft nur mit, wenn es in `--quellen` steht: dort kommen ständig
+- Auch die Zeitungen (`zeitungen`, `hebis`) laufen nur mit, wenn sie in `--quellen` stehen: dort kommen ständig
   Zeitungen dazu, und fast jede Woche gäbe es neue Namensvettern.
 - `--keywords`, `--geburt`, `--tod` filtern nicht, sie schärfen nur die Sortierung.
 

@@ -16,6 +16,7 @@ import { bundesarchivAdapter } from "../../.claude/skills/archivsuche/ankai/adap
 import { HOLDINGS, refreshBundesarchiv } from "../../.claude/skills/archivsuche/ankai/lib/bundesarchiv";
 import { oorlogsbronnenAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/oorlogsbronnen";
 import { zeitungenAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/zeitungen";
+import { hebisAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/hebis";
 import { oestaAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/oesta";
 import { holocaustCzAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/holocaust-cz";
 import { schweizAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/schweiz";
@@ -449,6 +450,24 @@ d("Österreichisches Staatsarchiv", () => {
     expect(second.records[0]!.sourceId).toBe(first.records[3]!.sourceId);
     expect((await oestaAdapter.search({ name: "Xqzvwrtpl", limit: 5 }, ctx())).total).toBe(0);
     await expect(oestaAdapter.search({ name: "Müller", limit: 5 }, ctx())).rejects.toThrow(/zu viele Treffer/);
+  });
+});
+
+d("Hessian newspapers", () => {
+  it("still search every year, filter by year and title, and give a page's text", async () => {
+    const [all, before, war, after] = [
+      await hebisAdapter.search({ name: "Franz Oppenheimer", limit: 5 }, ctx()),
+      await hebisAdapter.search({ name: "Franz Oppenheimer", limit: 1, years: "1870-1913" }, ctx()),
+      await hebisAdapter.search({ name: "Oppenheimer, Franz", limit: 1, years: "1914-1918" }, ctx()),
+      await hebisAdapter.search({ name: "Franz Oppenheimer", limit: 1, years: "1919-1943", place: "Wiesbaden" }, ctx()),
+    ];
+    expect(all.total!).toBeGreaterThan(200);
+    expect(before.total! + war.total!).toBeLessThan(all.total!);
+    expect(Math.min(before.total!, war.total!, after.total!)).toBeGreaterThan(0);
+    expect(after.records[0]!.title).toMatch(/Wiesbaden/);
+    const page = await readEntryPage(all.records[0]!.landingUrl, ctx(), "Oppenheimer");
+    expect(page.passages!.length).toBeGreaterThan(0);
+    expect((await hebisAdapter.search({ name: "Xqzvwrtpl", limit: 5 }, ctx())).total).toBe(0);
   });
 });
 

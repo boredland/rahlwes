@@ -24,7 +24,7 @@ const usage = `Aufruf:
                   [--freigegeben]                nach einer Ablehnung, wenn sie mit dem Archiv geklärt ist
   node search.mjs hmf-details-lesen               schon geladene Objektseiten neu auswerten, ohne Netz
   node search.mjs wayback <adresse> [--limit 20]  Kopien einer Webseite im Internet Archive
-  node search.mjs seite <adresse> [--name "X"]    einen Eintrag lesen (Arcinsys, APERTUS, LAGIS, Epidat, Bundesarchiv, DDB, Zeitungsportal, holocaust.cz, Österreichisches Staatsarchiv,
+  node search.mjs seite <adresse> [--name "X"]    einen Eintrag lesen (Arcinsys, APERTUS, LAGIS, Epidat, Bundesarchiv, DDB, Zeitungsportal, holocaust.cz, Österreichisches Staatsarchiv, hessische Zeitungen,
                                                  Personenlexikon, Proveana, Lost Art, Jüdisches Museum Berlin,
                                                  Museen Hanau, UB Frankfurt):
                                                  nur für einen Treffer, der interessiert, nie in Schleifen.
@@ -46,7 +46,7 @@ Optionen:
                            Hanau“); ohne --sources werden dann nur die Arcinsys-Quellen gefragt
   --jahre 1933-1945        Zeitungen nur aus diesen Jahren (auch ein einzelnes Jahr)
   --ort Frankfurt          Zeitungen nur mit diesem Erscheinungsort (Anfang des Namens genügt)
-                           ohne --sources wird mit --jahre oder --ort nur das Zeitungsportal gefragt
+                           ohne --sources werden mit --jahre oder --ort nur die Zeitungen gefragt (zeitungen, hebis)
   --je-quelle              Treffer nach Quelle gruppiert statt gemeinsam sortiert
   --kartei                 zusätzlich die NSDAP-Kartei durchsuchen (läuft sonst nie mit;
                            gleich wie nsdap-kartei in --sources)
@@ -249,7 +249,7 @@ if (values.jahre && !/^\d{4}(\s*[-–]\s*\d{4})?$/.test(values.jahre.trim())) {
 const known = new Set(sources.filter((s) => s.kind !== 'linkout').map((s) => s.id))
 let chosen = values.sources?.split(',').map((s) => s.trim()).filter(Boolean)
 if (values.archiv && !chosen) chosen = [...known].filter((id) => id.startsWith('arcinsys'))
-if ((values.jahre || values.ort) && !chosen) chosen = ['zeitungen']
+if ((values.jahre || values.ort) && !chosen) chosen = ['zeitungen', 'hebis']
 // --kartei adds the membership file to what would run anyway; it never runs unasked.
 if (values.kartei) {
   chosen = [...new Set([...(chosen ?? sources.filter((s) => s.kind !== 'linkout' && !s.onRequestOnly).map((s) => s.id)), 'nsdap-kartei'])]

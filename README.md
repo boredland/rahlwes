@@ -376,6 +376,12 @@ is a page on which the words stand close together (`"Franz Oppenheimer"~3`); two
 attempts. It carries `savedSearch: false`: a saved search asks it only when it names it, because the ranking shifts as
 newspapers are added.
 
+The Hessian libraries' newspapers (`hebis`, `hwk1.hebis.de`, Visual Library) are searched at the address of the site's search form
+(`/search?operation=searchRetrieve&query=<CQL>`). The quick search looks the same but covers the years 1914 to 1918 only. Quoted words match
+exactly; unquoted ones are stemmed, and "Oppenheimer" then brings every "Oppenheim". `dc.date>=` and `within` return wrong counts, so the years
+are listed one by one. The result page links hit pages only for the first wording of an OR; for the others the link goes to the
+search inside the issue.
+
 Three sources read chosen houses through the search interface of the Deutsche Digitale Bibliothek
 (`adapters/ddb.ts`, version 2, open without a key, metadata CC0): `dhm`, `ddb-archive` and `ddb-museen`. The
 lists of houses are in that file, by the DDB's own provider names; a house whose name changes there drops out
