@@ -18,6 +18,7 @@ import { oorlogsbronnenAdapter } from "../../.claude/skills/archivsuche/ankai/ad
 import { zeitungenAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/zeitungen";
 import { gazetteAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/gazette";
 import { verlustlistenAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/verlustlisten";
+import { annoAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/anno";
 import { hebisAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/hebis";
 import { ushmmAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/ushmm";
 import { openarchievenAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/openarchieven";
@@ -502,6 +503,23 @@ d("Open Archives", () => {
     const card = await readEntryPage("https://www.openarchieven.nl/hga:75149AB1-63B0-426B-B06B-34A743362ACA/de", ctx());
     expect(card.text).toContain("Erich Kurt Oppenheimer (verzeichnete Person); geboren: 27.04.1925 Frankfurt");
     expect((await openarchievenAdapter.search({ name: "Xqzvwrtpl", limit: 5 }, ctx())).total).toBe(0);
+  });
+});
+
+d("ANNO", () => {
+  it("still finds names in either order, filters by year, pages on and reads the line in a spa's guest list", async () => {
+    const max = await annoAdapter.search({ name: "Max Oppenheimer", limit: 12 }, ctx());
+    expect(max.total!).toBeGreaterThan(400);
+    expect(max.records).toHaveLength(12);
+    expect((await annoAdapter.search({ name: "Oppenheimer Max", limit: 1 }, ctx())).total).toBe(max.total);
+    const next = await annoAdapter.search({ name: "Max Oppenheimer", limit: 10, cursor: max.cursor }, ctx());
+    expect(next.records.some((r) => max.records.some((m) => m.sourceId === r.sourceId))).toBe(false);
+    const thirties = await annoAdapter.search({ name: "Max Oppenheimer", limit: 10, years: "1933-1938" }, ctx());
+    expect(thirties.total!).toBeLessThan(max.total!);
+    expect(thirties.records.every((r) => /193[3-8]/.test(r.date!))).toBe(true);
+    const spa = await readEntryPage("https://data.onb.ac.at/ANNO/clf19100624", ctx(), "Toni Oppenheimer");
+    expect(spa.text).toMatch(/Seite 3: .*Oppenheimer \| Frankfurt a\. M\./);
+    expect((await annoAdapter.search({ name: "Xqzvwrtpl", limit: 5 }, ctx())).total).toBe(0);
   });
 });
 

@@ -369,6 +369,10 @@ are kept, later ones are about people who may be alive. Geneva's register is a P
 The US Holocaust Memorial Museum (`ushmm`) is its Blacklight catalogue as JSON (`/search/catalog.json?q=`, one entry at `/search/catalog/<id>.json`).
 The entry carries the whole text of transcripts and finding aids, which `seite` searches for the name. It treats ü, ue and u alike. Paging is by page number.
 
+ANNO (`anno`) is the undocumented JSON interface of the Austrian National Library's search page (`/anno-suche/rest/search/complex`, ten issues an answer, `from=` counts
+from 1; `snippet` gives the lines of one issue). A phrase with `~2` finds both orders of a name, and the server folds ü/ue and ß/ss. With no hits the field
+`documents` is missing. `--jahre` or `--ort` without `--sources` asks `zeitungen`, `hebis` and `anno`.
+
 The casualty lists (`verlustlisten`) are CompGen's data entry system (`des.genealogy.net/eingabe-verlustlisten/search`, HTML, 50 a page). Every form field
 has to be in the address, empty ones too, or the bare form comes back without an error. Whole words are compared, "Müller" and "Mueller" apart and
 "Friedrich" without "Friedr.", so each form is one request, twelve at most, and their lists are paged through one after the other. The whole data set is also CC0 on Zenodo

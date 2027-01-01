@@ -548,6 +548,8 @@ the Gedenkbuch copy had never been loaded, and all of it read as "0 hits".
   Ann-Kathrin would run herself: hebis (`hwk1.hebis.de`), the US Holocaust Memorial Museum, the Mémorial de la Shoah (once its
   TLS certificate is valid again), the Center for Jewish History and CompGen's address books. Same limits as the UB: one result page per
   search, no loops over names. The Swiss federal archives through LINDAS, and Dodis, were allowed the same day.
+- ANNO (`anno`) is asked through the interface of its own search page, which `robots.txt` leaves open. Its page viewer stands behind a Turnstile check:
+  do not send FlareSolverr there. The lines with the name come from the preview call, one issue at a time, through `seite`.
 - The Bundesarchiv's finding aids (`bundesarchiv`) are CC0, but name thousands of victims and accused, patients among them. The
   copy lives only in the data folder; tests use invented entries.
 - The Swiss refugee lists (`schweiz`) name refugees and people expelled as Nazis. The copy stays in the data folder; tests use invented entries.

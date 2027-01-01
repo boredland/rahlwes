@@ -17,6 +17,7 @@ import { zeitungenAdapter } from './adapters/zeitungen.ts'
 import { bundesarchivAdapter } from './adapters/bundesarchiv.ts'
 import { gazetteAdapter } from './adapters/gazette.ts'
 import { verlustlistenAdapter } from './adapters/verlustlisten.ts'
+import { annoAdapter } from './adapters/anno.ts'
 import { hebisAdapter } from './adapters/hebis.ts'
 import { oestaAdapter } from './adapters/oesta.ts'
 import { openarchievenAdapter } from './adapters/openarchieven.ts'
@@ -97,6 +98,7 @@ export const recordProviders: ArchiveAdapter[] = [
   europeanaAdapter,
   zeitungenAdapter,
   hebisAdapter,
+  annoAdapter,
   gazetteAdapter,
   internetArchiveAdapter,
   internetArchiveFullTextAdapter,

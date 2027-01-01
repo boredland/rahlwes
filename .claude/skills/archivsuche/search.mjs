@@ -25,7 +25,7 @@ const usage = `Aufruf:
                   [--freigegeben]                nach einer Ablehnung, wenn sie mit dem Archiv geklärt ist
   node search.mjs hmf-details-lesen               schon geladene Objektseiten neu auswerten, ohne Netz
   node search.mjs wayback <adresse> [--limit 20]  Kopien einer Webseite im Internet Archive
-  node search.mjs seite <adresse> [--name "X"]    einen Eintrag lesen (Arcinsys, APERTUS, LAGIS, Epidat, Bundesarchiv, DDB, Zeitungsportal, holocaust.cz, Österreichisches Staatsarchiv, hessische Zeitungen, US Holocaust Memorial Museum, Open Archives, Rose Valland, The Gazette, Verlustlisten,
+  node search.mjs seite <adresse> [--name "X"]    einen Eintrag lesen (Arcinsys, APERTUS, LAGIS, Epidat, Bundesarchiv, DDB, Zeitungsportal, holocaust.cz, Österreichisches Staatsarchiv, hessische Zeitungen, US Holocaust Memorial Museum, Open Archives, Rose Valland, The Gazette, Verlustlisten, ANNO,
                                                  Personenlexikon, Proveana, Lost Art, Jüdisches Museum Berlin,
                                                  Museen Hanau, UB Frankfurt):
                                                  nur für einen Treffer, der interessiert, nie in Schleifen.
@@ -48,7 +48,7 @@ Optionen:
   --jahre 1933-1945        Zeitungen nur aus diesen Jahren (auch ein einzelnes Jahr)
   --ort Frankfurt          Zeitungen nur mit diesem Erscheinungsort (Anfang des Namens genügt);
                            bei openarchieven der Geburtsort der Person, bei verlustlisten der Ort in der Liste
-                           ohne --sources werden mit --jahre oder --ort nur die Zeitungen gefragt (zeitungen, hebis)
+                           ohne --sources werden mit --jahre oder --ort nur die Zeitungen gefragt (zeitungen, hebis, anno)
   --je-quelle              Treffer nach Quelle gruppiert statt gemeinsam sortiert
   --kartei                 zusätzlich die NSDAP-Kartei durchsuchen (läuft sonst nie mit;
                            gleich wie nsdap-kartei in --sources)
@@ -215,7 +215,7 @@ if (positionals[0] === 'seite') {
   else {
     console.log(`# ${page.title ?? 'Eintrag'}\n\n${page.url}${page.route === 'FlareSolverr' ? ' (über FlareSolverr)' : ''}\n`)
     if (page.passages?.length) {
-      console.log(`## Stellen mit „${values.name}“ (OCR-Text, mit Lesefehlern)\n`)
+      console.log(`## Stellen ${values.name ? `mit „${values.name}“ ` : ''}(OCR-Text, mit Lesefehlern)\n`)
       for (const p of page.passages) console.log(`> ${p}\n`)
     } else {
       if (page.passages) console.log(`„${values.name}“ steht nicht wörtlich im OCR-Text; hier die ganze Seite (Lesefehler möglich).\n`)
@@ -256,7 +256,7 @@ if (values.jahre && !/^\d{4}(\s*[-–]\s*\d{4})?$/.test(values.jahre.trim())) {
 const known = new Set(sources.filter((s) => s.kind !== 'linkout').map((s) => s.id))
 let chosen = values.sources?.split(',').map((s) => s.trim()).filter(Boolean)
 if (values.archiv && !chosen) chosen = [...known].filter((id) => id.startsWith('arcinsys'))
-if ((values.jahre || values.ort) && !chosen) chosen = ['zeitungen', 'hebis']
+if ((values.jahre || values.ort) && !chosen) chosen = ['zeitungen', 'hebis', 'anno']
 // --kartei adds the membership file to what would run anyway; it never runs unasked.
 if (values.kartei) {
   chosen = [...new Set([...(chosen ?? sources.filter((s) => s.kind !== 'linkout' && !s.onRequestOnly).map((s) => s.id)), 'nsdap-kartei'])]
