@@ -19,6 +19,7 @@ import { zeitungenAdapter } from "../../.claude/skills/archivsuche/ankai/adapter
 import { hebisAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/hebis";
 import { ushmmAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/ushmm";
 import { openarchievenAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/openarchieven";
+import { roseVallandAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/rose-valland";
 import { oestaAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/oesta";
 import { holocaustCzAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/holocaust-cz";
 import { schweizAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/schweiz";
@@ -499,6 +500,26 @@ d("Open Archives", () => {
     const card = await readEntryPage("https://www.openarchieven.nl/hga:75149AB1-63B0-426B-B06B-34A743362ACA/de", ctx());
     expect(card.text).toContain("Erich Kurt Oppenheimer (verzeichnete Person); geboren: 27.04.1925 Frankfurt");
     expect((await openarchievenAdapter.search({ name: "Xqzvwrtpl", limit: 5 }, ctx())).total).toBe(0);
+  });
+});
+
+d("Rose Valland", () => {
+  it("still loads the French list and finds Harry Fuld's Matisse and the purchases for Frankfurt", async () => {
+    const dataDir = mkdtempSync(join(tmpdir(), "rose-"));
+    try {
+      const env = { dataDir };
+      const fuld = await roseVallandAdapter.search({ name: "Harry Fuld", limit: 5 }, ctx(env));
+      const matisse = fuld.records.find((r) => r.sourceId === "MNAM0005")!;
+      expect(matisse.facts).toContainEqual({ label: "Rückgabe", value: "zurückgegeben am 27.11.2008" });
+      expect((await roseVallandAdapter.search({ name: "Frankfurt", limit: 5 }, ctx(env))).total!).toBeGreaterThan(100);
+      expect((await roseVallandAdapter.search({ name: "Oppenheimer", limit: 5 }, ctx(env))).total!).toBeGreaterThan(2);
+      expect((await readEntryPage(matisse.landingUrl, ctx(env))).text).toContain("Harry Salomon Fuld");
+      expect((await roseVallandAdapter.search({ name: "Xqzvwrtpl", limit: 5 }, ctx(env))).total).toBe(0);
+      const page = await fetch(matisse.landingUrl, { method: "HEAD" });
+      expect(page.status).toBe(200);
+    } finally {
+      rmSync(dataDir, { recursive: true, force: true });
+    }
   });
 });
 

@@ -491,13 +491,15 @@ bot check sits in front and `robots.txt` bars `?query=`; owner's decision 2027-0
 up to five pages with a hit), `proveana` and `lostart` (the German Lost Art Foundation's
 two databases; no API, an Anubis proof-of-work wall in front, so the result page is read through
 FlareSolverr, one request per search and no entry pages; `robots.txt` bars `/search`, not
-`/de/suche`; the full searches are also link-outs), `museum-digital` (the global
+`/de/suche`; the full searches are also link-outs), `rose-valland` (the French ministry's 2,210 works recovered after 1945, MNR: one weekly CSV under Licence Ouverte 2.0,
+kept as `rose-valland.json`, 11 MB, and renewed after 30 days or by `search.mjs rose-valland-aktualisieren`; the site's own search is
+built in the browser, so the copy is searched, names in running text and footnotes included, with the place of the match shown), `museum-digital` (the global
 instance's JSON API, which holds every regional one, Hessen included; each hit's object page is
 read in German for dating, events and picture), `europeana` (Search API, needs a free
 `EUROPEANA_KEY` from the environment or `~/.config/rahlbot/europeana.env`; without it the source is
 `not-configured`), `internetarchive` (catalogue fields, `--mediatyp`) and `ia-volltext` (OCR full
-text). Added 2026-12-31, `mak`, `hanau` and `ubffm` 2027-01-01. `search.mjs seite <url>` reads one entry
-of Arcinsys, APERTUS, LAGIS, Epidat, the Personenlexikon, Proveana, Lost Art, the Jüdisches Museum Berlin, the Museen Hanau or the UB on request (`ankai/lib/entry-page.ts`); for a UB page with a hit
+text). Added 2026-12-31, `mak`, `hanau`, `ubffm` and `rose-valland` 2027-01-01. `search.mjs seite <url>` reads one entry
+of Arcinsys, APERTUS, LAGIS, Epidat, the Personenlexikon, Proveana, Lost Art, Rose Valland, the Jüdisches Museum Berlin, the Museen Hanau or the UB on request (`ankai/lib/entry-page.ts`); for a UB page with a hit
 that is its OCR text from `/download/fulltext/plain/<id>`, which has no bot check. NLI and the Israel Museum sit behind
 browser checks that only FlareSolverr's own browser passes (`lib/fetch-page.ts`), 10 to 20 s
 a search. NLI is searched in Latin letters OR Hebrew (`--hebraeisch`, else guessed by

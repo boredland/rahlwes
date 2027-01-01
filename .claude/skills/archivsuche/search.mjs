@@ -5,7 +5,7 @@
 
 import { parseArgs } from 'node:util'
 import { readFileSync } from 'node:fs'
-import { catalog, environment, importGedenkbuch, loadGedenkbuch, loadHmfDetailPages, rebuildHmfDetails, refreshHmf, search, wayback, entryPage, importSaarland, renewEpidat, renewSchweiz, renewBundesarchiv } from './archivsuche.mjs'
+import { catalog, environment, importGedenkbuch, loadGedenkbuch, loadHmfDetailPages, rebuildHmfDetails, refreshHmf, search, wayback, entryPage, importSaarland, renewEpidat, renewRoseValland, renewSchweiz, renewBundesarchiv } from './archivsuche.mjs'
 
 const usage = `Aufruf:
   node search.mjs --quellen                       verfügbare Quellen anzeigen
@@ -16,6 +16,7 @@ const usage = `Aufruf:
   node search.mjs hmf-aktualisieren               Objektliste des Historischen Museums neu laden
   node search.mjs bundesarchiv-aktualisieren      Findbücher des Bundesarchivs neu laden (rund 800 MB, 1 Minute)
   node search.mjs schweiz-aktualisieren           Kopie der Flüchtlingslisten aus der Schweiz neu laden
+  node search.mjs rose-valland-aktualisieren      Liste der nach Frankreich zurückgeführten Kunstwerke (MNR) neu laden
   node search.mjs epidat-aktualisieren            Kopie der jüdischen Grabinschriften (Epidat) neu laden
   node search.mjs saarland-import <datei.xml>     Findbuch des Landesarchivs Saarland (Entnazifizierung) einlesen
   node search.mjs hmf-details-laden               Angaben zu den Objekten aus Common Crawl nachladen (fortsetzbar)
@@ -24,7 +25,7 @@ const usage = `Aufruf:
                   [--freigegeben]                nach einer Ablehnung, wenn sie mit dem Archiv geklärt ist
   node search.mjs hmf-details-lesen               schon geladene Objektseiten neu auswerten, ohne Netz
   node search.mjs wayback <adresse> [--limit 20]  Kopien einer Webseite im Internet Archive
-  node search.mjs seite <adresse> [--name "X"]    einen Eintrag lesen (Arcinsys, APERTUS, LAGIS, Epidat, Bundesarchiv, DDB, Zeitungsportal, holocaust.cz, Österreichisches Staatsarchiv, hessische Zeitungen, US Holocaust Memorial Museum, Open Archives,
+  node search.mjs seite <adresse> [--name "X"]    einen Eintrag lesen (Arcinsys, APERTUS, LAGIS, Epidat, Bundesarchiv, DDB, Zeitungsportal, holocaust.cz, Österreichisches Staatsarchiv, hessische Zeitungen, US Holocaust Memorial Museum, Open Archives, Rose Valland,
                                                  Personenlexikon, Proveana, Lost Art, Jüdisches Museum Berlin,
                                                  Museen Hanau, UB Frankfurt):
                                                  nur für einen Treffer, der interessiert, nie in Schleifen.
@@ -154,6 +155,11 @@ if (positionals[0] === 'bundesarchiv-aktualisieren') {
 if (positionals[0] === 'schweiz-aktualisieren') {
   const { files, geneva } = await renewSchweiz(env)
   console.log(`${files} Dossiers des Schweizerischen Bundesarchivs und ${geneva} Namen von der Genfer Grenze eingelesen.`)
+  process.exit(0)
+}
+
+if (positionals[0] === 'rose-valland-aktualisieren') {
+  console.log(`${await renewRoseValland(env)} Werke aus der Liste der MNR (base Rose Valland) eingelesen.`)
   process.exit(0)
 }
 
