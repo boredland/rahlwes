@@ -9,7 +9,8 @@ import { parseArcinsysDetail } from "../../.claude/skills/archivsuche/ankai/lib/
 import { arcinsysAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/arcinsys";
 import { museumDigitalAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/museum-digital";
 import { staedelAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/staedel";
-import { provenanceWikidataAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/provenienz-wikidata";
+import { proveanaAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/proveana";
+import { lostArtAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/lostart";
 import { europeanaAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/europeana";
 import { SourceUnavailable } from "../../.claude/skills/archivsuche/ankai/lib/unavailable";
 import { queryGedenkbuch } from "../../.claude/skills/archivsuche/ankai/adapters/gedenkbuch";
@@ -243,11 +244,17 @@ d("Städel search and work pages", () => {
   });
 });
 
-d("Wikidata links to Proveana and Lost Art", () => {
-  it("still finds linked entries for two names", async () => {
-    const gold = await provenanceWikidataAdapter.search({ name: "Goldschmidt", limit: 20 }, ctx());
-    expect(gold.records.some((r) => r.landingUrl.startsWith("https://www.proveana.de/de/link/"))).toBe(true);
-    const gut = await provenanceWikidataAdapter.search({ name: "Gutmann", limit: 20 }, ctx());
-    expect(gut.records.some((r) => r.facts?.some((f) => f.label === "Lost Art"))).toBe(true);
+// One request each through FlareSolverr, as in a real search; needs FlareSolverr running.
+d("Proveana and Lost Art result pages", () => {
+  const fs = { FLARESOLVERR_URL: process.env.FLARESOLVERR_URL ?? "http://localhost:8191/v1" };
+  it("Proveana still lists people with a total", async () => {
+    const res = await proveanaAdapter.search({ name: "Budge", limit: 5 }, ctx(fs));
+    expect(res.total).toBeGreaterThan(5);
+    expect(res.records.some((r) => r.documentType === "Person" && r.landingUrl.includes("/de/person/"))).toBe(true);
+  });
+  it("Lost Art still lists reports with their id", async () => {
+    const res = await lostArtAdapter.search({ name: "Goldschmidt", limit: 5 }, ctx(fs));
+    expect(res.total).toBeGreaterThan(5);
+    expect(res.records[0]!.reference).toMatch(/^Lost Art-ID \d+$/);
   });
 });

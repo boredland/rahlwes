@@ -13,7 +13,8 @@ import { internetArchiveAdapter, internetArchiveFullTextAdapter } from './adapte
 import { museumDigitalAdapter } from './adapters/museum-digital.ts'
 import { europeanaAdapter } from './adapters/europeana.ts'
 import { staedelAdapter } from './adapters/staedel.ts'
-import { provenanceWikidataAdapter } from './adapters/provenienz-wikidata.ts'
+import { proveanaAdapter } from './adapters/proveana.ts'
+import { lostArtAdapter } from './adapters/lostart.ts'
 import { nsdapKarteiAdapter } from './adapters/nsdap-kartei.ts'
 import { linkOutBuilders } from './adapters/linkouts.ts'
 import { gedenkbuchAdapter } from './adapters/gedenkbuch.ts'
@@ -45,7 +46,8 @@ export const recordProviders: ArchiveAdapter[] = [
   nliAdapter,
   imjAdapter,
   staedelAdapter,
-  provenanceWikidataAdapter,
+  proveanaAdapter,
+  lostArtAdapter,
   museumDigitalAdapter,
   europeanaAdapter,
   internetArchiveAdapter,

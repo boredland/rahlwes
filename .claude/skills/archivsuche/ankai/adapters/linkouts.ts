@@ -48,10 +48,9 @@ export const linkOutBuilders: LinkOutBuilder[] = [
     },
   },
   {
-    // Both databases of the German Lost Art Foundation refuse programs (a proof-of-work bot
-    // wall, and `robots.txt` disallows the search), so they are links for a person's browser.
-    // `/de/suche?term=` is the form both sites submit (read from archived copies, 2026-12-31).
-    id: "lostart",
+    // The sources `lostart` and `proveana` read these result pages through FlareSolverr; the
+    // links stay for the full page with its filters, and for when FlareSolverr is down.
+    id: "lostart-suche",
     label: "Lost Art-Datenbank",
     build(q: PersonQuery): LinkOut[] {
       if (!q.name) return [];
@@ -59,16 +58,16 @@ export const linkOutBuilders: LinkOutBuilder[] = [
       url.searchParams.set("term", q.name.trim());
       return [
         {
-          source: "lostart",
+          source: "lostart-suche",
           label: "Lost Art-Datenbank (Such- und Fundmeldungen zu NS-Raubgut)",
           url: url.toString(),
-          note: "Im Browser öffnen: die Seite lässt keine Programme zu.",
+          note: "Die ganze Suche mit Filtern, im Browser.",
         },
       ];
     },
   },
   {
-    id: "proveana",
+    id: "proveana-suche",
     label: "Proveana",
     build(q: PersonQuery): LinkOut[] {
       if (!q.name) return [];
@@ -76,10 +75,10 @@ export const linkOutBuilders: LinkOutBuilder[] = [
       url.searchParams.set("term", q.name.trim());
       return [
         {
-          source: "proveana",
+          source: "proveana-suche",
           label: "Proveana (Datenbank Provenienzforschung: Personen, Sammlungen, Ereignisse)",
           url: url.toString(),
-          note: "Im Browser öffnen: die Seite lässt keine Programme zu.",
+          note: "Die ganze Suche mit Filtern, im Browser.",
         },
       ];
     },

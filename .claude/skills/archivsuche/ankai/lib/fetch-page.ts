@@ -22,7 +22,12 @@ const BROWSER_UA =
 export function looksChallenged(status: number, text: string, contentType: string): boolean {
   if (looksBlocked({ status, text, headers: new Headers({ "content-type": contentType }) })) return true;
   if (status < 200 || status >= 300 || status === 247) return true;
-  return /html/i.test(contentType) && text.length < 20_000 && /window\.rbzns|Checking your browser/i.test(text);
+  return /html/i.test(contentType) && text.length < 20_000 && (/window\.rbzns|Checking your browser/i.test(text) || isAnubis(text));
+}
+
+/** Anubis, a proof-of-work wall (Proveana, Lost Art), answers 200 with this page. */
+export function isAnubis(text: string): boolean {
+  return /Making sure you(?:&#39;|')re not a bot/i.test(text);
 }
 
 export async function fetchPage(url: string, ctx: Ctx, label: string): Promise<PageResult> {
@@ -57,7 +62,8 @@ export async function fetchPage(url: string, ctx: Ctx, label: string): Promise<P
   }
   const status = answer?.solution?.status ?? 0;
   const text = answer?.solution?.response ?? "";
-  if (answer?.status !== "ok" || status < 200 || status >= 300) {
+  // A wall FlareSolverr's browser did not get past is a refusal, not an empty page.
+  if (answer?.status !== "ok" || status < 200 || status >= 300 || isAnubis(text)) {
     throw new SourceUnavailable(
       "unreachable",
       `${label} blocks the request (${note}; FlareSolverr: ${answer?.message || `HTTP ${status}`})`,

@@ -1,6 +1,6 @@
 ---
 name: archivsuche
-description: "Durchsucht Archive und Sammlungen lokal (EHRI, Arcinsys, Bundesarchiv Gedenkbuch, Shoah-Memorial Frankfurt, Yad Vashem, Jüdisches Museum Frankfurt, Kalliope, Arolsen; Historisches Museum Frankfurt, DigiBaeck/Leo Baeck Institute, National Library of Israel mit hebräischer Suche, Israel Museum Jerusalem, Städel Museum mit Provenienz, Proveana und Lost Art über Wikidata, museum-digital mit über 1.200 Museen, Europeana, Internet Archive) nach einer Person, Familie oder einem Begriff und gibt Treffer mit Links aus. Trigger: Archivsuche, Archivrecherche, Quellen suchen, in den Archiven nachsehen, Findmittel zu einer Person, Gedenkbuch, Arolsen, Yad Vashem, Sammlung durchsuchen, Sammlungen, Museum, Objekt, Foto, Bibliothek, DigiBaeck, Leo Baeck, Nationalbibliothek Israel, hebräisch, Israel Museum, Städel, Provenienz, Proveana, Lost Art, NS-Raubgut, museum-digital, Europeana, Museumssammlungen, Internet Archive, Wayback; English: archive search, search the archives for a person, search museum collections."
+description: "Durchsucht Archive und Sammlungen lokal (EHRI, Arcinsys, Bundesarchiv Gedenkbuch, Shoah-Memorial Frankfurt, Yad Vashem, Jüdisches Museum Frankfurt, Kalliope, Arolsen; Historisches Museum Frankfurt, DigiBaeck/Leo Baeck Institute, National Library of Israel mit hebräischer Suche, Israel Museum Jerusalem, Städel Museum mit Provenienz, Proveana, Lost Art, museum-digital mit über 1.200 Museen, Europeana, Internet Archive) nach einer Person, Familie oder einem Begriff und gibt Treffer mit Links aus. Trigger: Archivsuche, Archivrecherche, Quellen suchen, in den Archiven nachsehen, Findmittel zu einer Person, Gedenkbuch, Arolsen, Yad Vashem, Sammlung durchsuchen, Sammlungen, Museum, Objekt, Foto, Bibliothek, DigiBaeck, Leo Baeck, Nationalbibliothek Israel, hebräisch, Israel Museum, Städel, Provenienz, Proveana, Lost Art, NS-Raubgut, museum-digital, Europeana, Museumssammlungen, Internet Archive, Wayback; English: archive search, search the archives for a person, search museum collections."
 ---
 
 # Archivsuche und Sammlungen
@@ -91,7 +91,8 @@ suchen trotzdem.
 | `nli` | National Library of Israel: Katalog, Archive, Digitalisate (über FlareSolverr) |
 | `imj` | Israel Museum, Jerusalem: Sammlung (über FlareSolverr; nur Titel und Link) |
 | `staedel` | Städel Museum, Frankfurt: Digitale Sammlung, mit Erwerbung und Provenienz je Werk |
-| `provenienz-wikidata` | Proveana und Lost Art: nur die Einträge, die Wikidata mit ihnen verknüpft (Sammler, Händler, Sammlungen, einzelne verlorene Werke) |
+| `proveana` | Proveana: Personen, Körperschaften, Sammlungen, Ereignisse, Archivalien und Objekte der Provenienzforschung (über FlareSolverr) |
+| `lostart` | Lost Art-Datenbank: Such- und Fundmeldungen zu NS-Raubgut und kriegsbedingt verlagertem Kulturgut (über FlareSolverr) |
 | `museum-digital` | museum-digital: über 1.200 Museen, darunter 41 in Hessen (in Frankfurt u. a. Goethe-Museum, Dommuseum, Norbert Wollheim Memorial, Sammlungen der Goethe-Universität) |
 | `europeana` | Europeana: Museen, Archive und Bibliotheken in Europa (braucht `EUROPEANA_KEY`) |
 | `internetarchive` | Internet Archive, Katalogangaben (Titel, Urheber, Schlagwort) |
@@ -99,8 +100,8 @@ suchen trotzdem.
 | `nsdap-kartei` | NSDAP-Mitgliederkartei der NARA, **nur auf Wunsch** (siehe unten) |
 
 Unter „Selbst weitersuchen“ stehen außerdem der Katalog der Frankfurter Museumsbibliotheken
-(Bibliotheken u. a. des Jüdischen und des Historischen Museums) und die Suchen von Lost Art und
-Proveana. Maßgeblich ist, was
+(Bibliotheken u. a. des Jüdischen und des Historischen Museums) und die vollständigen Suchen von
+Lost Art und Proveana (mit Filtern, für den Browser). Maßgeblich ist, was
 `--quellen` liefert. Die Deutsche Digitale Bibliothek wurde am 2026-12-19 entfernt. Von hier
 aus antworten alle Archivquellen direkt; FlareSolverr und der fetch-proxy sind nur der
 Umweg, falls eine blockt.
@@ -141,14 +142,21 @@ Suchen, die regelmäßig wiederholt werden sollen, speichert der Skill
   Lücke in der bekannten Geschichte des Werks, nicht ein gekürzter Text. Das Städel erforscht
   seit 2001 die Herkunft aller Werke, die 1933 bis 1945 erworben wurden; was dort steht, ist
   der Stand des Museums, gib es so weiter und nenne die Werkseite.
-- **Proveana und Lost Art** (Deutsches Zentrum Kulturgutverluste) lassen keine Programme zu:
-  Beide stehen hinter einer Bot-Sperre, und ihre `robots.txt` verbietet die Suche. Umgeh das
-  nicht. `provenienz-wikidata` findet nur die gut 1.300 Einträge, die Wikidata mit ihnen
-  verknüpft (vor allem Sammler, Kunsthandlungen und Sammlungen), und verlinkt direkt dorthin.
-  „Keine Treffer“ heißt dort also nicht, dass Proveana oder Lost Art nichts haben. Für die
-  vollständige Suche gib Ann-Kathrin die beiden Links unter „Selbst weitersuchen“; sie öffnet
-  sie im Browser. Wikidata gibt für Lost Art nur ein Linkformat (`/de/Verlust/…`) an, auch bei
-  Personen; führt ein solcher Link ins Leere, hilft die Lost-Art-Suche mit dem Namen.
+- **Proveana und Lost Art** (Deutsches Zentrum Kulturgutverluste) haben keine Schnittstelle
+  und stehen hinter einer Bot-Sperre (Anubis), die jeder Browser löst. Die Archivsuche liest
+  deshalb die Ergebnisseite durch den Browser von FlareSolverr: eine Anfrage je Datenbank und
+  Suche, keine Detailseiten, also die Suche, die Ann-Kathrin selbst machen würde (Entscheidung
+  des Owners, 2026-12-31). Nicht mehr daraus machen: keine Schleifen über viele Namen, kein
+  Blättern durch alle Seiten, keine Detailseiten in Serie. Läuft FlareSolverr nicht oder lässt die
+  Sperre nicht durch, heißt die Quelle „NICHT ERREICHBAR“; dann helfen die Links unter „Selbst
+  weitersuchen“, die Ann-Kathrin im Browser öffnet.
+  - Proveana zeigt je Treffer Typ (Person, Körperschaft, Sammlung, Ereignis, Archivale, Literatur,
+    Gegenstand), Lebensdaten, Forschungskontext, Schlagworte und Beziehungen.
+  - Lost Art zeigt, ob es eine **Suchmeldung** (jemand sucht das Objekt) oder eine
+    **Fundmeldung** (eine Einrichtung hat es und sucht die Berechtigten) ist, dazu Künstler,
+    Objektart, Material und die Lost Art-ID. Sag bei jedem Treffer, welche der beiden es ist.
+  - Beide suchen breit: „Budge“ bringt in Lost Art über 1.300 Meldungen, meist Objekte aus der
+    Sammlung Emma Budge. Mit Vor- und Nachnamen suchen, wenn es um eine Person geht.
 - **museum-digital:** durchsucht Titel, Beschreibungen und verknüpfte Personen ("Rothschild"
   findet einen Serviettenring, in dessen Titel er nicht steht). Mehrere Wörter müssen alle
   vorkommen, ein ODER gibt es nicht; gesucht wird in der eingegebenen Schreibweise, also mit

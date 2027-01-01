@@ -1,7 +1,9 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { europeanaAdapter, europeanaQuery, parseEuropeana } from "../../.claude/skills/archivsuche/ankai/adapters/europeana";
 import { PAGE_STEP, parseStaedelWork, staedelAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/staedel";
-import { parseProvenance, provenanceQuery, provenanceWikidataAdapter, wordForms } from "../../.claude/skills/archivsuche/ankai/adapters/provenienz-wikidata";
+import { lostArtAdapter, parseLostArt } from "../../.claude/skills/archivsuche/ankai/adapters/lostart";
+import { parseProveana, proveanaAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/proveana";
+import { isAnubis } from "../../.claude/skills/archivsuche/ankai/lib/fetch-page";
 import { linkOutProviders } from "../../.claude/skills/archivsuche/ankai/providers";
 import { museumDigitalAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/museum-digital";
 import { SourceUnavailable } from "../../.claude/skills/archivsuche/ankai/lib/unavailable";
@@ -229,49 +231,107 @@ describe("Städel", () => {
   });
 });
 
-describe("Proveana and Lost Art", () => {
-  it("needs every word, each in either spelling, and strips what would break the query", () => {
-    expect(wordForms('Anna "Müller"')).toEqual([["anna"], ["müller", "mueller"]]);
-    const q = provenanceQuery("Anna Müller");
-    expect(q).toContain('FILTER(CONTAINS(LCASE(STR(?l)), "anna"))');
-    expect(q).toContain('FILTER(CONTAINS(LCASE(STR(?l)), "müller") || CONTAINS(LCASE(STR(?l)), "mueller"))');
-    expect(q).toContain("wdt:P9434");
-    expect(q).toContain("wdt:P1428");
-  });
+// Invented hits in the markup of the two result pages (2026-12-31); the real pages' texts stay out of git.
+const PROVEANA_PAGE_HTML = `<html><body><div>2978 Ergebnisse</div><ul>
+<li><article data-history-node-id="1" class="search-result search-result--bookmark">
+  <div class="color-label-bar__label visually-hidden">Forschungskontext</div>
+      <div class="color-label-bar__items"><span class="color-label"><span class="visually-hidden"><div class="field field--label-hidden">NS-verfolgungsbedingt entzogenes Kulturgut</div></span></span></div></div>
+  <div class="search-result__content"><h3 class="search-result__title">
+    <a class="search-result__link" href="/de/person/beispiel-erna?term=Beispiel&amp;position=0"><span><em class="text-highlight">Beispiel</em>, Erna</span></a></h3>
+  <div class="inline"><div class="field field--label-hidden">Person</div></div>
+  <div class="field field--label-hidden">01.02.1890 - 03.04.1960</div>
+  <div class="field field--label-inline"><div class="field__label">Schlagworte</div>
+    <ul class="field__items list"><li class="field__item list__item"><a href="x">Sammler/Sammlerin</a></li><li class="field__item list__item"><a href="x">NS-Verfolgter/NS-Verfolgte</a></li></ul></div>
+  <div class="field field--label-inline"><div class="field__label">Biografische Angaben, Tätigkeit</div>
+    <div class="field__items"><div class="field__item"><div class="search-highlighting__fragment">Sammelte Porzellan in Frankfurt.</div></div></div></div>
+  </div></article></li>
+<li><article data-history-node-id="2" class="search-result">
+  <div class="search-result__content"><h3><a class="search-result__link" href="/de/ereignis/versteigerung-beispiel">Versteigerung der Sammlung Beispiel</a></h3>
+  <div class="inline"><div class="field field--label-hidden">Ereignis</div></div>
+  <div class="field field--label-hidden">1938</div></div></article></li>
+</ul></body></html>`;
 
-  it("folds the rows of one entity into one hit with links into both databases", () => {
-    const row = (extra: Record<string, string>) =>
-      Object.fromEntries(
-        Object.entries({ s: "http://www.wikidata.org/entity/Q1", sLabel: "Erna Beispiel", sDescription: "Sammlerin", born: "1890-01-01T00:00:00Z", ...extra }).map(([k, v]) => [k, { value: v }]),
-      );
-    const [hit] = parseProvenance([row({ pv: "act1", typeLabel: "Mensch" }), row({ la: "42", typeLabel: "Mensch" })]);
-    expect(hit).toMatchObject({
-      sourceId: "Q1",
-      title: "Erna Beispiel",
-      documentType: "Mensch",
-      holdingInstitution: "Proveana, Lost Art",
-      landingUrl: "https://www.proveana.de/de/link/act1",
-      preview: "Sammlerin",
+const LOSTART_PAGE_HTML = `<html><body><div>1.358 Ergebnisse</div><ul class="search-result-list__items">
+<li class="search-result-list__item">
+<div id="result-node-1" class="search-result-item" data-result-url="/de/verlust/objekt/teekanne/4711?term=Beispiel&amp;position=0">
+<article class="teaser"><div class="teaser__image"><a href="/de/verlust/objekt/teekanne/4711"><img loading="lazy" src="/sites/default/files/teekanne.jpg?itok=x"></a></div>
+<div class="teaser__title"><div class="font-label"><div class="field field--name-field-report-type field--label-hidden">Suchmeldung</div></div>
+<h3 class="heading font-h3">  <a href="/de/verlust/objekt/teekanne/4711" class="teaser-link"><span>Teekanne mit Deckel</span></a></h3></div>
+<div class="teaser__text">
+<div class="field field--label-inline"><div class="field__label">Hersteller/Künstler:in</div><div class="field__item"><a href="x">Manufaktur Y</a></div></div>
+<div class="field field--label-inline"><div class="field__label">Objektart</div><div class="field__item"><a href="x">Porzellan</a></div></div>
+<div class="field field--label-inline"><div class="field__label">Lost Art-ID</div><div class="field__item">4711</div></div>
+</div></article></div></li></ul></body></html>`;
+
+const flaresolverr = (html: string) => ({ status: "ok", solution: { status: 200, response: html } });
+const ANUBIS = "<html><head><title>Making sure you&#39;re not a bot!</title></head><body>Anubis</body></html>";
+
+describe("Proveana", () => {
+  it("reads people, events and their fields from the result page", () => {
+    const [erna, auction] = parseProveana(PROVEANA_PAGE_HTML);
+    expect(erna).toMatchObject({
+      source: "proveana",
+      sourceId: "beispiel-erna",
+      title: "Beispiel, Erna",
+      documentType: "Person",
+      landingUrl: "https://www.proveana.de/de/person/beispiel-erna",
+      preview: "Sammelte Porzellan in Frankfurt.",
     });
-    expect(hit!.facts).toEqual([
-      { label: "Lebensdaten", value: "1890–?" },
-      { label: "Proveana", value: "https://www.proveana.de/de/link/act1" },
-      { label: "Lost Art", value: "https://www.lostart.de/de/Verlust/42" },
-      { label: "Wikidata", value: "http://www.wikidata.org/entity/Q1" },
+    expect(erna!.date).toBeUndefined();
+    expect(erna!.facts).toEqual([
+      { label: "Forschungskontext", value: "NS-verfolgungsbedingt entzogenes Kulturgut" },
+      { label: "Lebensdaten", value: "01.02.1890 - 03.04.1960" },
+      { label: "Schlagworte", value: "Sammler/Sammlerin; NS-Verfolgter/NS-Verfolgte" },
     ]);
+    expect(auction).toMatchObject({ title: "Versteigerung der Sammlung Beispiel", documentType: "Ereignis", date: "1938" });
   });
 
-  it("pages through all matches itself, with an exact count", async () => {
-    const bindings = ["Q1", "Q2", "Q3"].map((id) => ({ s: { value: `http://www.wikidata.org/entity/${id}` }, sLabel: { value: id }, pv: { value: id } }));
-    mock = installMockFetch([{ match: "query.wikidata.org", body: { results: { bindings } } }]);
-    const res = await provenanceWikidataAdapter.search({ name: "Beispiel", limit: 2, cursor: "2" }, ctx());
-    expect(res.records.map((r) => r.sourceId)).toEqual(["Q3"]);
-    expect(res).toMatchObject({ total: 3, cursor: undefined });
+  it("goes through FlareSolverr when Anubis answers, and pages with start", async () => {
+    expect(isAnubis(ANUBIS)).toBe(true);
+    mock = installMockFetch([
+      { match: "www.proveana.de", body: ANUBIS, headers: { "content-type": "text/html" } },
+      { match: "localhost:8191", body: flaresolverr(PROVEANA_PAGE_HTML) },
+    ]);
+    const res = await proveanaAdapter.search({ name: "Beispiel", limit: 5, cursor: "40" }, ctx({ FLARESOLVERR_URL: "http://localhost:8191/v1" }));
+    expect(new URL(mock.calls[0]!.url).searchParams.get("start")).toBe("40");
+    expect(res).toMatchObject({ total: 2978, cursor: "42", route: "FlareSolverr" });
   });
 
-  it("links the full searches of both databases for the browser", () => {
+  it("takes a wall FlareSolverr does not pass for a refusal, never for no hits", async () => {
+    mock = installMockFetch([
+      { match: "www.proveana.de", body: ANUBIS, headers: { "content-type": "text/html" } },
+      { match: "localhost:8191", body: flaresolverr(ANUBIS) },
+    ]);
+    const err = await proveanaAdapter.search({ name: "Beispiel", limit: 5 }, ctx({ FLARESOLVERR_URL: "http://localhost:8191/v1" })).catch((e) => e);
+    expect(err).toBeInstanceOf(SourceUnavailable);
+    expect(err.state).toBe("unreachable");
+  });
+});
+
+describe("Lost Art", () => {
+  it("reads a report with its kind, maker, object type and id", async () => {
+    mock = installMockFetch([
+      { match: "www.lostart.de", body: ANUBIS, headers: { "content-type": "text/html" } },
+      { match: "localhost:8191", body: flaresolverr(LOSTART_PAGE_HTML) },
+    ]);
+    const res = await lostArtAdapter.search({ name: "Beispiel", limit: 5 }, ctx({ FLARESOLVERR_URL: "http://localhost:8191/v1" }));
+    expect(res.total).toBe(1358);
+    expect(res.records[0]).toEqual(parseLostArt(LOSTART_PAGE_HTML)[0]);
+    expect(res.records[0]).toMatchObject({
+      source: "lostart",
+      sourceId: "4711",
+      title: "Teekanne mit Deckel",
+      documentType: "Suchmeldung, Porzellan",
+      reference: "Lost Art-ID 4711",
+      landingUrl: "https://www.lostart.de/de/verlust/objekt/teekanne/4711",
+      facts: [{ label: "Hersteller/Künstler:in", value: "Manufaktur Y" }],
+      image: { url: "https://www.lostart.de/sites/default/files/teekanne.jpg?itok=x" },
+    });
+  });
+
+  it("keeps the full searches as links for the browser", () => {
     const links = linkOutProviders.flatMap((b) => b.build({ name: "Erna Beispiel", limit: 5 }));
-    expect(links.find((l) => l.source === "lostart")!.url).toBe("https://www.lostart.de/de/suche?term=Erna+Beispiel");
-    expect(links.find((l) => l.source === "proveana")!.url).toBe("https://www.proveana.de/de/suche?term=Erna+Beispiel");
+    expect(links.find((l) => l.source === "lostart-suche")!.url).toBe("https://www.lostart.de/de/suche?term=Erna+Beispiel");
+    expect(links.find((l) => l.source === "proveana-suche")!.url).toBe("https://www.proveana.de/de/suche?term=Erna+Beispiel");
   });
 });
