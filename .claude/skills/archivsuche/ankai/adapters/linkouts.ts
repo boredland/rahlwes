@@ -161,6 +161,22 @@ export const linkOutBuilders: LinkOutBuilder[] = [
     },
   },
   {
+    id: "compgen-alle",
+    label: "CompGen, alle Erfassungsprojekte",
+    build(q: PersonQuery): LinkOut[] {
+      const surname = q.name?.includes(",") ? q.name.split(",")[0]!.trim() : q.name?.trim().split(/\s+/).at(-1);
+      if (!surname) return [];
+      return [
+        {
+          source: "compgen-alle",
+          label: "CompGen, alle Erfassungsprojekte (u. a. Juden- und Dissidentenregister Westfalen, Jüdisches Adressbuch Berlin)",
+          url: `https://des.genealogy.net/search/allProjects?lastname=${encodeURIComponent(surname)}`,
+          note: "Sucht nur den Nachnamen; die Quelle `verlustlisten` durchsucht davon die Verlustlisten des Ersten Weltkriegs.",
+        },
+      ];
+    },
+  },
+  {
     id: "nara-nsdap",
     label: "NARA (NSDAP)",
     build(q: PersonQuery): LinkOut[] {

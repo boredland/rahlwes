@@ -282,7 +282,7 @@ The archive search runs locally, in the `archivsuche` skill
 (`.claude/skills/archivsuche/`), on the machine of whoever asks: the bot or a terminal. It
 searches the archives that matter for research in the name of victims of National
 Socialism — EHRI, Arolsen, Kalliope, the Shoah-Memorial Frankfurt, the Jüdisches Museum
-collection, Arcinsys (Hessen; Niedersachsen with Bremen; Schleswig-Holstein with Mecklenburg-Vorpommern), APERTUS (Rheinland-Pfalz), the Landesarchiv Saarland's denazification files, the Bundesarchiv's finding aids on the Nazi era, LAGIS (Hessen), Epidat (Jewish gravestones), the Frankfurter Personenlexikon, Oorlogsbronnen and Open Archives (Netherlands), refugees in Switzerland, the Österreichisches Staatsarchiv, the US Holocaust Memorial Museum, holocaust.cz (Theresienstadt), Yad Vashem and the Bundesarchiv Gedenkbuch — and collections (see
+collection, Arcinsys (Hessen; Niedersachsen with Bremen; Schleswig-Holstein with Mecklenburg-Vorpommern), APERTUS (Rheinland-Pfalz), the Landesarchiv Saarland's denazification files, the Bundesarchiv's finding aids on the Nazi era, LAGIS (Hessen), Epidat (Jewish gravestones), the Frankfurter Personenlexikon, Oorlogsbronnen and Open Archives (Netherlands), the German casualty lists of 1914-1919 (CompGen), refugees in Switzerland, the Österreichisches Staatsarchiv, the US Holocaust Memorial Museum, holocaust.cz (Theresienstadt), Yad Vashem and the Bundesarchiv Gedenkbuch — and collections (see
 *Collections* below), with deep links to Matricula, the Frankfurt museum libraries'
 catalogue and NARA.
 
@@ -368,6 +368,11 @@ are kept, later ones are about people who may be alive. Geneva's register is a P
 
 The US Holocaust Memorial Museum (`ushmm`) is its Blacklight catalogue as JSON (`/search/catalog.json?q=`, one entry at `/search/catalog/<id>.json`).
 The entry carries the whole text of transcripts and finding aids, which `seite` searches for the name. It treats ü, ue and u alike. Paging is by page number.
+
+The casualty lists (`verlustlisten`) are CompGen's data entry system (`des.genealogy.net/eingabe-verlustlisten/search`, HTML, 50 a page). Every form field
+has to be in the address, empty ones too, or the bare form comes back without an error. Whole words are compared, "Müller" and "Mueller" apart and
+"Friedrich" without "Friedr.", so each form is one request, twelve at most, and their lists are paged through one after the other. The whole data set is also CC0 on Zenodo
+(10.5281/zenodo.18330751) should the site ever fail.
 
 The Gazette (`gazette`) is its open feed (`/all-notices/notice/data.json?text=`, Open Government Licence, personal data excepted). `robots.txt`
 asks for ten seconds between requests, so the adapter queues them, one per spelling, four at most; it also repeats a 503 once. Joined with `OR` the

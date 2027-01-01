@@ -17,6 +17,7 @@ import { HOLDINGS, refreshBundesarchiv } from "../../.claude/skills/archivsuche/
 import { oorlogsbronnenAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/oorlogsbronnen";
 import { zeitungenAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/zeitungen";
 import { gazetteAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/gazette";
+import { verlustlistenAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/verlustlisten";
 import { hebisAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/hebis";
 import { ushmmAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/ushmm";
 import { openarchievenAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/openarchieven";
@@ -501,6 +502,21 @@ d("Open Archives", () => {
     const card = await readEntryPage("https://www.openarchieven.nl/hga:75149AB1-63B0-426B-B06B-34A743362ACA/de", ctx());
     expect(card.text).toContain("Erich Kurt Oppenheimer (verzeichnete Person); geboren: 27.04.1925 Frankfurt");
     expect((await openarchievenAdapter.search({ name: "Xqzvwrtpl", limit: 5 }, ctx())).total).toBe(0);
+  });
+});
+
+d("Verlustlisten", () => {
+  it("still finds the Oppenheimers of Frankfurt and abbreviated names, pages over the site's pages, and reads an entry", async () => {
+    const local = await verlustlistenAdapter.search({ name: "Oppenheimer", limit: 20, place: "Frankfurt" }, ctx());
+    expect(local.total!).toBeGreaterThan(7);
+    const emanuel = local.records.find((r) => r.personName === "Oppenheimer, Emanuel")!;
+    expect(emanuel.facts).toContainEqual({ label: "Meldung", value: "tot" });
+    expect((await readEntryPage(emanuel.landingUrl, ctx())).text).toMatch(/1\. Garde-Reserve-Regiment[\s\S]*files\.genealogy\.net\/verlustlisten\/\d+\.jpeg[\s\S]*UUID/);
+    expect((await verlustlistenAdapter.search({ name: "Friedrich Oppenheimer", limit: 5 }, ctx())).note).toMatch(/Friedr Oppenheimer: [1-9]/);
+    const first = await verlustlistenAdapter.search({ name: "Oppenheimer", limit: 60 }, ctx());
+    const second = await verlustlistenAdapter.search({ name: "Oppenheimer", limit: 60, cursor: first.cursor }, ctx());
+    expect(new Set([...first.records, ...second.records].map((r) => r.sourceId)).size).toBe(120);
+    expect((await verlustlistenAdapter.search({ name: "Xqzvwrtpl", limit: 5 }, ctx())).total).toBe(0);
   });
 });
 
