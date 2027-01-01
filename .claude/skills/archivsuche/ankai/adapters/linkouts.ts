@@ -145,6 +145,22 @@ export const linkOutBuilders: LinkOutBuilder[] = [
     },
   },
   {
+    // Its `robots.txt` bars the name search, and the form takes no name from the address.
+    id: "ushmm-namen",
+    label: "US Holocaust Memorial Museum (Namen)",
+    build(q: PersonQuery): LinkOut[] {
+      if (!q.name) return [];
+      return [
+        {
+          source: "ushmm-namen",
+          label: "US Holocaust Memorial Museum, Namensdatenbank (Überlebende und Opfer, aus Listen)",
+          url: "https://www.ushmm.org/remember/resources-holocaust-survivors-victims/database-of-holocaust-survivor-and-victim-names",
+          note: "Namen dort selbst eingeben; die Quelle `ushmm` durchsucht nur die Sammlungen.",
+        },
+      ];
+    },
+  },
+  {
     id: "nara-nsdap",
     label: "NARA (NSDAP)",
     build(q: PersonQuery): LinkOut[] {

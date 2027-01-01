@@ -17,6 +17,7 @@ import { HOLDINGS, refreshBundesarchiv } from "../../.claude/skills/archivsuche/
 import { oorlogsbronnenAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/oorlogsbronnen";
 import { zeitungenAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/zeitungen";
 import { hebisAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/hebis";
+import { ushmmAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/ushmm";
 import { oestaAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/oesta";
 import { holocaustCzAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/holocaust-cz";
 import { schweizAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/schweiz";
@@ -468,6 +469,20 @@ d("Hessian newspapers", () => {
     const page = await readEntryPage(all.records[0]!.landingUrl, ctx(), "Oppenheimer");
     expect(page.passages!.length).toBeGreaterThan(0);
     expect((await hebisAdapter.search({ name: "Xqzvwrtpl", limit: 5 }, ctx())).total).toBe(0);
+  });
+});
+
+d("US Holocaust Memorial Museum", () => {
+  it("still finds a family's papers, pages on and gives the story and a transcript", async () => {
+    const first = await ushmmAdapter.search({ name: "Oppenheimer Frankfurt", limit: 10 }, ctx());
+    expect(first.total!).toBeGreaterThan(150);
+    expect(first.records.map((r) => r.sourceId)).toContain("irn627046");
+    const second = await ushmmAdapter.search({ name: "Oppenheimer Frankfurt", limit: 10, cursor: first.cursor }, ctx());
+    expect(second.records.some((r) => first.records.some((f) => f.sourceId === r.sourceId))).toBe(false);
+    expect((await readEntryPage("https://collections.ushmm.org/search/catalog/irn627046", ctx())).text).toMatch(/clothing business and lived in Frankfurt/);
+    const interview = await readEntryPage("https://collections.ushmm.org/search/catalog/irn507711", ctx(), "Oppenheimer");
+    expect(interview.text).toContain("Abschrift oder Findmittel:");
+    expect((await ushmmAdapter.search({ name: "Xqzvwrtpl", limit: 5 }, ctx())).total).toBe(0);
   });
 });
 
