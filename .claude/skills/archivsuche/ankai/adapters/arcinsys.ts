@@ -5,7 +5,7 @@ import { SourceUnavailable } from "../lib/unavailable.ts";
 import type { AdapterResult, ArchiveAdapter, ArchiveRecord, Ctx, PersonQuery } from "../types.ts";
 
 /**
- * Arcinsys (Hessen), queried the way its own result page does (captured 2026-12-19):
+ * Arcinsys, queried the way its own result page does (captured 2026-12-19):
  *
  * 1. GET simpleSearch_search.action?filter.searchTerm=… redirects to
  *    search_showSearchResult.action?executionId=… and sets JSESSIONID. Without hits it
@@ -18,8 +18,15 @@ import type { AdapterResult, ArchiveAdapter, ArchiveRecord, Ctx, PersonQuery } f
  *
  * Until then this went through the fetch-proxy's headless browser and parsed the rendered
  * table, which only ever showed the first page.
+ *
+ * Hessen and Niedersachsen (with Bremen) run the same software on separate servers with
+ * separate holdings, so each is a source of its own.
  */
-const ORIGIN = "https://arcinsys.hessen.de";
+interface ArcinsysSite {
+  id: string;
+  label: string;
+  origin: string;
+}
 const COLUMNS = [
   "columnKeyItemType",
   "columnKeySignatur",
@@ -38,9 +45,9 @@ interface ArcinsysRow {
   columnKeyItemType?: { imgAlt?: string };
 }
 
-export const arcinsysAdapter: ArchiveAdapter = {
-  id: "arcinsys",
-  label: "Arcinsys (HE)",
+const createArcinsysAdapter = ({ id: source, label, origin }: ArcinsysSite): ArchiveAdapter => ({
+  id: source,
+  label,
   role: "records",
 
   async search(q: PersonQuery, ctx: Ctx): Promise<AdapterResult> {
@@ -48,7 +55,7 @@ export const arcinsysAdapter: ArchiveAdapter = {
     if (!term) return { records: [] };
     const web = new WebSession(ctx, "Arcinsys", { proxyUsable: false });
 
-    const start = new URL(`${ORIGIN}/arcinsys/simpleSearch_search.action`);
+    const start = new URL(`${origin}/arcinsys/simpleSearch_search.action`);
     start.searchParams.set("filter.searchTerm", term);
     start.searchParams.set("filter.selectedSearchArea", "ALL_ARCHIVES");
     const page = await web.fetch(start.toString());
@@ -62,7 +69,7 @@ export const arcinsysAdapter: ArchiveAdapter = {
     const csrf = /name="_csrf" content="([^"]+)"/.exec(page.text)?.[1];
     if (!csrf) throw new SourceUnavailable("unreachable", "Arcinsys result page has no _csrf token (layout changed?)");
 
-    const tree = await web.fetch(`${ORIGIN}/arcinsys/search_getFacetTreeJson.action?executionId=${executionId}&id=`);
+    const tree = await web.fetch(`${origin}/arcinsys/search_getFacetTreeJson.action?executionId=${executionId}&id=`);
     const root = parseJson<{ id?: string }[]>(tree.text)?.[0]?.id;
     if (!root) throw new SourceUnavailable("unreachable", "Arcinsys result tree has no root node");
 
@@ -76,7 +83,7 @@ export const arcinsysAdapter: ArchiveAdapter = {
       search: { value: "", regex: false },
       selectedRowIdsPerPage: [],
     };
-    const rows = await web.fetch(`${ORIGIN}/arcinsys/search_doSearch.action?executionId=${executionId}&nodeId=${root}`, {
+    const rows = await web.fetch(`${origin}/arcinsys/search_doSearch.action?executionId=${executionId}&nodeId=${root}`, {
       method: "POST",
       body: new URLSearchParams({ tableStateJson: JSON.stringify(state), _csrf: csrf }).toString(),
       headers: { "content-type": "application/x-www-form-urlencoded; charset=UTF-8", "x-requested-with": "XMLHttpRequest" },
@@ -86,7 +93,7 @@ export const arcinsysAdapter: ArchiveAdapter = {
       throw new SourceUnavailable("unreachable", `Arcinsys result rows: HTTP ${rows.status}, no JSON list`);
     }
 
-    const records = data.data.filter((r) => r.DT_RowId).map(toRecord);
+    const records = data.data.filter((r) => r.DT_RowId).map((row) => toRecord(row, source, origin));
     const total = data.recordsTotal ?? records.length;
     const next = offset + records.length;
     return { records, total, cursor: records.length && next < total ? String(next) : undefined, route: web.route };
@@ -94,12 +101,25 @@ export const arcinsysAdapter: ArchiveAdapter = {
 
   async getRecord(id: string, ctx: Ctx): Promise<ArchiveRecord | null> {
     const detailId = /^[a-z]/.test(id) ? id : `v${id}`;
-    const url = `${ORIGIN}/arcinsys/detailAction?detailid=${detailId}`;
+    const url = `${origin}/arcinsys/detailAction?detailid=${detailId}`;
     const page = await new WebSession(ctx, "Arcinsys", { proxyUsable: false }).fetch(url);
     if (page.status !== 200) return null;
-    return parseArcinsysDetail(page.text, url, id);
+    const record = parseArcinsysDetail(page.text, url, id);
+    return record && { ...record, source };
   },
-};
+});
+
+export const arcinsysAdapter = createArcinsysAdapter({
+  id: "arcinsys",
+  label: "Arcinsys (HE)",
+  origin: "https://arcinsys.hessen.de",
+});
+
+export const arcinsysNiAdapter = createArcinsysAdapter({
+  id: "arcinsys-ni",
+  label: "Arcinsys (NI, HB)",
+  origin: "https://www.arcinsys.niedersachsen.de",
+});
 
 function parseJson<T>(text: string): T | null {
   try {
@@ -116,13 +136,13 @@ function looksLikePersonName(text: string): boolean {
   return /^[^,]+,\s+\S/.test(text) && !/\d{4}/.test(text);
 }
 
-function toRecord(row: ArcinsysRow): ArchiveRecord {
+function toRecord(row: ArcinsysRow, source: string, origin: string): ArchiveRecord {
   const id = row.DT_RowId!;
   const signature = clean(row.columnKeySignatur);
   const title = clean(row.columnKeyBezeichnung);
   const laufzeit = clean(row.columnKeyLaufzeit);
   return {
-    source: "arcinsys",
+    source,
     sourceId: id,
     title: title || signature || undefined,
     personName: looksLikePersonName(title) ? title : undefined,
@@ -132,7 +152,7 @@ function toRecord(row: ArcinsysRow): ArchiveRecord {
     // A signature starts with the holding archive's short name ("HHStAW, 518, 1234").
     holdingInstitution: signature.split(",")[0]?.trim() || undefined,
     // `detailAction?detailid=` is the permalink for every kind of row (v, g, b …).
-    landingUrl: `${ORIGIN}/arcinsys/detailAction?detailid=${id}`,
+    landingUrl: `${origin}/arcinsys/detailAction?detailid=${id}`,
     preview: [signature, laufzeit].filter(Boolean).join(" · ") || undefined,
     accessNote: laufzeit ? `Laufzeit: ${laufzeit}` : undefined,
   };

@@ -1,4 +1,5 @@
-import { arcinsysAdapter } from './adapters/arcinsys.ts'
+import { apertusAdapter } from './adapters/apertus.ts'
+import { arcinsysAdapter, arcinsysNiAdapter } from './adapters/arcinsys.ts'
 import { arolsenAdapter } from './adapters/arolsen.ts'
 import { ehriAdapter } from './adapters/ehri.ts'
 import { jmfCollectionAdapter } from './adapters/jmf-collection.ts'
@@ -14,6 +15,7 @@ import { museumDigitalAdapter } from './adapters/museum-digital.ts'
 import { europeanaAdapter } from './adapters/europeana.ts'
 import { staedelAdapter } from './adapters/staedel.ts'
 import { makAdapter } from './adapters/mak.ts'
+import { ubffmAdapter } from './adapters/ubffm.ts'
 import { proveanaAdapter } from './adapters/proveana.ts'
 import { lostArtAdapter } from './adapters/lostart.ts'
 import { nsdapKarteiAdapter } from './adapters/nsdap-kartei.ts'
@@ -35,6 +37,8 @@ import type { ArchiveAdapter, ProviderInfo } from './types.ts'
 export const recordProviders: ArchiveAdapter[] = [
   ehriAdapter,
   arcinsysAdapter,
+  arcinsysNiAdapter,
+  apertusAdapter,
   gedenkbuchAdapter,
   shoahFrankfurtAdapter,
   yadVashemAdapter,
@@ -48,6 +52,7 @@ export const recordProviders: ArchiveAdapter[] = [
   imjAdapter,
   staedelAdapter,
   makAdapter,
+  ubffmAdapter,
   proveanaAdapter,
   lostArtAdapter,
   museumDigitalAdapter,

@@ -16,6 +16,7 @@ import { loadFromCommonCrawl } from './ankai/lib/hmf-commoncrawl.ts'
 import { isCoin, loadedIds, loadHmfPages } from './ankai/lib/hmf-load.ts'
 import { loadManuscript } from './ankai/lib/hmf-reiffenstein.ts'
 import { waybackSnapshots } from './ankai/lib/wayback.ts'
+import { readEntryPage } from './ankai/lib/entry-page.ts'
 import { EXPORT_LIMIT, queryGedenkbuch } from './ankai/adapters/gedenkbuch.ts'
 
 export const DEFAULT_DATA_DIR = join(homedir(), '.orca/bots/rahlbot/archivsuche')
@@ -116,6 +117,11 @@ export async function rebuildHmfDetails(env = environment()) {
   const open = openObjects((await loadHmfIndex(env.dataDir)).objects, env.dataDir)
   writeFileSync(join(env.dataDir, 'hmf-offen.json'), JSON.stringify(open))
   return { details: Object.keys(index.objects).length, unreadable, open: open.length }
+}
+
+/** One entry page of Proveana, Lost Art or the UB Frankfurt, read because its hit is of interest. */
+export function entryPage(address, name, env = environment()) {
+  return readEntryPage(address, { env, signal: AbortSignal.timeout(90_000) }, name)
 }
 
 /** Wayback Machine snapshots of one address, oldest first. */

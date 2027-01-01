@@ -1,6 +1,6 @@
 ---
 name: archivsuche
-description: "Durchsucht Archive und Sammlungen lokal (EHRI, Arcinsys, Bundesarchiv Gedenkbuch, Shoah-Memorial Frankfurt, Yad Vashem, Jüdisches Museum Frankfurt, Kalliope, Arolsen; Historisches Museum Frankfurt, DigiBaeck/Leo Baeck Institute, National Library of Israel mit hebräischer Suche, Israel Museum Jerusalem, Städel Museum mit Provenienz, Museum Angewandte Kunst mit Zugang, Proveana, Lost Art, museum-digital mit über 1.200 Museen, Europeana, Internet Archive) nach einer Person, Familie oder einem Begriff und gibt Treffer mit Links aus. Trigger: Archivsuche, Archivrecherche, Quellen suchen, in den Archiven nachsehen, Findmittel zu einer Person, Gedenkbuch, Arolsen, Yad Vashem, Sammlung durchsuchen, Sammlungen, Museum, Objekt, Foto, Bibliothek, DigiBaeck, Leo Baeck, Nationalbibliothek Israel, hebräisch, Israel Museum, Städel, Museum Angewandte Kunst, MAK, Provenienz, Proveana, Lost Art, NS-Raubgut, museum-digital, Europeana, Museumssammlungen, Internet Archive, Wayback; English: archive search, search the archives for a person, search museum collections."
+description: "Durchsucht Archive und Sammlungen lokal (EHRI, Arcinsys Hessen und Niedersachsen/Bremen, APERTUS Rheinland-Pfalz, Bundesarchiv Gedenkbuch, Shoah-Memorial Frankfurt, Yad Vashem, Jüdisches Museum Frankfurt, Kalliope, Arolsen; Historisches Museum Frankfurt, DigiBaeck/Leo Baeck Institute, National Library of Israel mit hebräischer Suche, Israel Museum Jerusalem, Städel Museum mit Provenienz, Museum Angewandte Kunst mit Zugang, UB Frankfurt mit Compact Memory, Proveana, Lost Art, museum-digital mit über 1.200 Museen, Europeana, Internet Archive) nach einer Person, Familie oder einem Begriff und gibt Treffer mit Links aus. Trigger: Archivsuche, Archivrecherche, Quellen suchen, in den Archiven nachsehen, Findmittel zu einer Person, Gedenkbuch, Arolsen, Yad Vashem, Landesarchiv, Niedersachsen, Rheinland-Pfalz, Koblenz, Speyer, Auswanderer, Entnazifizierung Saarland, Sammlung durchsuchen, Sammlungen, Museum, Objekt, Foto, Bibliothek, DigiBaeck, Leo Baeck, Nationalbibliothek Israel, hebräisch, Israel Museum, Städel, Museum Angewandte Kunst, MAK, UB Frankfurt, Compact Memory, jüdische Zeitschriften, Provenienz, Proveana, Lost Art, NS-Raubgut, museum-digital, Europeana, Museumssammlungen, Internet Archive, Wayback; English: archive search, search the archives for a person, search museum collections."
 ---
 
 # Archivsuche und Sammlungen
@@ -80,6 +80,8 @@ suchen trotzdem.
 | --- | --- |
 | `ehri` | EHRI Portal |
 | `arcinsys` | Arcinsys (Hessen) |
+| `arcinsys-ni` | Arcinsys (Niedersachsen und Bremen): Landesarchiv, Kommunal- und Universitätsarchive |
+| `apertus` | APERTUS (Rheinland-Pfalz): Landeshauptarchiv Koblenz, Landesarchiv Speyer, Personenstandsarchiv, Stadtarchiv Neuwied, mit Auswandererdatenbank |
 | `gedenkbuch` | Bundesarchiv Gedenkbuch (live; antwortet es nicht, die lokale Kopie) |
 | `shoah-ffm` | Shoah-Memorial Frankfurt |
 | `yadvashem` | Yad Vashem, Shoah Names |
@@ -92,6 +94,7 @@ suchen trotzdem.
 | `imj` | Israel Museum, Jerusalem: Sammlung (über FlareSolverr; nur Titel und Link) |
 | `staedel` | Städel Museum, Frankfurt: Digitale Sammlung, mit Erwerbung und Provenienz je Werk |
 | `mak` | Museum Angewandte Kunst, Frankfurt: Sammlung digital, mit Zugang (Art, Datum, von wem) je Objekt |
+| `ubffm` | UB Frankfurt, Digitale Sammlungen: Compact Memory (jüdische Periodika 1806–1938), Judaica Frankfurt, Sammlung Freimann, Porträtsammlung Manskopf, Frankfurter Zeitungen und Adressbücher u. a., im Volltext (über FlareSolverr) |
 | `proveana` | Proveana: Personen, Körperschaften, Sammlungen, Ereignisse, Archivalien und Objekte der Provenienzforschung (über FlareSolverr) |
 | `lostart` | Lost Art-Datenbank: Such- und Fundmeldungen zu NS-Raubgut und kriegsbedingt verlagertem Kulturgut (über FlareSolverr) |
 | `museum-digital` | museum-digital: über 1.200 Museen, darunter 41 in Hessen (in Frankfurt u. a. Goethe-Museum, Dommuseum, Norbert Wollheim Memorial, Sammlungen der Goethe-Universität) |
@@ -156,9 +159,10 @@ Suchen, die regelmäßig wiederholt werden sollen, speichert der Skill
 - **Proveana und Lost Art** (Deutsches Zentrum Kulturgutverluste) haben keine Schnittstelle
   und stehen hinter einer Bot-Sperre (Anubis), die jeder Browser löst. Die Archivsuche liest
   deshalb die Ergebnisseite durch den Browser von FlareSolverr: eine Anfrage je Datenbank und
-  Suche, keine Detailseiten, also die Suche, die Ann-Kathrin selbst machen würde (Entscheidung
-  des Owners, 2026-12-31). Nicht mehr daraus machen: keine Schleifen über viele Namen, kein
-  Blättern durch alle Seiten, keine Detailseiten in Serie. Läuft FlareSolverr nicht oder lässt die
+  Suche, also die Suche, die Ann-Kathrin selbst machen würde (Entscheidung des Owners,
+  2026-12-31). Einen einzelnen Eintrag, der interessiert, liest `seite` (siehe unten). Nicht
+  mehr daraus machen: keine Schleifen über viele Namen, kein Blättern durch alle Seiten, keine
+  Einträge in Serie. Läuft FlareSolverr nicht oder lässt die
   Sperre nicht durch, heißt die Quelle „NICHT ERREICHBAR“; dann helfen die Links unter „Selbst
   weitersuchen“, die Ann-Kathrin im Browser öffnet.
   - Proveana zeigt je Treffer Typ (Person, Körperschaft, Sammlung, Ereignis, Archivale, Literatur,
@@ -168,6 +172,42 @@ Suchen, die regelmäßig wiederholt werden sollen, speichert der Skill
     Objektart, Material und die Lost Art-ID. Sag bei jedem Treffer, welche der beiden es ist.
   - Beide suchen breit: „Budge“ bringt in Lost Art über 1.300 Meldungen, meist Objekte aus der
     Sammlung Emma Budge. Mit Vor- und Nachnamen suchen, wenn es um eine Person geht.
+- **UB Frankfurt, Digitale Sammlungen** (`ubffm`): eine Volltextsuche über alle Sammlungen der
+  UB, darunter **Compact Memory**, die jüdischen Zeitschriften und Zeitungen 1806 bis 1938
+  (Gemeindeblätter, Nachrufe, Geburtstage, Vereinsberichte). Gesucht wird im OCR-Text, also
+  auch in Texten über eine Person. Je Treffer: Sammlung, Beteiligte, Erscheinungsvermerk, wie oft
+  der Name darin vorkommt und bis zu fünf Links auf Seiten mit Treffer. Eine Bot-Sperre steht
+  davor, und die `robots.txt` der UB sperrt Such-URLs; der Owner hat am 2027-01-01 entschieden,
+  die eine Ergebnisseite trotzdem über FlareSolverr zu lesen, mit denselben Grenzen wie bei
+  Proveana. Die Gesamtsuche sortiert nach Relevanz, Porträts und Briefe stehen oft vor den
+  Zeitschriften; nur Compact Memory durchsucht der Link unter „Selbst weitersuchen“.
+- **APERTUS** (Rheinland-Pfalz) hat keine gemeinsame Rangfolge: die Treffer kommen abwechselnd aus
+  den Archiven und Arten (Verzeichnungseinheiten, Auswanderer, ganze Bestände), die ersten sind
+  also nicht die besten. Vor- und Nachname müssen beide vorkommen, aber nicht nebeneinander, und
+  die Suche dort kürzt Wortendungen: „Oppenheimer“ findet auch „Oppenheim“. Lies die Titel, bevor
+  du einen Treffer einer Person zuschreibst. Gesperrtes Archivgut steht laut Hilfeseite gar nicht
+  darin; „keine Treffer“ heißt dort also nicht, dass es keine Akte gibt. Dann beim Archiv anfragen.
+- **Saarland, Entnazifizierung:** nicht durchsuchbar von hier. Das Landesarchiv hat das Findbuch zum
+  Bestand „Staatskommissar für die politische Säuberung“ (StKpolS / B17-003) am 2026-05-22 als
+  [PDF und XML](https://www.saarland.de/landesarchiv/DE/aktuelles/aktuelle-meldungen/_functions/2026_05_22_StKpolS-Findmittel)
+  veröffentlicht; die Datei lässt sich nur im Browser laden. Erhalten sind rund 5.700 Akten von
+  vermutlich 95.000 Betroffenen: wer fehlt, war deshalb nicht unbelastet. Das Archiv nennt als
+  weitere Wege das Amtsblatt des Saarlandes und eine Anfrage nach der Personalakte.
+- **Einen Eintrag lesen (`seite`):** wenn ein Treffer aus Arcinsys, APERTUS, Proveana, Lost Art oder
+  der UB interessiert, liest
+
+  ```sh
+  node .claude/skills/archivsuche/search.mjs seite <adresse> [--name "Vorname Nachname"]
+  ```
+
+  genau diese eine Seite. Bei Arcinsys und APERTUS sind das alle Felder der Verzeichnung (bei
+  Auswanderern etwa Geburtsdatum, Wohnort, Ziel). Bei Proveana und Lost Art ist das der ganze Eintrag (Lebensdaten,
+  Beziehungen, Quellen; Beschreibung, Provenienz, Status). Bei einer UB-Seite mit Treffer
+  (`…/pageview/<nummer>` aus „Seiten mit Treffer“) ist es der OCR-Text der Seite; mit `--name`
+  nur die Stellen um den Namen. Der OCR-Text hat Lesefehler („genriette“ für „Henriette“): zitiere
+  ihn als solchen und verweise für den Wortlaut auf die Seite. Nur gezielt, für Treffer, die
+  Ann-Kathrin oder die Frage wirklich betreffen, nie in einer Schleife über alle Treffer
+  (Entscheidung des Owners, 2027-01-01).
 - **museum-digital:** durchsucht Titel, Beschreibungen und verknüpfte Personen ("Rothschild"
   findet einen Serviettenring, in dessen Titel er nicht steht). Mehrere Wörter müssen alle
   vorkommen, ein ODER gibt es nicht; gesucht wird in der eingegebenen Schreibweise, also mit

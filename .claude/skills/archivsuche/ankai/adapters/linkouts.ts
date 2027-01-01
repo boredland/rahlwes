@@ -84,6 +84,31 @@ export const linkOutBuilders: LinkOutBuilder[] = [
     },
   },
   {
+    // The archive search reads the UB's combined search (`ubffm`); Compact Memory alone and the
+    // full search with filters are kept as links for the browser.
+    id: "ubffm-suche",
+    label: "UB Frankfurt, Digitale Sammlungen",
+    build(q: PersonQuery): LinkOut[] {
+      if (!q.name) return [];
+      const term = encodeURIComponent(q.name.trim());
+      const site = "https://sammlungen.ub.uni-frankfurt.de";
+      return [
+        {
+          source: "ubffm-suche",
+          label: "Compact Memory (jüdische Periodika 1806–1938, UB Frankfurt), Volltextsuche",
+          url: `${site}/cm/search/quick?query=${term}`,
+          note: "Sucht im Volltext aller Hefte; Treffer sind Hefte und Aufsätze mit Trefferzahl.",
+        },
+        {
+          source: "ubffm-suche",
+          label: "UB Frankfurt, alle Digitalen Sammlungen (Judaica, Frankfurter Drucke, Adressbücher …)",
+          url: `${site}/search/quick?query=${term}`,
+          note: "Die ganze Suche mit Filtern, im Browser.",
+        },
+      ];
+    },
+  },
+  {
     id: "nara-nsdap",
     label: "NARA (NSDAP)",
     build(q: PersonQuery): LinkOut[] {

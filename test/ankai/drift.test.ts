@@ -6,9 +6,12 @@ import { jmfCollectionAdapter } from "../../.claude/skills/archivsuche/ankai/ada
 import { kalliopeAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/kalliope";
 import { expandNameVariants } from "../../.claude/skills/archivsuche/ankai/lib/gnd";
 import { parseArcinsysDetail } from "../../.claude/skills/archivsuche/ankai/lib/arcinsys-parse";
-import { arcinsysAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/arcinsys";
+import { apertusAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/apertus";
+import { arcinsysAdapter, arcinsysNiAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/arcinsys";
 import { museumDigitalAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/museum-digital";
 import { staedelAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/staedel";
+import { ubffmAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/ubffm";
+import { readEntryPage } from "../../.claude/skills/archivsuche/ankai/lib/entry-page";
 import { makAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/mak";
 import { proveanaAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/proveana";
 import { lostArtAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/lostart";
@@ -245,6 +248,28 @@ d("Städel search and work pages", () => {
   });
 });
 
+d("APERTUS and Arcinsys Niedersachsen", () => {
+  it("APERTUS gives different hits for two names, pages without repeats, and reads an entry", async () => {
+    const opp = await apertusAdapter.search({ name: "Oppenheimer", limit: 6 }, ctx());
+    expect(opp.total).toBeGreaterThan(100);
+    expect(opp.records).toHaveLength(6);
+    const next = await apertusAdapter.search({ name: "Oppenheimer", limit: 6, cursor: opp.cursor }, ctx());
+    const ids = [...opp.records, ...next.records].map((r) => r.sourceId);
+    expect(new Set(ids).size).toBe(12);
+    const gold = await apertusAdapter.search({ name: "Goldschmidt", limit: 2 }, ctx());
+    expect(ids).not.toContain(gold.records[0]!.sourceId);
+    expect((await readEntryPage(opp.records[0]!.landingUrl, ctx())).text.length).toBeGreaterThan(50);
+    expect((await apertusAdapter.search({ name: "Xqzvwrtpl", limit: 2 }, ctx())).total).toBe(0);
+  });
+
+  it("Arcinsys Niedersachsen gives different hits for two names and pages", async () => {
+    const opp = await arcinsysNiAdapter.search({ name: "Oppenheimer", limit: 3 }, ctx());
+    const next = await arcinsysNiAdapter.search({ name: "Oppenheimer", limit: 3, cursor: opp.cursor }, ctx());
+    const gold = await arcinsysNiAdapter.search({ name: "Goldschmidt", limit: 3 }, ctx());
+    expect(new Set([...opp.records, ...next.records, ...gold.records].map((r) => r.sourceId)).size).toBe(9);
+  });
+});
+
 d("Museum Angewandte Kunst result and object pages", () => {
   it("finds objects for two names and reads the acquisition from the object page", async () => {
     const gold = await makAdapter.search({ name: "Goldschmidt", limit: 3 }, ctx());
@@ -269,6 +294,15 @@ d("Proveana and Lost Art result pages", () => {
     const res = await proveanaAdapter.search({ name: "Budge", limit: 5 }, ctx(fs));
     expect(res.total).toBeGreaterThan(5);
     expect(res.records.some((r) => r.documentType === "Person" && r.landingUrl.includes("/de/person/"))).toBe(true);
+  });
+  it("the UB Frankfurt still lists Compact Memory with hit pages, and a hit page has OCR text", async () => {
+    const res = await ubffmAdapter.search({ name: "Goldschmidt", limit: 20 }, ctx(fs));
+    expect(res.total).toBeGreaterThan(1000);
+    const cm = res.records.find((r) => r.facts?.some((f) => f.value === "Compact Memory") && r.facts.some((f) => f.label === "Seiten mit Treffer"));
+    expect(cm).toBeDefined();
+    const first = cm!.facts!.find((f) => f.label === "Seiten mit Treffer")!.value.split(" ")[0]!;
+    const page = await readEntryPage(first, ctx(fs), "Goldschmidt");
+    expect(page.passages?.length).toBeGreaterThan(0);
   });
   it("Lost Art still lists reports with their id", async () => {
     const res = await lostArtAdapter.search({ name: "Goldschmidt", limit: 5 }, ctx(fs));

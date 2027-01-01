@@ -282,7 +282,7 @@ The archive search runs locally, in the `archivsuche` skill
 (`.claude/skills/archivsuche/`), on the machine of whoever asks: the bot or a terminal. It
 searches the archives that matter for research in the name of victims of National
 Socialism — EHRI, Arolsen, Kalliope, the Shoah-Memorial Frankfurt, the Jüdisches Museum
-collection, Arcinsys, Yad Vashem and the Bundesarchiv Gedenkbuch — and collections (see
+collection, Arcinsys (Hessen; Niedersachsen with Bremen), APERTUS (Rheinland-Pfalz), Yad Vashem and the Bundesarchiv Gedenkbuch — and collections (see
 *Collections* below), with deep links to Matricula, the Frankfurt museum libraries'
 catalogue and NARA.
 
@@ -322,7 +322,13 @@ for example.org, and nothing depends on it.
 
 Arcinsys is queried through the JSON behind its own result table
 (`search_doSearch.action`), so it pages and reports its real total; the Worker version
-parsed the first ten rendered rows.
+parsed the first ten rendered rows. Hessen (`arcinsys`) and Niedersachsen (`arcinsys-ni`) run
+the same software on separate servers, so one factory in `adapters/arcinsys.ts` makes both.
+
+APERTUS (`apertus`) is read through the two POSTs of its own result page: `queryfacet.php` for the
+counts per archive and kind, `queryOneExt.php` for the rows. It has no common ranking, so the
+adapter takes the groups in turn. It answers in ISO-8859-1 and joins words with OR unless told
+`AND`.
 
 **The Gedenkbuch, live and kept.** The Bundesarchiv Gedenkbuch is a stateful JSF app with
 no API; its one machine-readable output is the CSV export of a result list.
@@ -403,7 +409,10 @@ Library of Israel Primo), `imj` (Israel Museum, Jerusalem), `staedel` (the Städ
 search its own page calls, `/api/search?q=&lang=de&p=`, pages of 120; each work page is read for
 acquisition and provenance chain), `mak` (the Museum Angewandte Kunst's "Sammlung digital": its
 HTML search form, pages of 50, and each object page for participants, inventory number and the
-"Zugang" field, which the full text also covers), `proveana` and `lostart` (the German Lost Art Foundation's
+"Zugang" field, which the full text also covers), `ubffm` (the UB Frankfurt's Digitale Sammlungen,
+Compact Memory included: one full-text search over all collections through FlareSolverr, since a
+bot check sits in front and `robots.txt` bars `?query=`; owner's decision 2027-01-01; each hit links
+up to five pages with a hit), `proveana` and `lostart` (the German Lost Art Foundation's
 two databases; no API, an Anubis proof-of-work wall in front, so the result page is read through
 FlareSolverr, one request per search and no entry pages; `robots.txt` bars `/search`, not
 `/de/suche`; the full searches are also link-outs), `museum-digital` (the global
@@ -411,7 +420,9 @@ instance's JSON API, which holds every regional one, Hessen included; each hit's
 read in German for dating, events and picture), `europeana` (Search API, needs a free
 `EUROPEANA_KEY` from the environment or `~/.config/rahlbot/europeana.env`; without it the source is
 `not-configured`), `internetarchive` (catalogue fields, `--mediatyp`) and `ia-volltext` (OCR full
-text). Added 2026-12-31, `mak` 2027-01-01. NLI and the Israel Museum sit behind
+text). Added 2026-12-31, `mak` and `ubffm` 2027-01-01. `search.mjs seite <url>` reads one entry
+of Arcinsys, APERTUS, Proveana, Lost Art or the UB on request (`ankai/lib/entry-page.ts`); for a UB page with a hit
+that is its OCR text from `/download/fulltext/plain/<id>`, which has no bot check. NLI and the Israel Museum sit behind
 browser checks that only FlareSolverr's own browser passes (`lib/fetch-page.ts`), 10 to 20 s
 a search. NLI is searched in Latin letters OR Hebrew (`--hebraeisch`, else guessed by
 `lib/hebrew.ts` and labelled as a guess); Hebrew titles are printed as originals for the

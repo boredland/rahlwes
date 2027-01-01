@@ -528,8 +528,16 @@ the Gedenkbuch copy had never been loaded, and all of it read as "0 hits".
   (`buildHmfDetails`). Keep them when touching that merge.
 - Proveana and Lost Art sit behind Anubis and have no API. They are read through FlareSolverr as
   the search Ann-Kathrin would run herself (owner, 2026-12-31): one result page per search, no
-  entry pages, no loops over names. Their `robots.txt` bars `/search`, not the `/de/suche` used
-  here. Keep it at that scale; anything bigger needs asking the Deutsches Zentrum Kulturgutverluste.
+  loops over names. Their `robots.txt` bars `/search`, not the `/de/suche` used here. Keep it at
+  that scale; anything bigger needs asking the Deutsches Zentrum Kulturgutverluste.
+- The UB Frankfurt's Digitale Sammlungen (`ubffm`, Compact Memory included) have a bot check in front,
+  and their `robots.txt` bars every `?query=` URL. The owner decided on 2027-01-01 to read the one
+  result page anyway, under the same limits as Proveana. The OCR text of a page
+  (`/download/fulltext/plain/<id>`) has no check and is not barred.
+- Entry pages are fine at every source, but only one at a time and only for a hit that matters
+  (owner, 2027-01-01): `search.mjs seite <url>`, never fetched for every hit or in a loop. MAK, Städel and
+  museum-digital read their object pages with each search because their result lists carry almost
+  nothing; do not add that to the walled sources.
 - The Deutsche Digitale Bibliothek was removed on 2026-12-19 by the owner's decision.
 
 ## Newsletter consent is not a detail

@@ -5,7 +5,7 @@
 
 import { parseArgs } from 'node:util'
 import { readFileSync } from 'node:fs'
-import { catalog, environment, importGedenkbuch, loadGedenkbuch, loadHmfDetailPages, rebuildHmfDetails, refreshHmf, search, wayback } from './archivsuche.mjs'
+import { catalog, environment, importGedenkbuch, loadGedenkbuch, loadHmfDetailPages, rebuildHmfDetails, refreshHmf, search, wayback, entryPage } from './archivsuche.mjs'
 
 const usage = `Aufruf:
   node search.mjs --quellen                       verfügbare Quellen anzeigen
@@ -20,6 +20,10 @@ const usage = `Aufruf:
                   [--freigegeben]                nach einer Ablehnung, wenn sie mit dem Archiv geklärt ist
   node search.mjs hmf-details-lesen               schon geladene Objektseiten neu auswerten, ohne Netz
   node search.mjs wayback <adresse> [--limit 20]  Kopien einer Webseite im Internet Archive
+  node search.mjs seite <adresse> [--name "X"]    einen Eintrag lesen (Arcinsys, APERTUS, Proveana, Lost Art, UB Frankfurt):
+                                                 nur für einen Treffer, der interessiert, nie in Schleifen.
+                                                 Bei einer UB-Seite mit Treffer: der OCR-Text, mit --name
+                                                 nur die Stellen um den Namen
 
 Optionen:
   --sources ehri,arolsen   nur diese Quellen (IDs aus --quellen); ohne: alle
@@ -61,6 +65,7 @@ const { values, positionals } = parseArgs({
     muenzen: { type: 'boolean' },
     wayback: { type: 'boolean' },
     freigegeben: { type: 'boolean' },
+    name: { type: 'string' },
     help: { type: 'boolean', short: 'h' },
   },
 })
@@ -141,6 +146,34 @@ if (positionals[0] === 'hmf-details-laden') {
 if (positionals[0] === 'hmf-details-lesen') {
   const r = await rebuildHmfDetails(env)
   console.log(`Angaben zu ${r.details} Objekten durchsuchbar, ${r.open} Nicht-Münzen offen (hmf-offen.json).${r.unreadable.length ? ` Nicht lesbar: ${r.unreadable.join(', ')}` : ''}`)
+  process.exit(0)
+}
+
+if (positionals[0] === 'seite') {
+  const address = positionals[1]
+  if (!address || positionals.length > 2) {
+    console.error('seite braucht genau eine Adresse: einen Eintrag, der interessiert.')
+    process.exit(2)
+  }
+  let page
+  try {
+    page = await entryPage(address, values.name, env)
+  } catch (error) {
+    console.error(error instanceof Error ? error.message : String(error))
+    process.exit(1)
+  }
+  if (values.json) console.log(JSON.stringify(page, null, 2))
+  else {
+    console.log(`# ${page.title ?? 'Eintrag'}\n\n${page.url}${page.route === 'FlareSolverr' ? ' (über FlareSolverr)' : ''}\n`)
+    if (page.passages?.length) {
+      console.log(`## Stellen mit „${values.name}“ (OCR-Text, mit Lesefehlern)\n`)
+      for (const p of page.passages) console.log(`> ${p}\n`)
+    } else {
+      if (page.passages) console.log(`„${values.name}“ steht nicht wörtlich im OCR-Text; hier die ganze Seite (Lesefehler möglich).\n`)
+      console.log(page.text)
+      if (page.truncated) console.log('\n(gekürzt)')
+    }
+  }
   process.exit(0)
 }
 

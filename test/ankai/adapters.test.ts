@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { arcinsysAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/arcinsys";
+import { arcinsysAdapter, arcinsysNiAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/arcinsys";
 import { arolsenAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/arolsen";
 import { ehriAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/ehri";
 import { kalliopeAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/kalliope";
@@ -294,6 +294,16 @@ describe("Arcinsys adapter (its own JSON result table)", () => {
       landingUrl: "https://arcinsys.hessen.de/arcinsys/detailAction?detailid=v11467028",
     });
     expect(res.records[1]!.personName).toBeUndefined(); // an institution, not "Surname, Given"
+  });
+
+  it("asks Niedersachsen on its own server and marks the hits as its own", async () => {
+    mock = installMockFetch(routes({ recordsTotal: 1, data: [{ DT_RowId: "v1", columnKeySignatur: "NLA HA, X 1, Nr. 2", columnKeyBezeichnung: "Beispiel, Erna" }] }));
+    const res = await arcinsysNiAdapter.search({ name: "Beispiel", limit: 2 }, ctx());
+    expect(mock.calls.every((c) => c.url.startsWith("https://www.arcinsys.niedersachsen.de/"))).toBe(true);
+    expect(res.records[0]).toMatchObject({
+      source: "arcinsys-ni",
+      landingUrl: "https://www.arcinsys.niedersachsen.de/arcinsys/detailAction?detailid=v1",
+    });
   });
 
   it("answers no hits when Arcinsys returns to the form with its message, unreachable otherwise", async () => {

@@ -430,4 +430,12 @@ describe("Lost Art", () => {
     expect(links.find((l) => l.source === "lostart-suche")!.url).toBe("https://www.lostart.de/de/suche?term=Erna+Beispiel");
     expect(links.find((l) => l.source === "proveana-suche")!.url).toBe("https://www.proveana.de/de/suche?term=Erna+Beispiel");
   });
+
+  it("links Compact Memory and the UB Frankfurt's collections, umlauts encoded", () => {
+    const links = linkOutProviders.flatMap((b) => b.build({ name: "Erna Müller", limit: 5 })).filter((l) => l.source === "ubffm-suche");
+    expect(links.map((l) => l.url)).toEqual([
+      "https://sammlungen.ub.uni-frankfurt.de/cm/search/quick?query=Erna%20M%C3%BCller",
+      "https://sammlungen.ub.uni-frankfurt.de/search/quick?query=Erna%20M%C3%BCller",
+    ]);
+  });
 });

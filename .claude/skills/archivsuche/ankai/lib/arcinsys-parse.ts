@@ -62,7 +62,7 @@ export function roleHintFromContext(context: string): ArchiveRecord["role"] {
   return "unknown";
 }
 
-function firstTitle(html: string): string | undefined {
+export function firstTitle(html: string): string | undefined {
   const m = /<title>([^<]*)<\/title>/i.exec(html);
   if (!m) return undefined;
   const t = decodeEntities(m[1]!).replace(/\u00a0/g, " ").trim();
@@ -73,11 +73,11 @@ function firstTitle(html: string): string | undefined {
  * Flatten label→value pairs. Each data row renders the label twice (desktop + mobile) then
  * the value(s); we dedupe the label and join multi-line values.
  */
-function extractFields(html: string): Record<string, string> {
+export function extractFields(html: string): Record<string, string> {
   const fields: Record<string, string> = {};
   const rowRe = /row mb-3 mb-sm-2([\s\S]*?)(?=row mb-3 mb-sm-2|dataBlock|<\/main|<footer|$)/g;
   for (const row of html.matchAll(rowRe)) {
-    const texts = [...row[1]!.matchAll(/>([^<]{1,200})</g)]
+    const texts = [...row[1]!.matchAll(/>([^<]+)</g)]
       .map((m) => decodeEntities(m[1]!).replace(/\u00a0/g, " ").trim())
       .filter((t) => t.length > 0);
     if (texts.length < 2) continue;
