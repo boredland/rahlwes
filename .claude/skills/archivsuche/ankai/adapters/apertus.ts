@@ -1,4 +1,5 @@
 import { USER_AGENT } from "../lib/http.ts";
+import { takeTurns } from "../lib/take-turns.ts";
 import { decodeEntities } from "../lib/xml.ts";
 import type { AdapterResult, ArchiveAdapter, ArchiveRecord, Ctx, PersonQuery } from "../types.ts";
 
@@ -65,23 +66,6 @@ export function parseBuckets(html: string): Bucket[] {
     throw new Error("APERTUS: Trefferübersicht ohne Zahlen (Aufbau geändert?)");
   }
   return buckets.sort((a, b) => KINDS.indexOf(a.kind) - KINDS.indexOf(b.kind));
-}
-
-/**
- * The hits come per archive and kind, without a common ranking. Taking them in turn keeps
- * Speyer and the emigrants visible behind thousands of hits from Koblenz. Returns the bucket
- * index of each position in [offset, offset + limit) and its rank within that bucket.
- */
-export function takeTurns(counts: number[], offset: number, limit: number): { bucket: number; index: number }[] {
-  const out: { bucket: number; index: number }[] = [];
-  let position = 0;
-  for (let index = 0; out.length < limit && counts.some((c) => c > index); index++) {
-    for (let bucket = 0; bucket < counts.length && out.length < limit; bucket++) {
-      if (counts[bucket]! <= index) continue;
-      if (position++ >= offset) out.push({ bucket, index });
-    }
-  }
-  return out;
 }
 
 export function parseApertusHits(html: string, bucket: Bucket): ArchiveRecord[] {

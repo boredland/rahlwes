@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { apertusAdapter, apertusQuery, parseBuckets, takeTurns } from "../../.claude/skills/archivsuche/ankai/adapters/apertus";
+import { apertusAdapter, apertusQuery, parseBuckets } from "../../.claude/skills/archivsuche/ankai/adapters/apertus";
+import { takeTurns } from "../../.claude/skills/archivsuche/ankai/lib/take-turns";
 import { readEntryPage } from "../../.claude/skills/archivsuche/ankai/lib/entry-page";
 import type { AnkaiEnv, Ctx } from "../../.claude/skills/archivsuche/ankai/types";
 import { noSignal } from "./helpers/mock-fetch";

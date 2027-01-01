@@ -14,6 +14,8 @@ import { internetArchiveAdapter, internetArchiveFullTextAdapter } from './adapte
 import { museumDigitalAdapter } from './adapters/museum-digital.ts'
 import { europeanaAdapter } from './adapters/europeana.ts'
 import { staedelAdapter } from './adapters/staedel.ts'
+import { lagisAdapter } from './adapters/lagis.ts'
+import { personenlexikonAdapter } from './adapters/personenlexikon.ts'
 import { makAdapter } from './adapters/mak.ts'
 import { ubffmAdapter } from './adapters/ubffm.ts'
 import { proveanaAdapter } from './adapters/proveana.ts'
@@ -44,6 +46,8 @@ export const recordProviders: ArchiveAdapter[] = [
   shoahFrankfurtAdapter,
   yadVashemAdapter,
   jmfCollectionAdapter,
+  personenlexikonAdapter,
+  lagisAdapter,
   kalliopeAdapter,
   arolsenAdapter,
   // Collections (objects, books, photographs) rather than person records.

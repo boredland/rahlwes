@@ -282,7 +282,7 @@ The archive search runs locally, in the `archivsuche` skill
 (`.claude/skills/archivsuche/`), on the machine of whoever asks: the bot or a terminal. It
 searches the archives that matter for research in the name of victims of National
 Socialism — EHRI, Arolsen, Kalliope, the Shoah-Memorial Frankfurt, the Jüdisches Museum
-collection, Arcinsys (Hessen; Niedersachsen with Bremen; Schleswig-Holstein), APERTUS (Rheinland-Pfalz), Yad Vashem and the Bundesarchiv Gedenkbuch — and collections (see
+collection, Arcinsys (Hessen; Niedersachsen with Bremen; Schleswig-Holstein), APERTUS (Rheinland-Pfalz), LAGIS (Hessen), the Frankfurter Personenlexikon, Yad Vashem and the Bundesarchiv Gedenkbuch — and collections (see
 *Collections* below), with deep links to Matricula, the Frankfurt museum libraries'
 catalogue and NARA.
 
@@ -330,6 +330,13 @@ APERTUS (`apertus`) is read through the two POSTs of its own result page: `query
 counts per archive and kind, `queryOneExt.php` for the rows. It has no common ranking, so the
 adapter takes the groups in turn. It answers in ISO-8859-1 and joins words with OR unless told
 `AND`.
+
+LAGIS (`lagis`) is read through the JSON interface its new site calls
+(`www.lagis-hessen.de/de/api/gsearch/sn/<module>`), which has no bot check although the pages do. Four
+modules about people are searched, at most two requests at a time: with more, the server drops
+connections. The global search (`sn/lagis`) exists but ranks field names first for any surname that
+is also a trade. The Frankfurter Personenlexikon (`personenlexikon`) has a surname search only; each
+hit's article is read for life dates and GND.
 
 **The Gedenkbuch, live and kept.** The Bundesarchiv Gedenkbuch is a stateful JSF app with
 no API; its one machine-readable output is the CSV export of a result list.
@@ -422,7 +429,7 @@ read in German for dating, events and picture), `europeana` (Search API, needs a
 `EUROPEANA_KEY` from the environment or `~/.config/rahlbot/europeana.env`; without it the source is
 `not-configured`), `internetarchive` (catalogue fields, `--mediatyp`) and `ia-volltext` (OCR full
 text). Added 2026-12-31, `mak` and `ubffm` 2027-01-01. `search.mjs seite <url>` reads one entry
-of Arcinsys, APERTUS, Proveana, Lost Art or the UB on request (`ankai/lib/entry-page.ts`); for a UB page with a hit
+of Arcinsys, APERTUS, LAGIS, the Personenlexikon, Proveana, Lost Art or the UB on request (`ankai/lib/entry-page.ts`); for a UB page with a hit
 that is its OCR text from `/download/fulltext/plain/<id>`, which has no bot check. NLI and the Israel Museum sit behind
 browser checks that only FlareSolverr's own browser passes (`lib/fetch-page.ts`), 10 to 20 s
 a search. NLI is searched in Latin letters OR Hebrew (`--hebraeisch`, else guessed by

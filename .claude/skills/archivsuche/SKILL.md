@@ -1,6 +1,6 @@
 ---
 name: archivsuche
-description: "Durchsucht Archive und Sammlungen lokal (EHRI, Arcinsys Hessen, Niedersachsen/Bremen und Schleswig-Holstein, APERTUS Rheinland-Pfalz, Bundesarchiv Gedenkbuch, Shoah-Memorial Frankfurt, Yad Vashem, Jüdisches Museum Frankfurt, Kalliope, Arolsen; Historisches Museum Frankfurt, DigiBaeck/Leo Baeck Institute, National Library of Israel mit hebräischer Suche, Israel Museum Jerusalem, Städel Museum mit Provenienz, Museum Angewandte Kunst mit Zugang, UB Frankfurt mit Compact Memory, Proveana, Lost Art, museum-digital mit über 1.200 Museen, Europeana, Internet Archive) nach einer Person, Familie oder einem Begriff und gibt Treffer mit Links aus. Trigger: Archivsuche, Archivrecherche, Quellen suchen, in den Archiven nachsehen, Findmittel zu einer Person, Gedenkbuch, Arolsen, Yad Vashem, Landesarchiv, Niedersachsen, Schleswig-Holstein, Rheinland-Pfalz, Koblenz, Speyer, Auswanderer, Entnazifizierung Saarland, Sammlung durchsuchen, Sammlungen, Museum, Objekt, Foto, Bibliothek, DigiBaeck, Leo Baeck, Nationalbibliothek Israel, hebräisch, Israel Museum, Städel, Museum Angewandte Kunst, MAK, UB Frankfurt, Compact Memory, jüdische Zeitschriften, Provenienz, Proveana, Lost Art, NS-Raubgut, museum-digital, Europeana, Museumssammlungen, Internet Archive, Wayback; English: archive search, search the archives for a person, search museum collections."
+description: "Durchsucht Archive und Sammlungen lokal (EHRI, Arcinsys Hessen, Niedersachsen/Bremen und Schleswig-Holstein, APERTUS Rheinland-Pfalz, LAGIS Hessen mit jüdischen Grabstätten und Auswanderern, Frankfurter Personenlexikon, Bundesarchiv Gedenkbuch, Shoah-Memorial Frankfurt, Yad Vashem, Jüdisches Museum Frankfurt, Kalliope, Arolsen; Historisches Museum Frankfurt, DigiBaeck/Leo Baeck Institute, National Library of Israel mit hebräischer Suche, Israel Museum Jerusalem, Städel Museum mit Provenienz, Museum Angewandte Kunst mit Zugang, UB Frankfurt mit Compact Memory, Proveana, Lost Art, museum-digital mit über 1.200 Museen, Europeana, Internet Archive) nach einer Person, Familie oder einem Begriff und gibt Treffer mit Links aus. Trigger: Archivsuche, Archivrecherche, Quellen suchen, in den Archiven nachsehen, Findmittel zu einer Person, Gedenkbuch, Arolsen, Yad Vashem, Landesarchiv, Niedersachsen, Schleswig-Holstein, Rheinland-Pfalz, Koblenz, Speyer, Auswanderer, LAGIS, Hessische Biografie, jüdischer Friedhof, Grabstein, Frankfurter Personenlexikon, Biografie, Entnazifizierung Saarland, Sammlung durchsuchen, Sammlungen, Museum, Objekt, Foto, Bibliothek, DigiBaeck, Leo Baeck, Nationalbibliothek Israel, hebräisch, Israel Museum, Städel, Museum Angewandte Kunst, MAK, UB Frankfurt, Compact Memory, jüdische Zeitschriften, Provenienz, Proveana, Lost Art, NS-Raubgut, museum-digital, Europeana, Museumssammlungen, Internet Archive, Wayback; English: archive search, search the archives for a person, search museum collections."
 ---
 
 # Archivsuche und Sammlungen
@@ -87,6 +87,8 @@ suchen trotzdem.
 | `shoah-ffm` | Shoah-Memorial Frankfurt |
 | `yadvashem` | Yad Vashem, Shoah Names |
 | `jmf-collection` | Jüdisches Museum Frankfurt, Sammlung |
+| `personenlexikon` | Frankfurter Personenlexikon: Artikel mit Lebensdaten, GND und Nachweisen bis zur Archivsignatur |
+| `lagis` | LAGIS Hessen: Hessische Biografie, Jüdische Grabstätten (mit Inschriften), Hessische Auswanderer, Quellen zur jüdischen Geschichte |
 | `kalliope` | Kalliope-Verbund |
 | `arolsen` | Arolsen Archives |
 | `hmf` | Historisches Museum Frankfurt: Objektliste der früheren Online-Sammlung (lokale Kopie des PDFs) bei einem Teil mit Angaben aus archivierten Objektseiten |
@@ -188,14 +190,26 @@ Suchen, die regelmäßig wiederholt werden sollen, speichert der Skill
   die Suche dort kürzt Wortendungen: „Oppenheimer“ findet auch „Oppenheim“. Lies die Titel, bevor
   du einen Treffer einer Person zuschreibst. Gesperrtes Archivgut steht laut Hilfeseite gar nicht
   darin; „keine Treffer“ heißt dort also nicht, dass es keine Akte gibt. Dann beim Archiv anfragen.
+- **Frankfurter Personenlexikon:** die Suche dort kennt nur den Nachnamen; das Skript wählt nach dem
+  Vornamen aus und sagt, wenn es nur andere Personen mit dem Nachnamen gibt. Wer bloß im Artikel
+  einer anderen Person vorkommt (Eltern, Geschwister, Ehepartner), wird nicht gefunden: bei einer
+  Familie auch die Artikel der Verwandten lesen. Am Ende jedes Artikels stehen die Nachweise mit
+  Signaturen (ISG, HMF, NARA); `seite` gibt sie mit aus. Die Texte sind geschützt: kurz zitieren,
+  mit Verfasser und Link.
+- **LAGIS:** die Quellenzeile nennt die Treffer je Modul, gezeigt wird abwechselnd je einer. Gesucht
+  wird in allen Feldern, ein Treffer kann also den Namen beim Ehepartner oder in der Inschrift haben
+  („Oppenheimer“ findet auch „Adler, Daniel“); `seite` zeigt, wo. Bei Grabstätten stehen dort
+  Inschrift, Übersetzung, Eltern und Ehepartner, bei Auswanderern Herkunft, Ziel und Datum. Nicht
+  durchsucht werden die übrigen Module, etwa Flurnamen, Topografie des Nationalsozialismus und
+  Synagogen: dafür [lagis.hessen.de](https://lagis.hessen.de) im Browser.
 - **Saarland, Entnazifizierung:** nicht durchsuchbar von hier. Das Landesarchiv hat das Findbuch zum
   Bestand „Staatskommissar für die politische Säuberung“ (StKpolS / B17-003) am 2026-05-22 als
   [PDF und XML](https://www.saarland.de/landesarchiv/DE/aktuelles/aktuelle-meldungen/_functions/2026_05_22_StKpolS-Findmittel)
   veröffentlicht; die Datei lässt sich nur im Browser laden. Erhalten sind rund 5.700 Akten von
   vermutlich 95.000 Betroffenen: wer fehlt, war deshalb nicht unbelastet. Das Archiv nennt als
   weitere Wege das Amtsblatt des Saarlandes und eine Anfrage nach der Personalakte.
-- **Einen Eintrag lesen (`seite`):** wenn ein Treffer aus Arcinsys, APERTUS, Proveana, Lost Art oder
-  der UB interessiert, liest
+- **Einen Eintrag lesen (`seite`):** wenn ein Treffer aus Arcinsys, APERTUS, LAGIS, dem Personenlexikon,
+  Proveana, Lost Art oder der UB interessiert, liest
 
   ```sh
   node .claude/skills/archivsuche/search.mjs seite <adresse> [--name "Vorname Nachname"]

@@ -6,6 +6,8 @@ import { jmfCollectionAdapter } from "../../.claude/skills/archivsuche/ankai/ada
 import { kalliopeAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/kalliope";
 import { expandNameVariants } from "../../.claude/skills/archivsuche/ankai/lib/gnd";
 import { parseArcinsysDetail } from "../../.claude/skills/archivsuche/ankai/lib/arcinsys-parse";
+import { lagisAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/lagis";
+import { personenlexikonAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/personenlexikon";
 import { apertusAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/apertus";
 import { arcinsysAdapter, arcinsysNiAdapter, arcinsysShAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/arcinsys";
 import { museumDigitalAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/museum-digital";
@@ -270,6 +272,26 @@ d("APERTUS and Arcinsys Niedersachsen, Schleswig-Holstein", () => {
     const next = await adapter.search({ name: "Oppenheimer", limit: 3, cursor: opp.cursor }, ctx());
     const gold = await adapter.search({ name: "Goldschmidt", limit: 3 }, ctx());
     expect(new Set([...opp.records, ...next.records, ...gold.records].map((r) => r.sourceId)).size).toBe(9);
+  });
+});
+
+d("LAGIS and Frankfurter Personenlexikon", () => {
+  it("LAGIS finds people and graves for two names and reads an entry", async () => {
+    const opp = await lagisAdapter.search({ name: "Oppenheimer", limit: 4 }, ctx());
+    expect(opp.total).toBeGreaterThan(300);
+    expect(new Set(opp.records.map((r) => r.documentType)).size).toBeGreaterThan(2);
+    const gold = await lagisAdapter.search({ name: "Goldschmidt", limit: 2 }, ctx());
+    expect(gold.records[0]!.sourceId).not.toBe(opp.records[0]!.sourceId);
+    expect((await readEntryPage(opp.records[0]!.landingUrl, ctx())).text.length).toBeGreaterThan(100);
+    expect((await lagisAdapter.search({ name: "Xqzvwrtpl", limit: 2 }, ctx())).total).toBe(0);
+  });
+
+  it("the Personenlexikon finds by surname and given name, with life dates and sources", async () => {
+    const may = await personenlexikonAdapter.search({ name: "Ernst May", limit: 2 }, ctx());
+    expect(may.records[0]).toMatchObject({ title: "May, Ernst", birth: { date: "27.7.1886" } });
+    expect((await personenlexikonAdapter.search({ name: "Mueller", limit: 1 }, ctx())).total).toBeGreaterThan(5);
+    expect((await readEntryPage(may.records[0]!.landingUrl, ctx())).text).toContain("Nachweise:");
+    expect((await personenlexikonAdapter.search({ name: "Xqzvwrtpl", limit: 1 }, ctx())).total).toBe(0);
   });
 });
 

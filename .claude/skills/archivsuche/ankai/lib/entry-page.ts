@@ -3,6 +3,8 @@ import { extractFields, firstTitle } from "./arcinsys-parse.ts";
 import { fetchText } from "./http.ts";
 import { decodeEntities } from "./xml.ts";
 import { APERTUS_SITE, apertusPost } from "../adapters/apertus.ts";
+import { LAGIS_SITE, lagisEntry } from "../adapters/lagis.ts";
+import { LEXIKON_SITE, lexikonText } from "../adapters/personenlexikon.ts";
 import { UBFFM_SITE } from "../adapters/ubffm.ts";
 import { WebSession } from "./transport.ts";
 import type { Ctx } from "../types.ts";
@@ -10,7 +12,7 @@ import type { Ctx } from "../types.ts";
 /**
  * One entry page, read because a hit is of interest (owner, 2026-12-31: entry pages are fine
  * when chosen, never in a loop). For the sources whose search lists hits without their details:
- * Proveana, Lost Art, Arcinsys, APERTUS and the UB Frankfurt's Digitale Sammlungen, where a page
+ * Proveana, Lost Art, Arcinsys, APERTUS, LAGIS, the Frankfurter Personenlexikon and the UB Frankfurt's Digitale Sammlungen, where a page
  * with a hit is read as its OCR text. The other sources already carry their details in the hit.
  */
 export interface EntryPage {
@@ -134,7 +136,17 @@ export async function readEntryPage(address: string, ctx: Ctx, name?: string): P
     throw new Error("APERTUS: zu dieser ID gibt es keine Verzeichnungseinheit und keinen Auswanderer (ein ganzer Bestand?).");
   }
 
+  if (host === new URL(LAGIS_SITE).hostname) {
+    const entry = /\/([a-z0-9-]+)\/alle-eintraege\/(\d+)/.exec(url.pathname);
+    if (!entry) throw new Error("LAGIS: die Adresse zeigt auf keinen Eintrag (…/alle-eintraege/<nummer>).");
+    return cap({ url: url.toString(), route: "direkt", ...(await lagisEntry(entry[1]!, entry[2]!, ctx.signal)) });
+  }
+
+  if (host === new URL(LEXIKON_SITE).hostname) {
+    return { url: url.toString(), route: "direkt", ...lexikonText(await fetchText(url.toString(), ctx.signal), MAX_TEXT) };
+  }
+
   throw new Error(
-    "seite liest einzelne Einträge von Proveana, Lost Art, Arcinsys, APERTUS und der UB Frankfurt. Die anderen Quellen haben ihre Angaben schon im Treffer; dort die Seite im Browser öffnen.",
+    "seite liest einzelne Einträge von Proveana, Lost Art, Arcinsys, APERTUS, LAGIS, dem Frankfurter Personenlexikon und der UB Frankfurt. Die anderen Quellen haben ihre Angaben schon im Treffer; dort die Seite im Browser öffnen.",
   );
 }

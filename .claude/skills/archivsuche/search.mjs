@@ -20,7 +20,8 @@ const usage = `Aufruf:
                   [--freigegeben]                nach einer Ablehnung, wenn sie mit dem Archiv geklärt ist
   node search.mjs hmf-details-lesen               schon geladene Objektseiten neu auswerten, ohne Netz
   node search.mjs wayback <adresse> [--limit 20]  Kopien einer Webseite im Internet Archive
-  node search.mjs seite <adresse> [--name "X"]    einen Eintrag lesen (Arcinsys, APERTUS, Proveana, Lost Art, UB Frankfurt):
+  node search.mjs seite <adresse> [--name "X"]    einen Eintrag lesen (Arcinsys, APERTUS, LAGIS,
+                                                 Personenlexikon, Proveana, Lost Art, UB Frankfurt):
                                                  nur für einen Treffer, der interessiert, nie in Schleifen.
                                                  Bei einer UB-Seite mit Treffer: der OCR-Text, mit --name
                                                  nur die Stellen um den Namen
