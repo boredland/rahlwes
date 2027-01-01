@@ -16,6 +16,7 @@ import { bundesarchivAdapter } from "../../.claude/skills/archivsuche/ankai/adap
 import { HOLDINGS, refreshBundesarchiv } from "../../.claude/skills/archivsuche/ankai/lib/bundesarchiv";
 import { oorlogsbronnenAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/oorlogsbronnen";
 import { zeitungenAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/zeitungen";
+import { holocaustCzAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/holocaust-cz";
 import { epidatAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/epidat";
 import { refreshEpidat } from "../../.claude/skills/archivsuche/ankai/lib/epidat";
 import { personenlexikonAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/personenlexikon";
@@ -433,6 +434,19 @@ d("Deutsches Zeitungsportal", () => {
     expect(some.records[0]!.date).toMatch(/1950$/);
     expect((await readEntryPage(some.records[0]!.landingUrl, ctx(), "Oppenheimer")).passages!.join(" ")).toMatch(/Oppenheimer/i);
     expect((await zeitungenAdapter.search({ name: "Xqzvwrtpl", limit: 2 }, ctx())).total).toBe(0);
+  });
+});
+
+d("holocaust.cz", () => {
+  it("still finds people, pages, reads an entry, and tells no hits", async () => {
+    const johanna = await holocaustCzAdapter.search({ name: "Johanna Oppenheimer", limit: 20 }, ctx());
+    const ballin = johanna.records.find((r) => r.personName === "Johanna Ballin-Oppenheimer")!;
+    expect(ballin).toMatchObject({ birth: { date: "22.08.1866" }, death: { date: "14.02.1943", place: "Theresienstadt" } });
+    expect((await readEntryPage(ballin.landingUrl, ctx())).text).toMatch(/Geburtsname: Strauss[\s\S]*Frankfurt am Main[\s\S]*Todesfallanzeige/);
+    const second = await holocaustCzAdapter.search({ name: "Mueller", limit: 20, cursor: "20" }, ctx());
+    expect(second.total).toBeGreaterThan(400);
+    expect(second.records).toHaveLength(20);
+    expect((await holocaustCzAdapter.search({ name: "Xqzvwrtpl", limit: 2 }, ctx())).total).toBe(0);
   });
 });
 

@@ -282,7 +282,7 @@ The archive search runs locally, in the `archivsuche` skill
 (`.claude/skills/archivsuche/`), on the machine of whoever asks: the bot or a terminal. It
 searches the archives that matter for research in the name of victims of National
 Socialism — EHRI, Arolsen, Kalliope, the Shoah-Memorial Frankfurt, the Jüdisches Museum
-collection, Arcinsys (Hessen; Niedersachsen with Bremen; Schleswig-Holstein with Mecklenburg-Vorpommern), APERTUS (Rheinland-Pfalz), the Landesarchiv Saarland's denazification files, the Bundesarchiv's finding aids on the Nazi era, LAGIS (Hessen), Epidat (Jewish gravestones), the Frankfurter Personenlexikon, Oorlogsbronnen (Netherlands), Yad Vashem and the Bundesarchiv Gedenkbuch — and collections (see
+collection, Arcinsys (Hessen; Niedersachsen with Bremen; Schleswig-Holstein with Mecklenburg-Vorpommern), APERTUS (Rheinland-Pfalz), the Landesarchiv Saarland's denazification files, the Bundesarchiv's finding aids on the Nazi era, LAGIS (Hessen), Epidat (Jewish gravestones), the Frankfurter Personenlexikon, Oorlogsbronnen (Netherlands), holocaust.cz (Theresienstadt), Yad Vashem and the Bundesarchiv Gedenkbuch — and collections (see
 *Collections* below), with deep links to Matricula, the Frankfurt museum libraries'
 catalogue and NARA.
 
@@ -356,6 +356,10 @@ until the new one is complete. The live test checks that each listed file still 
 Oorlogsbronnen (`oorlogsbronnen`) is read through the SPARQL endpoint its `llms.txt` offers to programs
 (`sparql.ldmax.nl/wo2net`, CC BY-NC-SA 4.0); the site itself has a bot check and is only linked. A search sends three queries:
 count and page at the same time, then the details of that page. Only letters and digits of the name get into a query.
+
+holocaust.cz (`holocaust-cz`) is its German search form by GET (`searchSurname`, `searchFirstname`; `?q=` filters nothing and shows
+chance victims). A page without "Gefunden: N" is therefore an error, never an empty result. Accents are ignored there but "Mueller" is
+another name than "Müller", so both are asked, one after the other.
 
 The Deutsches Zeitungsportal (`zeitungen`, `adapters/zeitungen.ts`) uses the same interface's `newspaper-issues` index. A hit
 is a page on which the words stand close together (`"Franz Oppenheimer"~3`); two words that merely share a page mean nothing. `--jahre` and
