@@ -544,7 +544,10 @@ the Gedenkbuch copy had never been loaded, and all of it read as "0 hits".
   (owner, 2027-01-01): `search.mjs seite <url>`, never fetched for every hit or in a loop. MAK, Städel and
   museum-digital read their object pages with each search because their result lists carry almost
   nothing; do not add that to the walled sources.
-- The Deutsche Digitale Bibliothek was removed on 2026-12-19 by the owner's decision.
+- The Deutsche Digitale Bibliothek as a whole was removed on 2026-12-19 by the owner's decision. On 2027-01-01
+  the owner let it back in as the way to chosen houses only (`adapters/ddb.ts`): do not turn it into a
+  search over everything. The Deutsches Historisches Museum is read there because its own database
+  (`db.dhm.de`) bars every program in `robots.txt`; do not query that site.
 
 ## Newsletter consent is not a detail
 

@@ -10,6 +10,7 @@ import { kalliopeAdapter } from "../../.claude/skills/archivsuche/ankai/adapters
 import { expandNameVariants } from "../../.claude/skills/archivsuche/ankai/lib/gnd";
 import { parseArcinsysDetail } from "../../.claude/skills/archivsuche/ankai/lib/arcinsys-parse";
 import { lagisAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/lagis";
+import { ARCHIVES, ddbArchivesAdapter, DHM, dhmAdapter, MUSEUMS } from "../../.claude/skills/archivsuche/ankai/adapters/ddb";
 import { epidatAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/epidat";
 import { refreshEpidat } from "../../.claude/skills/archivsuche/ankai/lib/epidat";
 import { personenlexikonAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/personenlexikon";
@@ -366,5 +367,26 @@ d("Epidat's published data", () => {
     } finally {
       rmSync(dataDir, { recursive: true, force: true });
     }
+  });
+});
+
+d("Houses read through the Deutsche Digitale Bibliothek", () => {
+  it("still has every house under the name listed here", async () => {
+    const houses = [...DHM, ...ARCHIVES, ...MUSEUMS];
+    const query = new URLSearchParams({ q: `provider_fct:(${houses.map((h) => `"${h}"`).join(" OR ")})`, rows: "0", wt: "json", facet: "true", "facet.field": "provider_fct", "facet.limit": "400", "facet.mincount": "1" });
+    const answer = await (await fetch(`https://api.deutsche-digitale-bibliothek.de/2/search/index/search/select?${query}`)).json() as { facet_counts: { facet_fields: { provider_fct: (string | number)[] } } };
+    const known = answer.facet_counts.facet_fields.provider_fct;
+    expect(houses.filter((h) => !known.includes(h))).toEqual([]);
+  });
+
+  it("finds people in the archives and objects in the DHM, pages, and reads an entry", async () => {
+    const opp = await ddbArchivesAdapter.search({ name: "Franz Oppenheimer", limit: 3 }, ctx());
+    expect(opp.total).toBeGreaterThan(100);
+    expect(opp.records[0]!.personName).toMatch(/Oppenheimer/);
+    const next = await ddbArchivesAdapter.search({ name: "Franz Oppenheimer", limit: 3, cursor: opp.cursor }, ctx());
+    expect(next.records.map((r) => r.sourceId)).not.toContain(opp.records[0]!.sourceId);
+    expect((await readEntryPage(opp.records[0]!.landingUrl, ctx())).text).toContain("Oppenheimer");
+    expect((await dhmAdapter.search({ name: "Goldschmidt", limit: 1 }, ctx())).total).toBeGreaterThan(100);
+    expect((await dhmAdapter.search({ name: "Xqzvwrtpl", limit: 1 }, ctx())).total).toBe(0);
   });
 });

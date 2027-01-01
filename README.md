@@ -345,6 +345,12 @@ is behind Anubis, but the Steinheim-Institut publishes every entry as TEI under 
 with `node:https`, because GitLab answers Node's `fetch` with 406 (`Sec-Fetch-Mode: cors`). 1,033 of
 48,041 files were broken in the export itself on 2027-01-01 and are counted, not hidden.
 
+Three sources read chosen houses through the search interface of the Deutsche Digitale Bibliothek
+(`adapters/ddb.ts`, version 2, open without a key, metadata CC0): `dhm`, `ddb-archive` and `ddb-museen`. The
+lists of houses are in that file, by the DDB's own provider names; a house whose name changes there drops out
+silently, so the live test checks each one. Never boost with `*:*` in the query: it scores 64 million
+entries and times out.
+
 The Saarland's denazification files (`saarland`) are one XML finding aid, imported by hand with
 `search.mjs saarland-import` (`lib/saarland.ts`), because the server gives it to browsers only. It names
 thousands of people and stays in the data folder, out of git.
