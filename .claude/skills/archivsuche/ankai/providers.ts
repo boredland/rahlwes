@@ -15,6 +15,7 @@ import { museumDigitalAdapter } from './adapters/museum-digital.ts'
 import { ddbArchivesAdapter, ddbMuseumsAdapter, dhmAdapter } from './adapters/ddb.ts'
 import { zeitungenAdapter } from './adapters/zeitungen.ts'
 import { bundesarchivAdapter } from './adapters/bundesarchiv.ts'
+import { oestaAdapter } from './adapters/oesta.ts'
 import { holocaustCzAdapter } from './adapters/holocaust-cz.ts'
 import { schweizAdapter } from './adapters/schweiz.ts'
 import { oorlogsbronnenAdapter } from './adapters/oorlogsbronnen.ts'
@@ -58,6 +59,7 @@ export const recordProviders: ArchiveAdapter[] = [
   gedenkbuchAdapter,
   shoahFrankfurtAdapter,
   yadVashemAdapter,
+  oestaAdapter,
   holocaustCzAdapter,
   oorlogsbronnenAdapter,
   schweizAdapter,

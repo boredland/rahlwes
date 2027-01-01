@@ -16,6 +16,7 @@ import { bundesarchivAdapter } from "../../.claude/skills/archivsuche/ankai/adap
 import { HOLDINGS, refreshBundesarchiv } from "../../.claude/skills/archivsuche/ankai/lib/bundesarchiv";
 import { oorlogsbronnenAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/oorlogsbronnen";
 import { zeitungenAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/zeitungen";
+import { oestaAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/oesta";
 import { holocaustCzAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/holocaust-cz";
 import { schweizAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/schweiz";
 import { epidatAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/epidat";
@@ -435,6 +436,19 @@ d("Deutsches Zeitungsportal", () => {
     expect(some.records[0]!.date).toMatch(/1950$/);
     expect((await readEntryPage(some.records[0]!.landingUrl, ctx(), "Oppenheimer")).passages!.join(" ")).toMatch(/Oppenheimer/i);
     expect((await zeitungenAdapter.search({ name: "Xqzvwrtpl", limit: 2 }, ctx())).total).toBe(0);
+  });
+});
+
+d("Österreichisches Staatsarchiv", () => {
+  it("still finds a declaration of property, reads its page and reports a broken-off search", async () => {
+    const felix = await oestaAdapter.search({ name: "Felix Oppenheimer", limit: 10 }, ctx());
+    expect(felix.records[0]).toMatchObject({ sourceId: "6965625", personName: "Oppenheimer, Felix", birth: { date: "20.02.1874" }, date: "1938-1945" });
+    expect((await readEntryPage(felix.records[0]!.landingUrl, ctx())).text).toContain("Betreff: Vermögensanmeldung");
+    const first = await oestaAdapter.search({ name: "Loewenthal", limit: 5 }, ctx());
+    const second = await oestaAdapter.search({ name: "Löwenthal", limit: 5, cursor: "3" }, ctx());
+    expect(second.records[0]!.sourceId).toBe(first.records[3]!.sourceId);
+    expect((await oestaAdapter.search({ name: "Xqzvwrtpl", limit: 5 }, ctx())).total).toBe(0);
+    await expect(oestaAdapter.search({ name: "Müller", limit: 5 }, ctx())).rejects.toThrow(/zu viele Treffer/);
   });
 });
 
