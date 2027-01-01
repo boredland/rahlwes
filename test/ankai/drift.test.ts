@@ -18,6 +18,7 @@ import { oorlogsbronnenAdapter } from "../../.claude/skills/archivsuche/ankai/ad
 import { zeitungenAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/zeitungen";
 import { hebisAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/hebis";
 import { ushmmAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/ushmm";
+import { openarchievenAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/openarchieven";
 import { oestaAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/oesta";
 import { holocaustCzAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/holocaust-cz";
 import { schweizAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/schweiz";
@@ -483,6 +484,21 @@ d("US Holocaust Memorial Museum", () => {
     const interview = await readEntryPage("https://collections.ushmm.org/search/catalog/irn507711", ctx(), "Oppenheimer");
     expect(interview.text).toContain("Abschrift oder Findmittel:");
     expect((await ushmmAdapter.search({ name: "Xqzvwrtpl", limit: 5 }, ctx())).total).toBe(0);
+  });
+});
+
+d("Open Archives", () => {
+  it("still finds the Oppenheimers born in Frankfurt, pages on and reads a family card", async () => {
+    const all = await openarchievenAdapter.search({ name: "Oppenheimer", limit: 5 }, ctx());
+    expect(all.total!).toBeGreaterThan(4000);
+    expect(all.note).toMatch(/geboren: [1-9]/);
+    const born = await openarchievenAdapter.search({ name: "Oppenheimer", limit: 20, place: "Frankfurt" }, ctx());
+    expect(born.total!).toBeGreaterThan(20);
+    const rest = await openarchievenAdapter.search({ name: "Oppenheimer", limit: 20, place: "Frankfurt", cursor: "20" }, ctx());
+    expect(rest.records.some((r) => born.records.some((b) => b.sourceId === r.sourceId && b.personName === r.personName))).toBe(false);
+    const card = await readEntryPage("https://www.openarchieven.nl/hga:75149AB1-63B0-426B-B06B-34A743362ACA/de", ctx());
+    expect(card.text).toContain("Erich Kurt Oppenheimer (verzeichnete Person); geboren: 27.04.1925 Frankfurt");
+    expect((await openarchievenAdapter.search({ name: "Xqzvwrtpl", limit: 5 }, ctx())).total).toBe(0);
   });
 });
 

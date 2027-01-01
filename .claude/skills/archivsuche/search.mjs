@@ -24,7 +24,7 @@ const usage = `Aufruf:
                   [--freigegeben]                nach einer Ablehnung, wenn sie mit dem Archiv geklärt ist
   node search.mjs hmf-details-lesen               schon geladene Objektseiten neu auswerten, ohne Netz
   node search.mjs wayback <adresse> [--limit 20]  Kopien einer Webseite im Internet Archive
-  node search.mjs seite <adresse> [--name "X"]    einen Eintrag lesen (Arcinsys, APERTUS, LAGIS, Epidat, Bundesarchiv, DDB, Zeitungsportal, holocaust.cz, Österreichisches Staatsarchiv, hessische Zeitungen, US Holocaust Memorial Museum,
+  node search.mjs seite <adresse> [--name "X"]    einen Eintrag lesen (Arcinsys, APERTUS, LAGIS, Epidat, Bundesarchiv, DDB, Zeitungsportal, holocaust.cz, Österreichisches Staatsarchiv, hessische Zeitungen, US Holocaust Memorial Museum, Open Archives,
                                                  Personenlexikon, Proveana, Lost Art, Jüdisches Museum Berlin,
                                                  Museen Hanau, UB Frankfurt):
                                                  nur für einen Treffer, der interessiert, nie in Schleifen.
@@ -45,7 +45,8 @@ Optionen:
   --archiv ISG             Arcinsys nur: Treffer eines Archivs (ISG oder ein Teil des Namens, „Stadtarchiv
                            Hanau“); ohne --sources werden dann nur die Arcinsys-Quellen gefragt
   --jahre 1933-1945        Zeitungen nur aus diesen Jahren (auch ein einzelnes Jahr)
-  --ort Frankfurt          Zeitungen nur mit diesem Erscheinungsort (Anfang des Namens genügt)
+  --ort Frankfurt          Zeitungen nur mit diesem Erscheinungsort (Anfang des Namens genügt);
+                           bei openarchieven der Geburtsort der Person
                            ohne --sources werden mit --jahre oder --ort nur die Zeitungen gefragt (zeitungen, hebis)
   --je-quelle              Treffer nach Quelle gruppiert statt gemeinsam sortiert
   --kartei                 zusätzlich die NSDAP-Kartei durchsuchen (läuft sonst nie mit;

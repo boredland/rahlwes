@@ -282,7 +282,7 @@ The archive search runs locally, in the `archivsuche` skill
 (`.claude/skills/archivsuche/`), on the machine of whoever asks: the bot or a terminal. It
 searches the archives that matter for research in the name of victims of National
 Socialism — EHRI, Arolsen, Kalliope, the Shoah-Memorial Frankfurt, the Jüdisches Museum
-collection, Arcinsys (Hessen; Niedersachsen with Bremen; Schleswig-Holstein with Mecklenburg-Vorpommern), APERTUS (Rheinland-Pfalz), the Landesarchiv Saarland's denazification files, the Bundesarchiv's finding aids on the Nazi era, LAGIS (Hessen), Epidat (Jewish gravestones), the Frankfurter Personenlexikon, Oorlogsbronnen (Netherlands), refugees in Switzerland, the Österreichisches Staatsarchiv, the US Holocaust Memorial Museum, holocaust.cz (Theresienstadt), Yad Vashem and the Bundesarchiv Gedenkbuch — and collections (see
+collection, Arcinsys (Hessen; Niedersachsen with Bremen; Schleswig-Holstein with Mecklenburg-Vorpommern), APERTUS (Rheinland-Pfalz), the Landesarchiv Saarland's denazification files, the Bundesarchiv's finding aids on the Nazi era, LAGIS (Hessen), Epidat (Jewish gravestones), the Frankfurter Personenlexikon, Oorlogsbronnen and Open Archives (Netherlands), refugees in Switzerland, the Österreichisches Staatsarchiv, the US Holocaust Memorial Museum, holocaust.cz (Theresienstadt), Yad Vashem and the Bundesarchiv Gedenkbuch — and collections (see
 *Collections* below), with deep links to Matricula, the Frankfurt museum libraries'
 catalogue and NARA.
 
@@ -368,6 +368,10 @@ are kept, later ones are about people who may be alive. Geneva's register is a P
 
 The US Holocaust Memorial Museum (`ushmm`) is its Blacklight catalogue as JSON (`/search/catalog.json?q=`, one entry at `/search/catalog/<id>.json`).
 The entry carries the whole text of transcripts and finding aids, which `seite` searches for the name. It treats ü, ue and u alike. Paging is by page number.
+
+Open Archives (`openarchieven`) is its official interface (`api.openarchieven.nl/1.1`, four requests a second). `-`, `&`, `*`, `~` and `>` in a name are
+commands there, so only letters and digits are sent. The place of birth is compared as a whole, so "Frankfurt" is asked in three spellings. Its
+German labels are machine-made; the adapter translates the Dutch ones. With no hits the field `docs` is missing.
 
 holocaust.cz (`holocaust-cz`) is its German search form by GET (`searchSurname`, `searchFirstname`; `?q=` filters nothing and shows
 chance victims). A page without "Gefunden: N" is therefore an error, never an empty result. Accents are ignored there but "Mueller" is

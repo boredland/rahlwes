@@ -17,6 +17,7 @@ import { zeitungenAdapter } from './adapters/zeitungen.ts'
 import { bundesarchivAdapter } from './adapters/bundesarchiv.ts'
 import { hebisAdapter } from './adapters/hebis.ts'
 import { oestaAdapter } from './adapters/oesta.ts'
+import { openarchievenAdapter } from './adapters/openarchieven.ts'
 import { ushmmAdapter } from './adapters/ushmm.ts'
 import { holocaustCzAdapter } from './adapters/holocaust-cz.ts'
 import { schweizAdapter } from './adapters/schweiz.ts'
@@ -65,6 +66,7 @@ export const recordProviders: ArchiveAdapter[] = [
   holocaustCzAdapter,
   ushmmAdapter,
   oorlogsbronnenAdapter,
+  openarchievenAdapter,
   schweizAdapter,
   jmfCollectionAdapter,
   personenlexikonAdapter,
