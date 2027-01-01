@@ -5,7 +5,10 @@
 
 import { parseArgs } from 'node:util'
 import { readFileSync } from 'node:fs'
-import { catalog, environment, importGedenkbuch, loadGedenkbuch, loadHmfDetailPages, rebuildHmfDetails, refreshHmf, search, wayback, entryPage, importSaarland, renewEpidat, renewRoseValland, renewSchweiz, renewBundesarchiv } from './archivsuche.mjs'
+import { catalog, environment, importGedenkbuch, loadGedenkbuch, loadHmfDetailPages, rebuildHmfDetails, refreshHmf, search, wayback, entryPage, importSaarland, renewEpidat, renewRoseValland, renewAgorha, renewSchweiz, renewBundesarchiv } from './archivsuche.mjs'
+
+/** Into a pipe, `process.exit` cuts off everything past the first 64 KB that is not written yet. */
+const flushed = () => new Promise((done) => process.stdout.write('', done))
 
 const usage = `Aufruf:
   node search.mjs --quellen                       verfügbare Quellen anzeigen
@@ -17,6 +20,7 @@ const usage = `Aufruf:
   node search.mjs bundesarchiv-aktualisieren      Findbücher des Bundesarchivs neu laden (rund 800 MB, 1 Minute)
   node search.mjs schweiz-aktualisieren           Kopie der Flüchtlingslisten aus der Schweiz neu laden
   node search.mjs rose-valland-aktualisieren      Liste der nach Frankreich zurückgeführten Kunstwerke (MNR) neu laden
+  node search.mjs agorha-aktualisieren            AGORHA (Kunstmarkt in Frankreich 1940-1945, Sammler asiatischer Kunst) neu laden
   node search.mjs epidat-aktualisieren            Kopie der jüdischen Grabinschriften (Epidat) neu laden
   node search.mjs saarland-import <datei.xml>     Findbuch des Landesarchivs Saarland (Entnazifizierung) einlesen
   node search.mjs hmf-details-laden               Angaben zu den Objekten aus Common Crawl nachladen (fortsetzbar)
@@ -25,7 +29,7 @@ const usage = `Aufruf:
                   [--freigegeben]                nach einer Ablehnung, wenn sie mit dem Archiv geklärt ist
   node search.mjs hmf-details-lesen               schon geladene Objektseiten neu auswerten, ohne Netz
   node search.mjs wayback <adresse> [--limit 20]  Kopien einer Webseite im Internet Archive
-  node search.mjs seite <adresse> [--name "X"]    einen Eintrag lesen (Arcinsys, APERTUS, LAGIS, Epidat, Bundesarchiv, DDB, Zeitungsportal, holocaust.cz, Österreichisches Staatsarchiv, hessische Zeitungen, US Holocaust Memorial Museum, Open Archives, Rose Valland, The Gazette, Verlustlisten, ANNO,
+  node search.mjs seite <adresse> [--name "X"]    einen Eintrag lesen (Arcinsys, APERTUS, LAGIS, Epidat, Bundesarchiv, DDB, Zeitungsportal, holocaust.cz, Österreichisches Staatsarchiv, hessische Zeitungen, US Holocaust Memorial Museum, Open Archives, Rose Valland, AGORHA, The Gazette, Verlustlisten, ANNO,
                                                  Personenlexikon, Proveana, Lost Art, Jüdisches Museum Berlin,
                                                  Museen Hanau, UB Frankfurt):
                                                  nur für einen Treffer, der interessiert, nie in Schleifen.
@@ -163,6 +167,11 @@ if (positionals[0] === 'rose-valland-aktualisieren') {
   process.exit(0)
 }
 
+if (positionals[0] === 'agorha-aktualisieren') {
+  console.log(`${await renewAgorha(env)} Einträge aus AGORHA (INHA) eingelesen.`)
+  process.exit(0)
+}
+
 if (positionals[0] === 'epidat-aktualisieren') {
   const { graves, broken } = await renewEpidat(env)
   console.log(`${graves} Grabsteine aus Epidat eingelesen; ${broken} Einträge sind im Export des Instituts defekt und fehlen.`)
@@ -223,6 +232,7 @@ if (positionals[0] === 'seite') {
       if (page.truncated) console.log('\n(gekürzt)')
     }
   }
+  await flushed()
   process.exit(0)
 }
 
@@ -292,6 +302,7 @@ if (values.json) {
   // The field the calling agent fills with its translation of `original`.
   for (const r of data.results) if (r.original) r.original.uebersetzung = null
   console.log(JSON.stringify(data, null, 2))
+  await flushed()
   process.exit(0)
 }
 

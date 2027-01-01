@@ -14,6 +14,7 @@ import { loadHmfIndex, refreshHmfIndex } from './ankai/lib/hmf.ts'
 import { refreshBundesarchiv } from './ankai/lib/bundesarchiv.ts'
 import { refreshSchweiz } from './ankai/lib/schweiz.ts'
 import { refreshRoseValland } from './ankai/lib/rose-valland.ts'
+import { refreshAgorha } from './ankai/lib/agorha.ts'
 import { refreshEpidat } from './ankai/lib/epidat.ts'
 import { importSaarland as importFindbuch } from './ankai/lib/saarland.ts'
 import { buildHmfDetails } from './ankai/lib/hmf-details.ts'
@@ -113,6 +114,11 @@ export function renewSchweiz(env = environment()) {
 /** Loads the French list of recovered works (MNR) again. Returns the number of entries. */
 export async function renewRoseValland(env = environment()) {
   return (await refreshRoseValland(env.dataDir)).entries.length
+}
+
+/** Loads the two AGORHA databases again. Returns the number of entries. */
+export async function renewAgorha(env = environment()) {
+  return (await refreshAgorha(env.dataDir)).entries.length
 }
 
 /** Loads the Epidat copy again. Returns its counts. */

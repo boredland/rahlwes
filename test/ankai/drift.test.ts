@@ -23,6 +23,7 @@ import { hebisAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/he
 import { ushmmAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/ushmm";
 import { openarchievenAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/openarchieven";
 import { roseVallandAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/rose-valland";
+import { agorhaAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/agorha";
 import { oestaAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/oesta";
 import { holocaustCzAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/holocaust-cz";
 import { schweizAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/schweiz";
@@ -565,6 +566,25 @@ d("Rose Valland", () => {
       expect((await roseVallandAdapter.search({ name: "Xqzvwrtpl", limit: 5 }, ctx(env))).total).toBe(0);
       const page = await fetch(matisse.landingUrl, { method: "HEAD" });
       expect(page.status).toBe(200);
+    } finally {
+      rmSync(dataDir, { recursive: true, force: true });
+    }
+  });
+});
+
+d("AGORHA", () => {
+  it("still exports both databases and finds Frankfurt's buyers and a sale", async () => {
+    const dataDir = mkdtempSync(join(tmpdir(), "agorha-"));
+    try {
+      const env = { dataDir };
+      const [holzinger] = (await agorhaAdapter.search({ name: "Ernst Holzinger", limit: 5 }, ctx(env))).records;
+      expect(holzinger).toMatchObject({ personName: "Holzinger, Ernst", birth: { date: "05.07.1901", place: "Ulm" } });
+      expect((await readEntryPage(holzinger!.landingUrl, ctx(env))).text).toContain("Georg Swarzenski");
+      const sales = await agorhaAdapter.search({ name: "Arthur Goldschmidt", limit: 10 }, ctx(env));
+      expect(JSON.stringify(sales.records)).toContain("Verkäufer: Goldschmidt, Arthur");
+      expect((await agorhaAdapter.search({ name: "Frankfurt", limit: 5 }, ctx(env))).total!).toBeGreaterThan(50);
+      expect((await agorhaAdapter.search({ name: "Xqzvwrtpl", limit: 5 }, ctx(env))).total).toBe(0);
+      expect((await fetch(holzinger!.landingUrl, { method: "HEAD" })).status).toBe(200);
     } finally {
       rmSync(dataDir, { recursive: true, force: true });
     }

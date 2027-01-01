@@ -1,4 +1,5 @@
-import { loadRoseValland, MAX_AGE_DAYS, refreshRoseValland, searchNotices, type Hit, type Notice, type RoseVallandCopy } from "../lib/rose-valland.ts";
+import type { Hit, Notice } from "../lib/french-search.ts";
+import { loadRoseValland, MAX_AGE_DAYS, refreshRoseValland, searchNotices, type RoseVallandCopy } from "../lib/rose-valland.ts";
 import { excerpt } from "../lib/text.ts";
 import { SourceUnavailable } from "../lib/unavailable.ts";
 import type { AdapterResult, ArchiveAdapter, ArchiveRecord, Ctx, PersonQuery } from "../types.ts";

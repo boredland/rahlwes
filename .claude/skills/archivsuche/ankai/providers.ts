@@ -24,6 +24,7 @@ import { openarchievenAdapter } from './adapters/openarchieven.ts'
 import { ushmmAdapter } from './adapters/ushmm.ts'
 import { holocaustCzAdapter } from './adapters/holocaust-cz.ts'
 import { roseVallandAdapter } from './adapters/rose-valland.ts'
+import { agorhaAdapter } from './adapters/agorha.ts'
 import { schweizAdapter } from './adapters/schweiz.ts'
 import { oorlogsbronnenAdapter } from './adapters/oorlogsbronnen.ts'
 import { epidatAdapter } from './adapters/epidat.ts'
@@ -94,6 +95,7 @@ export const recordProviders: ArchiveAdapter[] = [
   proveanaAdapter,
   lostArtAdapter,
   roseVallandAdapter,
+  agorhaAdapter,
   museumDigitalAdapter,
   europeanaAdapter,
   zeitungenAdapter,
