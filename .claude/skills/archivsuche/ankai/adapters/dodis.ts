@@ -1,7 +1,8 @@
 import { setTimeout as sleep } from "node:timers/promises";
 import { fold } from "../lib/french-search.ts";
-import { queryWords, spellings } from "../lib/fts.ts";
+import { queryWords, wordings } from "../lib/fts.ts";
 import { USER_AGENT } from "../lib/http.ts";
+import { passagesOf } from "../lib/passages.ts";
 import { excerpt } from "../lib/text.ts";
 import { yearRange } from "../lib/years.ts";
 import type { AdapterResult, ArchiveAdapter, ArchiveRecord, Ctx, PersonQuery } from "../types.ts";
@@ -84,17 +85,6 @@ async function findAll(params: Record<string, string>, signal: AbortSignal): Pro
   return found;
 }
 
-/** "Mueller" and "Müller" are two searches there, "Müller" and "Muller" one. */
-function wordings(name: string): string[] {
-  const seen = new Map<string, string>();
-  const all = queryWords(name).reduce<string[]>((done, w) => done.flatMap((d) => spellings(w).map((s) => `${d} ${s}`.trim())), [""]);
-  for (const w of all) {
-    const key = w.replace(/ß/g, "ss").normalize("NFD").replace(/[\u0300-\u036f]/g, "");
-    if (!seen.has(key)) seen.set(key, w);
-  }
-  return [...seen.values()].slice(0, 4);
-}
-
 /** 2 when every word of the name stands in the title, 1 when a longer one is only the beginning of a word there, else 0. */
 function titleMatch(title: string, wanted: string[]): number {
   const words = queryWords(title).map(fold);
@@ -132,28 +122,6 @@ async function entities(name: string, wanted: string[], signal: AbortSignal): Pr
   return { ids: [...ranks].sort((a, b) => b[1] - a[1]).map(([id]) => id), cut };
 }
 
-/** The word, or a longer one with a short ending ("Goldschmidts"). */
-const says = (word: string, wanted: string) => word === wanted || (wanted.length >= 5 && word.startsWith(wanted) && word.length <= wanted.length + 2);
-
-const GAP = 2;
-const AROUND = 170;
-
-/** The text around the first place where the words stand together, in any order. */
-export function passageOf(text: string, wanted: string[]): string | undefined {
-  const flat = text.replace(/\s+/g, " ");
-  const words = [...flat.matchAll(/[\p{L}\p{N}]+/gu)].map((m) => ({ text: fold(m[0]), at: m.index, end: m.index + m[0].length }));
-  for (const [i, first] of words.entries()) {
-    if (!wanted.some((w) => says(first.text, w))) continue;
-    const window = words.slice(i, i + wanted.length + GAP);
-    if (!wanted.every((w) => window.some((t) => says(t.text, w)))) continue;
-    const last = window.findLast((t) => wanted.some((w) => says(t.text, w)))!;
-    const start = first.at <= AROUND ? 0 : flat.indexOf(" ", first.at - AROUND) + 1;
-    const end = last.end + AROUND >= flat.length ? flat.length : flat.lastIndexOf(" ", last.end + AROUND);
-    return `${start ? "…" : ""}${flat.slice(Math.min(start, first.at), Math.max(end, last.end)).trim()}${end < flat.length ? "…" : ""}`;
-  }
-  return undefined;
-}
-
 /** Link placeholders and the standing head of the notes taken over from the Bergier commission. */
 const tidy = (text: string | undefined) =>
   (text ?? "")
@@ -174,6 +142,8 @@ interface DocHit {
   /** Where the name was seen; absent when the text was too long or not to be had. */
   where?: string;
 }
+
+const passageOf = (text: string, wanted: string[]): string | undefined => passagesOf(text, wanted, 1)[0];
 
 /**
  * Documents naming the person. A phrase is matched loosely there ("Richard Goldstone" for "Richard Merton"), so each hit is checked:
@@ -321,13 +291,6 @@ export async function dodisText(id: string, name: string | undefined, signal: Ab
   }
   const body = parts.join("\n");
   const wanted = name ? queryWords(name).map(fold) : [];
-  const passages: string[] = [];
-  if (wanted.length) {
-    for (const paragraph of body.split(/\n\s*\n/)) {
-      const passage = passageOf(paragraph, wanted);
-      if (passage) passages.push(passage);
-    }
-  }
   return {
     title: d.title,
     text: [
@@ -345,7 +308,7 @@ export async function dodisText(id: string, name: string | undefined, signal: Ab
       source,
       body ? `Text${d.textProvenance === MACHINE ? " (maschinell gelesen, kann Fehler haben)" : ""}:\n${body.trim()}` : "Zu diesem Eintrag gibt es keinen Text.",
     ].join("\n"),
-    passages: name ? passages : undefined,
+    passages: name ? passagesOf(body, wanted) : undefined,
   };
 }
 

@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { dodisAdapter, passageOf } from "../../.claude/skills/archivsuche/ankai/adapters/dodis";
+import { dodisAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/dodis";
 import { readEntryPage } from "../../.claude/skills/archivsuche/ankai/lib/entry-page";
+import { passagesOf } from "../../.claude/skills/archivsuche/ankai/lib/passages";
 import type { AnkaiEnv, Ctx } from "../../.claude/skills/archivsuche/ankai/types";
 import { installMockFetch, noSignal, type MockRoute } from "./helpers/mock-fetch";
 
@@ -88,8 +89,9 @@ describe("Dodis", () => {
   });
 
   it("finds the name only where its words stand together", () => {
-    expect(passageOf("Anna geht. Dann kommt viel später erst Müster.", ["anna", "muster"])).toBeUndefined();
-    expect(passageOf("Dr. Anna M. Müster kam.", ["anna", "muster"])).toBe("Dr. Anna M. Müster kam.");
+    expect(passagesOf("Anna geht. Dann kommt viel später erst Müster.", ["anna", "muster"])).toEqual([]);
+    expect(passagesOf("Dr. Anna M. Müster kam.", ["anna", "muster"])).toEqual(["Dr. Anna M. Müster kam."]);
+    expect(passagesOf(`Müster, Anna. ${"Lorem ".repeat(80)}Anna Müster und Anna Müster.`, ["anna", "muster"])).toHaveLength(2);
   });
 
   it("reads a person with the documents, and a long document to its end for a name", async () => {

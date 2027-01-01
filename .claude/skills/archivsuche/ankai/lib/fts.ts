@@ -24,3 +24,14 @@ export function closeTogether(terms: string, distance = 2): string | undefined {
   for (const w of words) groups = groups.flatMap((g) => spellings(w).map((s) => [...g, phrase(s)]));
   return groups.map((g) => (g.length === 1 ? g[0]! : `NEAR(${g.join(" ")}, ${distance})`)).join(" OR ");
 }
+
+/** The name in its spellings for a search that reads "Müller" and "Muller" as one, but "Mueller" as another name. */
+export function wordings(name: string): string[] {
+  const seen = new Map<string, string>();
+  const all = queryWords(name).reduce<string[]>((done, w) => done.flatMap((d) => spellings(w).map((s) => `${d} ${s}`.trim())), [""]);
+  for (const w of all) {
+    const key = w.replace(/ß/g, "ss").normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+    if (!seen.has(key)) seen.set(key, w);
+  }
+  return [...seen.values()].slice(0, 4);
+}

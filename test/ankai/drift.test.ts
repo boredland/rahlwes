@@ -23,6 +23,7 @@ import { hebisAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/he
 import { ushmmAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/ushmm";
 import { openarchievenAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/openarchieven";
 import { roseVallandAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/rose-valland";
+import { ajrAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/ajr";
 import { agorhaAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/agorha";
 import { dodisAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/dodis";
 import { oestaAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/oesta";
@@ -583,6 +584,17 @@ d("Dodis", () => {
     expect((await readEntryPage("https://dodis.ch/18714", ctx(), "Richard Merton")).passages!.length).toBeGreaterThan(0);
     expect((await dodisAdapter.search({ name: "Goldschmidt", limit: 50 }, ctx())).total!).toBeLessThan(60);
     expect((await dodisAdapter.search({ name: "Xqzvwrtpl", limit: 5 }, ctx())).total).toBe(0);
+  });
+});
+
+d("AJR Journal", () => {
+  it("still finds a search notice with its passage, and tells no hits", async () => {
+    const [hans, none] = await Promise.all([ajrAdapter.search({ name: "Goldschmidt, Hans", limit: 5 }, ctx()), ajrAdapter.search({ name: "Xqzvwrtpl", limit: 5 }, ctx())]);
+    const notice = hans.records.find((r) => r.sourceId === "november-1995")!;
+    expect(notice).toMatchObject({ date: "11.1995", reference: "Seite 13" });
+    if (hans.total! <= 3) expect(notice.facts![0]!.value).toContain("formerly of Dusseldorf");
+    expect(none.total).toBe(0);
+    expect((await readEntryPage(notice.landingUrl, ctx(), "Hans Goldschmidt")).passages!.length).toBeGreaterThan(0);
   });
 });
 
