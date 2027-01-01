@@ -492,7 +492,7 @@ Spruchkammer file → `perpetrator`), never a verdict about a person.
 books, photographs), each an ordinary adapter: `hmf` (the Historisches Museum Frankfurt's
 published object PDF, 14,708 short titles with Wayback links, downloaded once into the data
 folder and searched with German spelling folding; its online collection is offline),
-`digibaeck` (the Leo Baeck Institute's digitized holdings in the CJH Primo), `nli` (National
+`cjh` (Center for Jewish History, New York: the whole Primo catalogue of the Leo Baeck Institute, YIVO and three partners, the name as a phrase both ways round), `digibaeck` (its digitized Leo Baeck part, only on request since `cjh` contains it), `nli` (National
 Library of Israel Primo), `imj` (Israel Museum, Jerusalem), `staedel` (the Städel's Digital Collection through the JSON
 search its own page calls, `/api/search?q=&lang=de&p=`, pages of 120; each work page is read for
 acquisition and provenance chain), `mak` (the Museum Angewandte Kunst's "Sammlung digital": its
@@ -519,8 +519,8 @@ instance's JSON API, which holds every regional one, Hessen included; each hit's
 read in German for dating, events and picture), `europeana` (Search API, needs a free
 `EUROPEANA_KEY` from the environment or `~/.config/rahlbot/europeana.env`; without it the source is
 `not-configured`), `internetarchive` (catalogue fields, `--mediatyp`) and `ia-volltext` (OCR full
-text). Added 2026-12-31, `mak`, `hanau`, `ubffm`, `rose-valland`, `agorha`, `dodis` and `ajr` 2027-01-01. `search.mjs seite <url>` reads one entry
-of Arcinsys, APERTUS, LAGIS, Epidat, the Personenlexikon, Proveana, Lost Art, Rose Valland, AGORHA, Dodis, the AJR Journal, the Jüdisches Museum Berlin, the Museen Hanau or the UB on request (`ankai/lib/entry-page.ts`); for a UB page with a hit
+text). Added 2026-12-31, `mak`, `hanau`, `ubffm`, `rose-valland`, `agorha`, `dodis`, `ajr` and `cjh` 2027-01-01. `search.mjs seite <url>` reads one entry
+of Arcinsys, APERTUS, LAGIS, Epidat, the Personenlexikon, Proveana, Lost Art, Rose Valland, AGORHA, Dodis, the AJR Journal, the Center for Jewish History, the Jüdisches Museum Berlin, the Museen Hanau or the UB on request (`ankai/lib/entry-page.ts`); for a UB page with a hit
 that is its OCR text from `/download/fulltext/plain/<id>`, which has no bot check. NLI and the Israel Museum sit behind
 browser checks that only FlareSolverr's own browser passes (`lib/fetch-page.ts`), 10 to 20 s
 a search. NLI is searched in Latin letters OR Hebrew (`--hebraeisch`, else guessed by

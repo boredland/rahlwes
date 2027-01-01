@@ -23,6 +23,7 @@ import { hebisAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/he
 import { ushmmAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/ushmm";
 import { openarchievenAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/openarchieven";
 import { roseVallandAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/rose-valland";
+import { cjhAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/cjh";
 import { ajrAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/ajr";
 import { agorhaAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/agorha";
 import { dodisAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/dodis";
@@ -595,6 +596,23 @@ d("AJR Journal", () => {
     if (hans.total! <= 3) expect(notice.facts![0]!.value).toContain("formerly of Dusseldorf");
     expect(none.total).toBe(0);
     expect((await readEntryPage(notice.landingUrl, ctx(), "Hans Goldschmidt")).passages!.length).toBeGreaterThan(0);
+  });
+});
+
+d("Center for Jewish History", () => {
+  it("still finds a portrait, mentions in finding aids and the partners, and tells no hits", async () => {
+    const [merton, many, none] = await Promise.all(["Merton, Richard", "Oppenheimer", "Xqzvwrtpl"].map((name) => cjhAdapter.search({ name, limit: 10 }, ctx())));
+    expect(merton!.records.find((r) => r.sourceId === "CJH_ALEPH000207547")).toMatchObject({ reference: "F 719" });
+    expect(merton!.records.some((r) => r.matchedIn === "details")).toBe(true);
+    expect(many!.total).toBeGreaterThan(500);
+    expect(many!.note).toContain("YIVO");
+    // Two pages of 5 may overlap by one record, but must not leave one out.
+    for (const name of ["Oppenheimer", "Frank"]) {
+      const [ten, five, next] = await Promise.all([[10], [5], [5, "5"]].map(([limit, cursor]) => cjhAdapter.search({ name, limit: Number(limit), cursor: cursor as string | undefined }, ctx())));
+      expect([...five!.records, ...next!.records].map((r) => r.sourceId)).toEqual(expect.arrayContaining(ten!.records.slice(0, 9).map((r) => r.sourceId)));
+    }
+    expect(none!.total).toBe(0);
+    expect((await readEntryPage("https://links.cjh.org/primo/lbi/CJH_ALEPH000196331", ctx())).text).toContain("Merton, Richard");
   });
 });
 

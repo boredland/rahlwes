@@ -24,7 +24,7 @@ export interface PnxResponse {
 }
 
 /** Primo marks subfields with `$$X`; the readable text is the part before the first one. */
-function clean(value: string | undefined): string | undefined {
+export function clean(value: string | undefined): string | undefined {
   if (!value) return undefined;
   const text = decodeEntities(value.split("$$Q")[0]!).replace(/\u00a0/g, " ").replace(/\$\$[A-Z]/g, " ").replace(/\s+/g, " ").trim();
   return text || undefined;

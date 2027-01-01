@@ -7,6 +7,7 @@ import { kalliopeAdapter } from './adapters/kalliope.ts'
 import { shoahFrankfurtAdapter } from './adapters/shoah-frankfurt.ts'
 import { yadVashemAdapter } from './adapters/yad-vashem.ts'
 import { hmfAdapter } from './adapters/hmf.ts'
+import { cjhAdapter } from './adapters/cjh.ts'
 import { digibaeckAdapter } from './adapters/digibaeck.ts'
 import { nliAdapter } from './adapters/nli.ts'
 import { imjAdapter } from './adapters/imj.ts'
@@ -84,6 +85,7 @@ export const recordProviders: ArchiveAdapter[] = [
   arolsenAdapter,
   // Collections (objects, books, photographs) rather than person records.
   hmfAdapter,
+  cjhAdapter,
   digibaeckAdapter,
   nliAdapter,
   imjAdapter,
