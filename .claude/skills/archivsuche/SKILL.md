@@ -1,6 +1,6 @@
 ---
 name: archivsuche
-description: "Durchsucht Archive und Sammlungen lokal (EHRI, Arcinsys, Bundesarchiv Gedenkbuch, Shoah-Memorial Frankfurt, Yad Vashem, Jüdisches Museum Frankfurt, Kalliope, Arolsen; Historisches Museum Frankfurt, DigiBaeck/Leo Baeck Institute, National Library of Israel mit hebräischer Suche, Israel Museum Jerusalem, Internet Archive) nach einer Person, Familie oder einem Begriff und gibt Treffer mit Links aus. Trigger: Archivsuche, Archivrecherche, Quellen suchen, in den Archiven nachsehen, Findmittel zu einer Person, Gedenkbuch, Arolsen, Yad Vashem, Sammlung durchsuchen, Sammlungen, Museum, Objekt, Foto, Bibliothek, DigiBaeck, Leo Baeck, Nationalbibliothek Israel, hebräisch, Israel Museum, Internet Archive, Wayback; English: archive search, search the archives for a person, search museum collections."
+description: "Durchsucht Archive und Sammlungen lokal (EHRI, Arcinsys, Bundesarchiv Gedenkbuch, Shoah-Memorial Frankfurt, Yad Vashem, Jüdisches Museum Frankfurt, Kalliope, Arolsen; Historisches Museum Frankfurt, DigiBaeck/Leo Baeck Institute, National Library of Israel mit hebräischer Suche, Israel Museum Jerusalem, museum-digital mit über 1.200 Museen, Europeana, Internet Archive) nach einer Person, Familie oder einem Begriff und gibt Treffer mit Links aus. Trigger: Archivsuche, Archivrecherche, Quellen suchen, in den Archiven nachsehen, Findmittel zu einer Person, Gedenkbuch, Arolsen, Yad Vashem, Sammlung durchsuchen, Sammlungen, Museum, Objekt, Foto, Bibliothek, DigiBaeck, Leo Baeck, Nationalbibliothek Israel, hebräisch, Israel Museum, museum-digital, Europeana, Museumssammlungen, Internet Archive, Wayback; English: archive search, search the archives for a person, search museum collections."
 ---
 
 # Archivsuche und Sammlungen
@@ -44,7 +44,7 @@ suchen trotzdem.
    Sammlungen sind dieselbe Suche, eingegrenzt auf ihre Quellen:
 
    ```sh
-   node .claude/skills/archivsuche/search.mjs "Rothschild" --sources hmf,digibaeck,nli,imj,internetarchive,ia-volltext,jmf-collection --je-quelle
+   node .claude/skills/archivsuche/search.mjs "Rothschild" --sources hmf,digibaeck,nli,imj,museum-digital,europeana,internetarchive,ia-volltext,jmf-collection --je-quelle
    ```
 
    Weitere Optionen: `--je-quelle` (Treffer nach Quelle gruppiert), `--hebraeisch "שם"`
@@ -90,6 +90,8 @@ suchen trotzdem.
 | `digibaeck` | DigiBaeck, digitalisierte Bestände des Leo Baeck Institute (Erinnerungen, Familiennachlässe, Fotos) |
 | `nli` | National Library of Israel: Katalog, Archive, Digitalisate (über FlareSolverr) |
 | `imj` | Israel Museum, Jerusalem: Sammlung (über FlareSolverr; nur Titel und Link) |
+| `museum-digital` | museum-digital: über 1.200 Museen, darunter 41 in Hessen (in Frankfurt u. a. Goethe-Museum, Dommuseum, Norbert Wollheim Memorial, Sammlungen der Goethe-Universität) |
+| `europeana` | Europeana: Museen, Archive und Bibliotheken in Europa (braucht `EUROPEANA_KEY`) |
 | `internetarchive` | Internet Archive, Katalogangaben (Titel, Urheber, Schlagwort) |
 | `ia-volltext` | Internet Archive, Volltext gescannter Texte (OCR; oft langsam) |
 | `nsdap-kartei` | NSDAP-Mitgliederkartei der NARA, **nur auf Wunsch** (siehe unten) |
@@ -129,6 +131,19 @@ Suchen, die regelmäßig wiederholt werden sollen, speichert der Skill
 - **Internet Archive:** `internetarchive` sucht in Katalogangaben, `ia-volltext` im Text
   gescannter Bücher (der Auszug ist OCR-Text mit Lesefehlern). Für eine alte Webseite:
   `node .claude/skills/archivsuche/search.mjs wayback <adresse>` listet ihre Kopien.
+- **museum-digital:** durchsucht Titel, Beschreibungen und verknüpfte Personen ("Rothschild"
+  findet einen Serviettenring, in dessen Titel er nicht steht). Mehrere Wörter müssen alle
+  vorkommen, ein ODER gibt es nicht; gesucht wird in der eingegebenen Schreibweise, also mit
+  Umlaut schreiben („Müller“: fast 8.000 Objekte, „Mueller“: 177). Zu jedem Treffer wird die
+  Objektseite gelesen: Datierung, Ereignisse (wer hat es hergestellt, genutzt, wo, wann),
+  Material, Schlagworte, Beschreibung und Bild mit Rechteangabe.
+- **Europeana:** sucht den Namen als Wortgruppe in beiden Schreibweisen („Müller“ oder
+  „Mueller“). Der Link führt zu Europeana; „Beim Museum/Archiv“ nennt die Seite der
+  liefernden Einrichtung. Braucht einen kostenlosen Schlüssel: `EUROPEANA_KEY` in der Umgebung
+  oder in `~/.config/rahlbot/europeana.env` (anlegen mit
+  `~/.orca/bots/rahlbot/bin/geheimnis-setzen europeana EUROPEANA_KEY`). Ohne Schlüssel heißt die
+  Quelle „NICHT EINGERICHTET“, nicht „keine Treffer“. Europeana blättert höchstens bis zum
+  1.000. Treffer; darüber die Suche enger fassen.
 - **Jüdisches Museum Frankfurt:** die Sammlung (`jmf-collection`); die Bibliothek steht im
   Katalog der Frankfurter Museumsbibliotheken (Link unter „Selbst weitersuchen“).
 

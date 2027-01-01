@@ -44,12 +44,23 @@ function proxyToken() {
   }
 }
 
+// Keys entered with geheimnis-setzen (`NAME='value'` lines). Read, never printed.
+function secretFile(service, name) {
+  try {
+    const text = readFileSync(join(homedir(), '.config/rahlbot', `${service}.env`), 'utf8')
+    return text.match(new RegExp(`^${name}='([^']*)'$`, 'm'))?.[1] || undefined
+  } catch {
+    return undefined
+  }
+}
+
 /** Settings for the adapters, from the environment unless given. */
 export function environment({ dataDir = process.env.ARCHIVSUCHE_DATEN ?? DEFAULT_DATA_DIR, store } = {}) {
   return {
     store: store ?? new SqliteStore(join(dataDir, 'archivsuche.sqlite')),
     dataDir,
     EHRI_TOKEN: process.env.EHRI_TOKEN,
+    EUROPEANA_KEY: process.env.EUROPEANA_KEY ?? secretFile('europeana', 'EUROPEANA_KEY'),
     FLARESOLVERR_URL: process.env.FLARESOLVERR_URL ?? DEFAULT_FLARESOLVERR,
     fetchProxy: { url: process.env.FETCH_PROXY_URL ?? DEFAULT_FETCH_PROXY, token: proxyToken() },
     forceRoute: { flaresolverr: 'FlareSolverr', 'fetch-proxy': 'fetch-proxy' }[process.env.ARCHIVSUCHE_WEG ?? ''],

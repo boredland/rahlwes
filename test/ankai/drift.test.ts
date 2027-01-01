@@ -7,6 +7,8 @@ import { kalliopeAdapter } from "../../.claude/skills/archivsuche/ankai/adapters
 import { expandNameVariants } from "../../.claude/skills/archivsuche/ankai/lib/gnd";
 import { parseArcinsysDetail } from "../../.claude/skills/archivsuche/ankai/lib/arcinsys-parse";
 import { arcinsysAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/arcinsys";
+import { museumDigitalAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/museum-digital";
+import { europeanaAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/europeana";
 import { SourceUnavailable } from "../../.claude/skills/archivsuche/ankai/lib/unavailable";
 import { queryGedenkbuch } from "../../.claude/skills/archivsuche/ankai/adapters/gedenkbuch";
 import type { Ctx, AnkaiEnv } from "../../.claude/skills/archivsuche/ankai/types";
@@ -190,5 +192,34 @@ d("Bundesarchiv Gedenkbuch form and CSV export", () => {
     const res = await jmfCollectionAdapter.search({ name: "Frank", limit: 5 }, ctx());
     expect(res.total).toBeGreaterThan(12);
     expect(res.cursor).toBe("2");
+  });
+});
+
+d("museum-digital JSON contract", () => {
+  it("lists objects with a total and serves object pages in German, for two names", async () => {
+    for (const name of ["Rothschild", "Oppenheimer"]) {
+      const res = await museumDigitalAdapter.search({ name, limit: 2 }, ctx());
+      expect(res.total, name).toBeGreaterThan(2);
+      expect(res.cursor, name).toBe("2");
+      expect(res.note, name).toBeUndefined(); // every object page loaded
+      const r = res.records[0]!;
+      expect(r.title && r.holdingInstitution && r.landingUrl, name).toBeTruthy();
+      expect(r.facts?.map((f) => f.label).join(" "), name).not.toMatch(/\b(Created|Was used)\b/);
+    }
+  });
+
+  it("still answers a search without hits with its 404 message", async () => {
+    expect((await museumDigitalAdapter.search({ name: "Xqzvwrtpl", limit: 2 }, ctx())).records).toEqual([]);
+  });
+});
+
+d.skipIf(!process.env.EUROPEANA_KEY)("Europeana search contract", () => {
+  it("returns items with our field names for two names", async () => {
+    for (const name of ["Rothschild", "Müller"]) {
+      const res = await europeanaAdapter.search({ name, limit: 2 }, ctx({ EUROPEANA_KEY: process.env.EUROPEANA_KEY }));
+      expect(res.total, name).toBeGreaterThan(2);
+      expect(res.records[0]!.landingUrl, name).toMatch(/^https:\/\/www\.europeana\.eu\/item\//);
+      expect(res.records[0]!.holdingInstitution, name).toBeTruthy();
+    }
   });
 });

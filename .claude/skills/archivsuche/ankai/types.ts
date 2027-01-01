@@ -96,6 +96,8 @@ export interface AnkaiEnv {
   /** The local copy of the Gedenkbuch (`lib/store.ts`), filled by its live searches. */
   store: RecordStore
   EHRI_TOKEN?: string
+  /** Free personal key for Europeana's search API. */
+  EUROPEANA_KEY?: string
   /** FlareSolverr's `/v1` endpoint; tried when a site answers with a challenge. */
   FLARESOLVERR_URL?: string
   /** Last resort after FlareSolverr. */

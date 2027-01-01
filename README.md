@@ -399,8 +399,12 @@ books, photographs), each an ordinary adapter: `hmf` (the Historisches Museum Fr
 published object PDF, 14,708 short titles with Wayback links, downloaded once into the data
 folder and searched with German spelling folding; its online collection is offline),
 `digibaeck` (the Leo Baeck Institute's digitized holdings in the CJH Primo), `nli` (National
-Library of Israel Primo), `imj` (Israel Museum, Jerusalem), `internetarchive` (catalogue
-fields, `--mediatyp`) and `ia-volltext` (OCR full text). NLI and the Israel Museum sit behind
+Library of Israel Primo), `imj` (Israel Museum, Jerusalem), `museum-digital` (the global
+instance's JSON API, which holds every regional one, Hessen included; each hit's object page is
+read in German for dating, events and picture), `europeana` (Search API, needs a free
+`EUROPEANA_KEY` from the environment or `~/.config/rahlbot/europeana.env`; without it the source is
+`not-configured`), `internetarchive` (catalogue fields, `--mediatyp`) and `ia-volltext` (OCR full
+text). Added 2026-12-31. NLI and the Israel Museum sit behind
 browser checks that only FlareSolverr's own browser passes (`lib/fetch-page.ts`), 10 to 20 s
 a search. NLI is searched in Latin letters OR Hebrew (`--hebraeisch`, else guessed by
 `lib/hebrew.ts` and labelled as a guess); Hebrew titles are printed as originals for the

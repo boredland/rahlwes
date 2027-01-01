@@ -10,6 +10,8 @@ import { digibaeckAdapter } from './adapters/digibaeck.ts'
 import { nliAdapter } from './adapters/nli.ts'
 import { imjAdapter } from './adapters/imj.ts'
 import { internetArchiveAdapter, internetArchiveFullTextAdapter } from './adapters/internet-archive.ts'
+import { museumDigitalAdapter } from './adapters/museum-digital.ts'
+import { europeanaAdapter } from './adapters/europeana.ts'
 import { nsdapKarteiAdapter } from './adapters/nsdap-kartei.ts'
 import { linkOutBuilders } from './adapters/linkouts.ts'
 import { gedenkbuchAdapter } from './adapters/gedenkbuch.ts'
@@ -40,6 +42,8 @@ export const recordProviders: ArchiveAdapter[] = [
   digibaeckAdapter,
   nliAdapter,
   imjAdapter,
+  museumDigitalAdapter,
+  europeanaAdapter,
   internetArchiveAdapter,
   internetArchiveFullTextAdapter,
   // Only when a search names it (`onRequestOnly`).
