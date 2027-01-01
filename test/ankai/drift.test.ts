@@ -14,6 +14,7 @@ import { ARCHIVES, ddbArchivesAdapter, DHM, dhmAdapter, MUSEUMS } from "../../.c
 import { hanauAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/hanau";
 import { bundesarchivAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/bundesarchiv";
 import { HOLDINGS, refreshBundesarchiv } from "../../.claude/skills/archivsuche/ankai/lib/bundesarchiv";
+import { oorlogsbronnenAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/oorlogsbronnen";
 import { epidatAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/epidat";
 import { refreshEpidat } from "../../.claude/skills/archivsuche/ankai/lib/epidat";
 import { personenlexikonAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/personenlexikon";
@@ -398,6 +399,25 @@ d("Bundesarchiv finding aids", () => {
     } finally {
       rmSync(dataDir, { recursive: true, force: true });
     }
+  });
+});
+
+d("Oorlogsbronnen", () => {
+  it("still finds people with their family and sources, pages, and tells no hits", async () => {
+    const [max, place, second, none] = await Promise.all([
+      oorlogsbronnenAdapter.search({ name: "Max Oppenheimer", limit: 5 }, ctx()),
+      oorlogsbronnenAdapter.search({ name: "Goldschmidt Frankfurt", limit: 3 }, ctx()),
+      oorlogsbronnenAdapter.search({ name: "Müller", limit: 2, cursor: "name:1000" }, ctx()),
+      oorlogsbronnenAdapter.search({ name: "Xqzvwrtpl", limit: 2 }, ctx()),
+    ]);
+    const father = max.records.find((r) => r.birth?.place === "Heldenbergen")!;
+    expect(father).toMatchObject({ birth: { date: "1887-03-20" }, death: { date: "1943-05-28", place: "Sobibor" } });
+    expect(father.facts!.find((f) => f.label === "Quellen")!.value).toContain("joodsmonument.nl");
+    expect(place.note).toContain("Geburtsort");
+    expect(place.records[0]!.birth!.place).toContain("Frankfurt");
+    expect(second.total).toBeGreaterThan(1000);
+    expect(second.records).toHaveLength(2);
+    expect(none.total).toBe(0);
   });
 });
 

@@ -27,6 +27,24 @@ export const linkOutBuilders: LinkOutBuilder[] = [
     },
   },
   {
+    // The source `oorlogsbronnen` has the people only; over photographs and archive items its endpoint took 14 s.
+    id: "oorlogsbronnen-suche",
+    label: "Oorlogsbronnen",
+    build(q: PersonQuery): LinkOut[] {
+      if (!q.name) return [];
+      const url = new URL("https://www.oorlogsbronnen.nl/zoeken");
+      url.searchParams.set("term", q.name.trim());
+      return [
+        {
+          source: "oorlogsbronnen-suche",
+          label: "Oorlogsbronnen (Niederlande), auch Fotos und Archivstücke",
+          url: url.toString(),
+          note: "Die ganze Suche über 250 Archive und Museen, im Browser.",
+        },
+      ];
+    },
+  },
+  {
     // The libraries of the Jüdisches Museum and the Historisches Museum Frankfurt (and other
     // Frankfurt museums) share this catalogue; both museums link it as their library search.
     id: "museumsbibliotheken-ffm",
