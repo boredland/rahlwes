@@ -17,6 +17,7 @@ import { ddbArchivesAdapter, ddbMuseumsAdapter, dhmAdapter } from './adapters/dd
 import { zeitungenAdapter } from './adapters/zeitungen.ts'
 import { bundesarchivAdapter } from './adapters/bundesarchiv.ts'
 import { gazetteAdapter } from './adapters/gazette.ts'
+import { memorialShoahAdapter } from './adapters/memorial-shoah.ts'
 import { adressbuecherAdapter } from './adapters/adressbuecher.ts'
 import { verlustlistenAdapter } from './adapters/verlustlisten.ts'
 import { annoAdapter } from './adapters/anno.ts'
@@ -75,6 +76,7 @@ export const recordProviders: ArchiveAdapter[] = [
   verlustlistenAdapter,
   adressbuecherAdapter,
   holocaustCzAdapter,
+  memorialShoahAdapter,
   ushmmAdapter,
   oorlogsbronnenAdapter,
   openarchievenAdapter,

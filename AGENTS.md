@@ -545,9 +545,11 @@ the Gedenkbuch copy had never been loaded, and all of it read as "0 hits".
   museum-digital read their object pages with each search because their result lists carry almost
   nothing; do not add that to the walled sources.
 - The owner allowed these on 2027-01-01 although their `robots.txt` bars the search, because rahlbot is only an interface for the searches
-  Ann-Kathrin would run herself: hebis (`hwk1.hebis.de`), the US Holocaust Memorial Museum, the Mémorial de la Shoah (once its
-  TLS certificate is valid again), the Center for Jewish History and CompGen's address books. Same limits as the UB: one result page per
+  Ann-Kathrin would run herself: hebis (`hwk1.hebis.de`), the US Holocaust Memorial Museum, the Mémorial de la Shoah, the Center for Jewish History and CompGen's address books. Same limits as the UB: one result page per
   search, no loops over names. The Swiss federal archives through LINDAS, and Dodis, were allowed the same day.
+- The server of the Mémorial let its TLS certificate run out on 2026-12-30, and the owner asked to work around it (2027-01-01). `lib/lapsed-tls.ts` still checks it: only the date
+  may be wrong, the public key must be the known one, and not for longer than 90 days. Never switch the check off (`rejectUnauthorized: false` alone, `curl -k`) for this or another
+  source. Before pinning a key, verify the certificate for a date on which it was valid (`openssl s_client -attime`).
 - ANNO (`anno`) is asked through the interface of its own search page, which `robots.txt` leaves open. Its page viewer stands behind a Turnstile check:
   do not send FlareSolverr there. The lines with the name come from the preview call, one issue at a time, through `seite`.
 - The Bundesarchiv's finding aids (`bundesarchiv`) are CC0, but name thousands of victims and accused, patients among them. The

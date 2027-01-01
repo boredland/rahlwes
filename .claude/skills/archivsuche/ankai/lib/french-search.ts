@@ -44,6 +44,8 @@ const FRENCH_TOWNS: Record<string, string> = {
   zürich: "Zurich",
 };
 
+export const frenchTown = (town: string): string | undefined => FRENCH_TOWNS[town.toLowerCase()];
+
 /** Where a name may stand, best place first. */
 export interface Place {
   label: string;

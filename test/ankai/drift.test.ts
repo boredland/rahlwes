@@ -25,6 +25,7 @@ import { openarchievenAdapter } from "../../.claude/skills/archivsuche/ankai/ada
 import { roseVallandAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/rose-valland";
 import { cjhAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/cjh";
 import { adressbuecherAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/adressbuecher";
+import { memorialShoahAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/memorial-shoah";
 import { ajrAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/ajr";
 import { agorhaAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/agorha";
 import { dodisAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/dodis";
@@ -627,6 +628,23 @@ d("Adressbücher (CompGen)", () => {
     expect(doctor).toMatchObject({ title: "Oppenheimer, Hermann", date: "1877" });
     expect(none.total).toBe(0);
     expect((await readEntryPage(doctor.landingUrl, ctx())).text).toMatch(/Buch: Adress-Buch von Frankfurt a\. M\.\nSeite: 308/);
+  });
+});
+
+d("Mémorial de la Shoah", () => {
+  it("still finds deported persons born in Frankfurt, pages without gaps, and tells no hits", async () => {
+    const [born, all, second, none] = await Promise.all([
+      memorialShoahAdapter.search({ name: "Goldschmidt", place: "Frankfurt", limit: 10 }, ctx()),
+      memorialShoahAdapter.search({ name: "Müller", limit: 10 }, ctx()),
+      memorialShoahAdapter.search({ name: "Müller", limit: 5, cursor: "5" }, ctx()),
+      memorialShoahAdapter.search({ name: "Xqzvwrtpl", limit: 5 }, ctx()),
+    ]);
+    const blanka = born.records.find((r) => r.sourceId === "p_217014")!;
+    expect(blanka).toMatchObject({ role: "victim", birth: { date: "21.06.1889" } });
+    expect(all.total).toBeGreaterThan(100);
+    expect(second.records.map((r) => r.sourceId)).toEqual(all.records.slice(5).map((r) => r.sourceId));
+    expect(none.total).toBe(0);
+    expect((await readEntryPage(blanka.landingUrl, ctx())).text).toMatch(/Stadt: DEAUVILLE[\s\S]*Ziel: Auschwitz/);
   });
 });
 
