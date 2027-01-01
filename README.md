@@ -282,7 +282,7 @@ The archive search runs locally, in the `archivsuche` skill
 (`.claude/skills/archivsuche/`), on the machine of whoever asks: the bot or a terminal. It
 searches the archives that matter for research in the name of victims of National
 Socialism — EHRI, Arolsen, Kalliope, the Shoah-Memorial Frankfurt, the Jüdisches Museum
-collection, Arcinsys (Hessen; Niedersachsen with Bremen), APERTUS (Rheinland-Pfalz), Yad Vashem and the Bundesarchiv Gedenkbuch — and collections (see
+collection, Arcinsys (Hessen; Niedersachsen with Bremen; Schleswig-Holstein), APERTUS (Rheinland-Pfalz), Yad Vashem and the Bundesarchiv Gedenkbuch — and collections (see
 *Collections* below), with deep links to Matricula, the Frankfurt museum libraries'
 catalogue and NARA.
 
@@ -322,8 +322,9 @@ for example.org, and nothing depends on it.
 
 Arcinsys is queried through the JSON behind its own result table
 (`search_doSearch.action`), so it pages and reports its real total; the Worker version
-parsed the first ten rendered rows. Hessen (`arcinsys`) and Niedersachsen (`arcinsys-ni`) run
-the same software on separate servers, so one factory in `adapters/arcinsys.ts` makes both.
+parsed the first ten rendered rows. Hessen (`arcinsys`), Niedersachsen (`arcinsys-ni`) and
+Schleswig-Holstein (`arcinsys-sh`) run the same software on separate servers, so one factory in
+`adapters/arcinsys.ts` makes all three.
 
 APERTUS (`apertus`) is read through the two POSTs of its own result page: `queryfacet.php` for the
 counts per archive and kind, `queryOneExt.php` for the rows. It has no common ranking, so the

@@ -19,7 +19,7 @@ import type { AdapterResult, ArchiveAdapter, ArchiveRecord, Ctx, PersonQuery } f
  * Until then this went through the fetch-proxy's headless browser and parsed the rendered
  * table, which only ever showed the first page.
  *
- * Hessen and Niedersachsen (with Bremen) run the same software on separate servers with
+ * Hessen, Niedersachsen (with Bremen) and Schleswig-Holstein run the same software on separate servers with
  * separate holdings, so each is a source of its own.
  */
 interface ArcinsysSite {
@@ -157,3 +157,9 @@ function toRecord(row: ArcinsysRow, source: string, origin: string): ArchiveReco
     accessNote: laufzeit ? `Laufzeit: ${laufzeit}` : undefined,
   };
 }
+
+export const arcinsysShAdapter = createArcinsysAdapter({
+  id: "arcinsys-sh",
+  label: "Arcinsys (SH)",
+  origin: "https://arcinsys.schleswig-holstein.de",
+});

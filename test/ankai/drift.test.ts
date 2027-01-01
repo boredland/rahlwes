@@ -7,7 +7,7 @@ import { kalliopeAdapter } from "../../.claude/skills/archivsuche/ankai/adapters
 import { expandNameVariants } from "../../.claude/skills/archivsuche/ankai/lib/gnd";
 import { parseArcinsysDetail } from "../../.claude/skills/archivsuche/ankai/lib/arcinsys-parse";
 import { apertusAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/apertus";
-import { arcinsysAdapter, arcinsysNiAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/arcinsys";
+import { arcinsysAdapter, arcinsysNiAdapter, arcinsysShAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/arcinsys";
 import { museumDigitalAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/museum-digital";
 import { staedelAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/staedel";
 import { ubffmAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/ubffm";
@@ -248,7 +248,7 @@ d("Städel search and work pages", () => {
   });
 });
 
-d("APERTUS and Arcinsys Niedersachsen", () => {
+d("APERTUS and Arcinsys Niedersachsen, Schleswig-Holstein", () => {
   it("APERTUS gives different hits for two names, pages without repeats, and reads an entry", async () => {
     const opp = await apertusAdapter.search({ name: "Oppenheimer", limit: 6 }, ctx());
     expect(opp.total).toBeGreaterThan(100);
@@ -262,10 +262,13 @@ d("APERTUS and Arcinsys Niedersachsen", () => {
     expect((await apertusAdapter.search({ name: "Xqzvwrtpl", limit: 2 }, ctx())).total).toBe(0);
   });
 
-  it("Arcinsys Niedersachsen gives different hits for two names and pages", async () => {
-    const opp = await arcinsysNiAdapter.search({ name: "Oppenheimer", limit: 3 }, ctx());
-    const next = await arcinsysNiAdapter.search({ name: "Oppenheimer", limit: 3, cursor: opp.cursor }, ctx());
-    const gold = await arcinsysNiAdapter.search({ name: "Goldschmidt", limit: 3 }, ctx());
+  it.each([
+    ["Niedersachsen", arcinsysNiAdapter],
+    ["Schleswig-Holstein", arcinsysShAdapter],
+  ])("Arcinsys %s gives different hits for two names and pages", async (_state, adapter) => {
+    const opp = await adapter.search({ name: "Oppenheimer", limit: 3 }, ctx());
+    const next = await adapter.search({ name: "Oppenheimer", limit: 3, cursor: opp.cursor }, ctx());
+    const gold = await adapter.search({ name: "Goldschmidt", limit: 3 }, ctx());
     expect(new Set([...opp.records, ...next.records, ...gold.records].map((r) => r.sourceId)).size).toBe(9);
   });
 });

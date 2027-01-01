@@ -65,7 +65,7 @@ export function roleHintFromContext(context: string): ArchiveRecord["role"] {
 export function firstTitle(html: string): string | undefined {
   const m = /<title>([^<]*)<\/title>/i.exec(html);
   if (!m) return undefined;
-  const t = decodeEntities(m[1]!).replace(/\u00a0/g, " ").trim();
+  const t = decodeEntities(m[1]!).replace(/\s+/g, " ").trim();
   return t.replace(/^Arcinsys \| (Detailseite:\s*)?/i, "").trim() || undefined;
 }
 

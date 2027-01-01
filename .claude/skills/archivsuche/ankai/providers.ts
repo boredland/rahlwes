@@ -1,5 +1,5 @@
 import { apertusAdapter } from './adapters/apertus.ts'
-import { arcinsysAdapter, arcinsysNiAdapter } from './adapters/arcinsys.ts'
+import { arcinsysAdapter, arcinsysNiAdapter, arcinsysShAdapter } from './adapters/arcinsys.ts'
 import { arolsenAdapter } from './adapters/arolsen.ts'
 import { ehriAdapter } from './adapters/ehri.ts'
 import { jmfCollectionAdapter } from './adapters/jmf-collection.ts'
@@ -38,6 +38,7 @@ export const recordProviders: ArchiveAdapter[] = [
   ehriAdapter,
   arcinsysAdapter,
   arcinsysNiAdapter,
+  arcinsysShAdapter,
   apertusAdapter,
   gedenkbuchAdapter,
   shoahFrankfurtAdapter,
