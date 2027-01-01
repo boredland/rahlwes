@@ -15,6 +15,7 @@ import { hanauAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/ha
 import { bundesarchivAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/bundesarchiv";
 import { HOLDINGS, refreshBundesarchiv } from "../../.claude/skills/archivsuche/ankai/lib/bundesarchiv";
 import { oorlogsbronnenAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/oorlogsbronnen";
+import { zeitungenAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/zeitungen";
 import { epidatAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/epidat";
 import { refreshEpidat } from "../../.claude/skills/archivsuche/ankai/lib/epidat";
 import { personenlexikonAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/personenlexikon";
@@ -418,6 +419,20 @@ d("Oorlogsbronnen", () => {
     expect(second.total).toBeGreaterThan(1000);
     expect(second.records).toHaveLength(2);
     expect(none.total).toBe(0);
+  });
+});
+
+d("Deutsches Zeitungsportal", () => {
+  it("still finds a name in the text, filters, and reads the page", async () => {
+    const all = await zeitungenAdapter.search({ name: "Max Oppenheimer", limit: 2 }, ctx());
+    expect(all.total).toBeGreaterThan(1000);
+    expect(all.records[0]!.preview).toMatch(/Oppenheimer/i);
+    const some = await zeitungenAdapter.search({ name: "Max Oppenheimer", limit: 2, years: "1950", place: "New York" }, ctx());
+    expect(some.total).toBeGreaterThan(0);
+    expect(some.total).toBeLessThan(all.total!);
+    expect(some.records[0]!.date).toMatch(/1950$/);
+    expect((await readEntryPage(some.records[0]!.landingUrl, ctx(), "Oppenheimer")).passages!.join(" ")).toMatch(/Oppenheimer/i);
+    expect((await zeitungenAdapter.search({ name: "Xqzvwrtpl", limit: 2 }, ctx())).total).toBe(0);
   });
 });
 

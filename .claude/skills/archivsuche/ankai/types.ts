@@ -64,6 +64,10 @@ export interface PersonQuery {
   mediaType?: string
   /** Arcinsys: only the hits of this archive, by its name or part of it. */
   archive?: string
+  /** Newspapers: published in these years, "1933-1945" or "1938". */
+  years?: string
+  /** Newspapers: published in this town. */
+  place?: string
 }
 
 export interface AdapterResult {
@@ -130,6 +134,8 @@ export interface ArchiveAdapter {
    * sensitive data (the NSDAP membership file).
    */
   onRequestOnly?: boolean
+  /** `false`: a saved search asks this source only when it names it. */
+  savedSearch?: false
   /** Milliseconds this source needs at least; a shorter overall timeout is raised for it. */
   minTimeoutMs?: number
   getRecord?(id: string, ctx: Ctx): Promise<ArchiveRecord | null>

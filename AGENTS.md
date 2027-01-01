@@ -552,7 +552,7 @@ the Gedenkbuch copy had never been loaded, and all of it read as "0 hits".
   copy lives only in the data folder; tests use invented entries.
 - The Deutsche Digitale Bibliothek as a whole was removed on 2026-12-19 by the owner's decision. On 2027-01-01
   the owner let it back in as the way to chosen houses only (`adapters/ddb.ts`): do not turn it into a
-  search over everything. The Deutsches Historisches Museum is read there because its own database
+  search over everything. Its newspapers (`zeitungen`) came the same day, on the owner's request. The Deutsches Historisches Museum is read there because its own database
   (`db.dhm.de`) bars every program in `robots.txt`; do not query that site.
 
 ## Newsletter consent is not a detail

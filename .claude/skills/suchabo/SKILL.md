@@ -26,12 +26,14 @@ node $S pruefen --name "Fleisch" # nur eine
 ```
 
 - `--name` ist ein kurzer Name für die Suche, eindeutig; `--begriff` ist der gesuchte Name.
-- Ohne `--quellen` werden alle Quellen durchsucht, auch solche, die später dazukommen. Die IDs
+- Ohne `--quellen` werden alle Quellen durchsucht (bis auf die zwei unten), auch solche, die später dazukommen. Die IDs
   liefert `node .claude/skills/archivsuche/search.mjs --quellen`; unbekannte lehnt
   `speichern` ab.
 - Die NSDAP-Kartei (`nsdap-kartei`) läuft in einem Suchabo nur, wenn sie in `--quellen`
   steht. Speichere sie nur, wenn Ann-Kathrin das ausdrücklich so möchte; „alle Quellen“
   heißt ohne sie.
+- Auch das Deutsche Zeitungsportal (`zeitungen`) läuft nur mit, wenn es in `--quellen` steht: dort kommen ständig
+  Zeitungen dazu, und fast jede Woche gäbe es neue Namensvettern.
 - `--keywords`, `--geburt`, `--tod` filtern nicht, sie schärfen nur die Sortierung.
 
 ## Wie „pruefen“ vergleicht

@@ -18,6 +18,10 @@ export interface SearchParams {
   /** Internet Archive media type: texts, image, audio, movies. */
   mediaType?: string;
   archive?: string;
+  years?: string;
+  place?: string;
+  /** Set by the `suchabo` skill; leaves out the sources with `savedSearch: false`. */
+  forSavedSearch?: boolean;
   /**
    * Per source. 60 s by default: locally there is no Worker limit, and a source that has
    * to go through FlareSolverr first needs 20 to 40 s for the challenge alone. The Worker
@@ -42,6 +46,8 @@ export async function runSearch(params: SearchParams, env: AnkaiEnv): Promise<Se
     hebrewGiven: params.hebrewNames?.length ? true : undefined,
     mediaType: params.mediaType,
     archive: params.archive,
+    years: params.years,
+    place: params.place,
   };
 
   if (params.expandNames && query.name) {
@@ -63,7 +69,7 @@ export async function runSearch(params: SearchParams, env: AnkaiEnv): Promise<Se
   // A source that runs only on request never joins a search over everything.
   const active = selected
     ? recordProviders.filter((a) => selected.has(a.id))
-    : recordProviders.filter((a) => !a.onRequestOnly);
+    : recordProviders.filter((a) => !a.onRequestOnly && !(params.forSavedSearch && a.savedSearch === false));
 
   return fanOut(query, env, { adapters: active, linkOutBuilders: linkOutProviders, timeoutMs });
 }

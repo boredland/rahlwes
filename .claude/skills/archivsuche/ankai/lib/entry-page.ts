@@ -11,13 +11,14 @@ import { JMBERLIN_SITE, jmberlinText } from "../adapters/jmberlin.ts";
 import { LAGIS_SITE, lagisEntry } from "../adapters/lagis.ts";
 import { LEXIKON_SITE, lexikonText } from "../adapters/personenlexikon.ts";
 import { UBFFM_SITE } from "../adapters/ubffm.ts";
+import { newspaperText } from "../adapters/zeitungen.ts";
 import { WebSession } from "./transport.ts";
 import type { Ctx } from "../types.ts";
 
 /**
  * One entry page, read because a hit is of interest (owner, 2026-12-31: entry pages are fine
  * when chosen, never in a loop). For the sources whose search lists hits without their details:
- * Proveana, Lost Art, the Jüdisches Museum Berlin, the Museen Hanau, Arcinsys, APERTUS, LAGIS, Epidat, the Bundesarchiv, the DDB, the Frankfurter Personenlexikon and the UB Frankfurt's Digitale Sammlungen, where a page
+ * Proveana, Lost Art, the Jüdisches Museum Berlin, the Museen Hanau, Arcinsys, APERTUS, LAGIS, Epidat, the Bundesarchiv, the DDB (newspapers as OCR text), the Frankfurter Personenlexikon and the UB Frankfurt's Digitale Sammlungen, where a page
  * with a hit is read as its OCR text. The other sources already carry their details in the hit.
  */
 export interface EntryPage {
@@ -160,6 +161,11 @@ export async function readEntryPage(address: string, ctx: Ctx, name?: string): P
   }
 
   if (host === new URL(DDB_SITE).hostname.replace(/^www\./, "")) {
+    const issue = /\/newspaper\/item\/([A-Z0-9]{32})/.exec(url.pathname)?.[1];
+    if (issue) {
+      const page = await newspaperText(issue, /^\d+$/.exec(url.searchParams.get("issuepage") ?? "")?.[0] ?? "1", ctx.signal);
+      return cap({ url: url.toString(), route: "direkt", ...page, passages: name ? passagesAround(page.text, name) : undefined });
+    }
     const id = /\/item\/([A-Z0-9]{32})/.exec(url.pathname)?.[1];
     if (!id) throw new Error("Deutsche Digitale Bibliothek: die Adresse zeigt auf keinen Eintrag (…/item/<kennung>).");
     return cap({ url: url.toString(), route: "direkt", ...(await ddbText(id, ctx.signal)) });
@@ -181,6 +187,6 @@ export async function readEntryPage(address: string, ctx: Ctx, name?: string): P
   }
 
   throw new Error(
-    "seite liest einzelne Einträge von Proveana, Lost Art, dem Jüdischen Museum Berlin, den Museen Hanau, Arcinsys, APERTUS, LAGIS, Epidat, dem Bundesarchiv, der DDB (auch DHM), dem Frankfurter Personenlexikon und der UB Frankfurt. Die anderen Quellen haben ihre Angaben schon im Treffer; dort die Seite im Browser öffnen.",
+    "seite liest einzelne Einträge von Proveana, Lost Art, dem Jüdischen Museum Berlin, den Museen Hanau, Arcinsys, APERTUS, LAGIS, Epidat, dem Bundesarchiv, der DDB (auch DHM und Zeitungsseiten), dem Frankfurter Personenlexikon und der UB Frankfurt. Die anderen Quellen haben ihre Angaben schon im Treffer; dort die Seite im Browser öffnen.",
   );
 }

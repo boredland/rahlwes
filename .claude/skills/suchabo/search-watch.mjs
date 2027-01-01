@@ -108,6 +108,7 @@ async function runSearch(search) {
   const base = {
     name: search.begriff,
     limit: PAGE_LIMIT,
+    forSavedSearch: true,
     keywords: search.keywords ?? undefined,
     birthYear: search.geburtsjahr ?? undefined,
     deathYear: search.sterbejahr ?? undefined,
@@ -158,7 +159,7 @@ function hitLine(record, label) {
 
 function describe(search) {
   const extra = [
-    search.quellen?.length ? `Quellen: ${search.quellen.join(', ')}` : 'alle Quellen',
+    search.quellen?.length ? `Quellen: ${search.quellen.join(', ')}` : 'alle Quellen außer dem Zeitungsportal',
     search.keywords && `Schlüsselwörter: ${search.keywords}`,
     search.geburtsjahr && `* ${search.geburtsjahr}`,
     search.sterbejahr && `† ${search.sterbejahr}`,

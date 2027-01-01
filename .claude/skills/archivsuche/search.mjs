@@ -23,11 +23,11 @@ const usage = `Aufruf:
                   [--freigegeben]                nach einer Ablehnung, wenn sie mit dem Archiv geklärt ist
   node search.mjs hmf-details-lesen               schon geladene Objektseiten neu auswerten, ohne Netz
   node search.mjs wayback <adresse> [--limit 20]  Kopien einer Webseite im Internet Archive
-  node search.mjs seite <adresse> [--name "X"]    einen Eintrag lesen (Arcinsys, APERTUS, LAGIS, Epidat, Bundesarchiv, DDB,
+  node search.mjs seite <adresse> [--name "X"]    einen Eintrag lesen (Arcinsys, APERTUS, LAGIS, Epidat, Bundesarchiv, DDB, Zeitungsportal,
                                                  Personenlexikon, Proveana, Lost Art, Jüdisches Museum Berlin,
                                                  Museen Hanau, UB Frankfurt):
                                                  nur für einen Treffer, der interessiert, nie in Schleifen.
-                                                 Bei einer UB-Seite mit Treffer: der OCR-Text, mit --name
+                                                 Bei einer UB- oder Zeitungsseite: der OCR-Text, mit --name
                                                  nur die Stellen um den Namen
 
 Optionen:
@@ -43,6 +43,9 @@ Optionen:
   --mediatyp texts         Internet Archive nur: texts, image, audio, movies
   --archiv ISG             Arcinsys nur: Treffer eines Archivs (ISG oder ein Teil des Namens, „Stadtarchiv
                            Hanau“); ohne --sources werden dann nur die Arcinsys-Quellen gefragt
+  --jahre 1933-1945        Zeitungen nur aus diesen Jahren (auch ein einzelnes Jahr)
+  --ort Frankfurt          Zeitungen nur mit diesem Erscheinungsort (Anfang des Namens genügt)
+                           ohne --sources wird mit --jahre oder --ort nur das Zeitungsportal gefragt
   --je-quelle              Treffer nach Quelle gruppiert statt gemeinsam sortiert
   --kartei                 zusätzlich die NSDAP-Kartei durchsuchen (läuft sonst nie mit;
                            gleich wie nsdap-kartei in --sources)
@@ -65,6 +68,8 @@ const { values, positionals } = parseArgs({
     hebraeisch: { type: 'string' },
     mediatyp: { type: 'string' },
     archiv: { type: 'string' },
+    jahre: { type: 'string' },
+    ort: { type: 'string' },
     'je-quelle': { type: 'boolean' },
     kartei: { type: 'boolean' },
     daten: { type: 'string' },
@@ -229,9 +234,15 @@ if (values.mediatyp && !mediaTypes.includes(values.mediatyp)) {
   process.exit(2)
 }
 
+if (values.jahre && !/^\d{4}(\s*[-–]\s*\d{4})?$/.test(values.jahre.trim())) {
+  console.error(`--jahre braucht 1933-1945 oder 1938, nicht „${values.jahre}“.`)
+  process.exit(2)
+}
+
 const known = new Set(sources.filter((s) => s.kind !== 'linkout').map((s) => s.id))
 let chosen = values.sources?.split(',').map((s) => s.trim()).filter(Boolean)
 if (values.archiv && !chosen) chosen = [...known].filter((id) => id.startsWith('arcinsys'))
+if ((values.jahre || values.ort) && !chosen) chosen = ['zeitungen']
 // --kartei adds the membership file to what would run anyway; it never runs unasked.
 if (values.kartei) {
   chosen = [...new Set([...(chosen ?? sources.filter((s) => s.kind !== 'linkout' && !s.onRequestOnly).map((s) => s.id)), 'nsdap-kartei'])]
@@ -257,6 +268,8 @@ const data = await search(
     hebrewNames: values.hebraeisch?.split(',').map((s) => s.trim()).filter(Boolean),
     mediaType: values.mediatyp,
     archive: values.archiv,
+    years: values.jahre,
+    place: values.ort,
   },
   env,
 )

@@ -357,6 +357,12 @@ Oorlogsbronnen (`oorlogsbronnen`) is read through the SPARQL endpoint its `llms.
 (`sparql.ldmax.nl/wo2net`, CC BY-NC-SA 4.0); the site itself has a bot check and is only linked. A search sends three queries:
 count and page at the same time, then the details of that page. Only letters and digits of the name get into a query.
 
+The Deutsches Zeitungsportal (`zeitungen`, `adapters/zeitungen.ts`) uses the same interface's `newspaper-issues` index. A hit
+is a page on which the words stand close together (`"Franz Oppenheimer"~3`); two words that merely share a page mean nothing. `--jahre` and
+`--ort` filter by publication date and town. Sorting by date is not possible there. Requests sometimes hang, so each gets three
+attempts. It carries `savedSearch: false`: a saved search asks it only when it names it, because the ranking shifts as
+newspapers are added.
+
 Three sources read chosen houses through the search interface of the Deutsche Digitale Bibliothek
 (`adapters/ddb.ts`, version 2, open without a key, metadata CC0): `dhm`, `ddb-archive` and `ddb-museen`. The
 lists of houses are in that file, by the DDB's own provider names; a house whose name changes there drops out

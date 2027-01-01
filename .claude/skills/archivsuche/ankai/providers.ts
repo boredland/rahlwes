@@ -13,6 +13,7 @@ import { imjAdapter } from './adapters/imj.ts'
 import { internetArchiveAdapter, internetArchiveFullTextAdapter } from './adapters/internet-archive.ts'
 import { museumDigitalAdapter } from './adapters/museum-digital.ts'
 import { ddbArchivesAdapter, ddbMuseumsAdapter, dhmAdapter } from './adapters/ddb.ts'
+import { zeitungenAdapter } from './adapters/zeitungen.ts'
 import { bundesarchivAdapter } from './adapters/bundesarchiv.ts'
 import { oorlogsbronnenAdapter } from './adapters/oorlogsbronnen.ts'
 import { epidatAdapter } from './adapters/epidat.ts'
@@ -78,6 +79,7 @@ export const recordProviders: ArchiveAdapter[] = [
   lostArtAdapter,
   museumDigitalAdapter,
   europeanaAdapter,
+  zeitungenAdapter,
   internetArchiveAdapter,
   internetArchiveFullTextAdapter,
   // Only when a search names it (`onRequestOnly`).
