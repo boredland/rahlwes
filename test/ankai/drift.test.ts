@@ -8,6 +8,7 @@ import { expandNameVariants } from "../../.claude/skills/archivsuche/ankai/lib/g
 import { parseArcinsysDetail } from "../../.claude/skills/archivsuche/ankai/lib/arcinsys-parse";
 import { arcinsysAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/arcinsys";
 import { museumDigitalAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/museum-digital";
+import { staedelAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/staedel";
 import { europeanaAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/europeana";
 import { SourceUnavailable } from "../../.claude/skills/archivsuche/ankai/lib/unavailable";
 import { queryGedenkbuch } from "../../.claude/skills/archivsuche/ankai/adapters/gedenkbuch";
@@ -221,5 +222,22 @@ d.skipIf(!process.env.EUROPEANA_KEY)("Europeana search contract", () => {
       expect(res.records[0]!.landingUrl, name).toMatch(/^https:\/\/www\.europeana\.eu\/item\//);
       expect(res.records[0]!.holdingInstitution, name).toBeTruthy();
     }
+  });
+});
+
+d("Städel search and work pages", () => {
+  it("finds works for two names and reads provenance from the work page", async () => {
+    const gold = await staedelAdapter.search({ name: "Goldschmidt", limit: 3 }, ctx());
+    expect(gold.total).toBeGreaterThan(3);
+    expect(gold.note).toBeUndefined();
+    expect(gold.records.some((r) => r.facts?.some((f) => f.label === "Provenienz"))).toBe(true);
+    expect(gold.records.every((r) => r.landingUrl.includes("/de/werk/"))).toBe(true);
+    const opp = await staedelAdapter.search({ name: "Oppenheimer", limit: 2 }, ctx());
+    expect(opp.total).toBeGreaterThan(2);
+    expect(opp.records[0]!.sourceId).not.toBe(gold.records[0]!.sourceId);
+  });
+
+  it("answers a search without hits with an empty list", async () => {
+    expect((await staedelAdapter.search({ name: "Xqzvwrtpl", limit: 2 }, ctx())).total).toBe(0);
   });
 });

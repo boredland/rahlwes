@@ -31,6 +31,7 @@ const NAMED_ENTITIES: Record<string, string> = {
   auml: "ä", ouml: "ö", uuml: "ü", Auml: "Ä", Ouml: "Ö", Uuml: "Ü", szlig: "ß",
   eacute: "é", egrave: "è", agrave: "à", ccedil: "ç",
   ndash: "–", mdash: "—", hellip: "…", laquo: "«", raquo: "»", middot: "·",
+  bdquo: "„", ldquo: "“", rdquo: "”", sbquo: "‚", lsquo: "‘", rsquo: "’",
   quot: '"', apos: "'", lt: "<", gt: ">",
 };
 

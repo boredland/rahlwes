@@ -399,7 +399,9 @@ books, photographs), each an ordinary adapter: `hmf` (the Historisches Museum Fr
 published object PDF, 14,708 short titles with Wayback links, downloaded once into the data
 folder and searched with German spelling folding; its online collection is offline),
 `digibaeck` (the Leo Baeck Institute's digitized holdings in the CJH Primo), `nli` (National
-Library of Israel Primo), `imj` (Israel Museum, Jerusalem), `museum-digital` (the global
+Library of Israel Primo), `imj` (Israel Museum, Jerusalem), `staedel` (the Städel's Digital Collection through the JSON
+search its own page calls, `/api/search?q=&lang=de&p=`, pages of 120; each work page is read for
+acquisition and provenance chain), `museum-digital` (the global
 instance's JSON API, which holds every regional one, Hessen included; each hit's object page is
 read in German for dating, events and picture), `europeana` (Search API, needs a free
 `EUROPEANA_KEY` from the environment or `~/.config/rahlbot/europeana.env`; without it the source is

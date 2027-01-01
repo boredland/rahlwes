@@ -1,6 +1,6 @@
 ---
 name: archivsuche
-description: "Durchsucht Archive und Sammlungen lokal (EHRI, Arcinsys, Bundesarchiv Gedenkbuch, Shoah-Memorial Frankfurt, Yad Vashem, Jüdisches Museum Frankfurt, Kalliope, Arolsen; Historisches Museum Frankfurt, DigiBaeck/Leo Baeck Institute, National Library of Israel mit hebräischer Suche, Israel Museum Jerusalem, museum-digital mit über 1.200 Museen, Europeana, Internet Archive) nach einer Person, Familie oder einem Begriff und gibt Treffer mit Links aus. Trigger: Archivsuche, Archivrecherche, Quellen suchen, in den Archiven nachsehen, Findmittel zu einer Person, Gedenkbuch, Arolsen, Yad Vashem, Sammlung durchsuchen, Sammlungen, Museum, Objekt, Foto, Bibliothek, DigiBaeck, Leo Baeck, Nationalbibliothek Israel, hebräisch, Israel Museum, museum-digital, Europeana, Museumssammlungen, Internet Archive, Wayback; English: archive search, search the archives for a person, search museum collections."
+description: "Durchsucht Archive und Sammlungen lokal (EHRI, Arcinsys, Bundesarchiv Gedenkbuch, Shoah-Memorial Frankfurt, Yad Vashem, Jüdisches Museum Frankfurt, Kalliope, Arolsen; Historisches Museum Frankfurt, DigiBaeck/Leo Baeck Institute, National Library of Israel mit hebräischer Suche, Israel Museum Jerusalem, Städel Museum mit Provenienz, museum-digital mit über 1.200 Museen, Europeana, Internet Archive) nach einer Person, Familie oder einem Begriff und gibt Treffer mit Links aus. Trigger: Archivsuche, Archivrecherche, Quellen suchen, in den Archiven nachsehen, Findmittel zu einer Person, Gedenkbuch, Arolsen, Yad Vashem, Sammlung durchsuchen, Sammlungen, Museum, Objekt, Foto, Bibliothek, DigiBaeck, Leo Baeck, Nationalbibliothek Israel, hebräisch, Israel Museum, Städel, Provenienz, museum-digital, Europeana, Museumssammlungen, Internet Archive, Wayback; English: archive search, search the archives for a person, search museum collections."
 ---
 
 # Archivsuche und Sammlungen
@@ -44,7 +44,7 @@ suchen trotzdem.
    Sammlungen sind dieselbe Suche, eingegrenzt auf ihre Quellen:
 
    ```sh
-   node .claude/skills/archivsuche/search.mjs "Rothschild" --sources hmf,digibaeck,nli,imj,museum-digital,europeana,internetarchive,ia-volltext,jmf-collection --je-quelle
+   node .claude/skills/archivsuche/search.mjs "Rothschild" --sources hmf,digibaeck,nli,imj,staedel,museum-digital,europeana,internetarchive,ia-volltext,jmf-collection --je-quelle
    ```
 
    Weitere Optionen: `--je-quelle` (Treffer nach Quelle gruppiert), `--hebraeisch "שם"`
@@ -90,6 +90,7 @@ suchen trotzdem.
 | `digibaeck` | DigiBaeck, digitalisierte Bestände des Leo Baeck Institute (Erinnerungen, Familiennachlässe, Fotos) |
 | `nli` | National Library of Israel: Katalog, Archive, Digitalisate (über FlareSolverr) |
 | `imj` | Israel Museum, Jerusalem: Sammlung (über FlareSolverr; nur Titel und Link) |
+| `staedel` | Städel Museum, Frankfurt: Digitale Sammlung, mit Erwerbung und Provenienz je Werk |
 | `museum-digital` | museum-digital: über 1.200 Museen, darunter 41 in Hessen (in Frankfurt u. a. Goethe-Museum, Dommuseum, Norbert Wollheim Memorial, Sammlungen der Goethe-Universität) |
 | `europeana` | Europeana: Museen, Archive und Bibliotheken in Europa (braucht `EUROPEANA_KEY`) |
 | `internetarchive` | Internet Archive, Katalogangaben (Titel, Urheber, Schlagwort) |
@@ -131,6 +132,13 @@ Suchen, die regelmäßig wiederholt werden sollen, speichert der Skill
 - **Internet Archive:** `internetarchive` sucht in Katalogangaben, `ia-volltext` im Text
   gescannter Bücher (der Auszug ist OCR-Text mit Lesefehlern). Für eine alte Webseite:
   `node .claude/skills/archivsuche/search.mjs wayback <adresse>` listet ihre Kopien.
+- **Städel Museum:** die Suche der Digitalen Sammlung findet auch verknüpfte Personen
+  (Verleger, Vorbesitzer, Stifter: „Goldschmidt“ findet einen Courbet aus dem Nachlass Benedikt
+  Goldschmidts) und gleicht Umlaute selbst an. Zu jedem Werk wird die Werkseite gelesen:
+  Erwerbung und die Provenienz als Kette („A → B → verkauft an …“). Ein „…“ in der Kette ist eine
+  Lücke in der bekannten Geschichte des Werks, nicht ein gekürzter Text. Das Städel erforscht
+  seit 2001 die Herkunft aller Werke, die 1933 bis 1945 erworben wurden; was dort steht, ist
+  der Stand des Museums, gib es so weiter und nenne die Werkseite.
 - **museum-digital:** durchsucht Titel, Beschreibungen und verknüpfte Personen ("Rothschild"
   findet einen Serviettenring, in dessen Titel er nicht steht). Mehrere Wörter müssen alle
   vorkommen, ein ODER gibt es nicht; gesucht wird in der eingegebenen Schreibweise, also mit

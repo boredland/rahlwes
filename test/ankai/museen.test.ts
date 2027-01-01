@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { europeanaAdapter, europeanaQuery, parseEuropeana } from "../../.claude/skills/archivsuche/ankai/adapters/europeana";
+import { PAGE_STEP, parseStaedelWork, staedelAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/staedel";
 import { museumDigitalAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/museum-digital";
 import { SourceUnavailable } from "../../.claude/skills/archivsuche/ankai/lib/unavailable";
 import type { AnkaiEnv, Ctx } from "../../.claude/skills/archivsuche/ankai/types";
@@ -139,6 +140,89 @@ describe("Europeana", () => {
   it("stops paging at Europeana's limit of 1,000", async () => {
     mock = installMockFetch([{ match: "api.europeana.eu", body: { success: true, totalResults: 5000, items: parseEuropeana([EU_ITEM, EU_ITEM]).map(() => EU_ITEM) } }]);
     const res = await europeanaAdapter.search({ name: "Beispiel", limit: 2, cursor: "998" }, ctx({ EUROPEANA_KEY: "k" }));
+    expect(res.cursor).toBeUndefined();
+  });
+});
+
+// An invented work page with the markup of the Städel's work pages (2026-12-31).
+const STAEDEL_WORK = `<html><body>
+<dl class="dsProperty horizontal"><dt class="dsProperty__caption">Titel</dt><dd class="dsProperty__text">Bildnis der Erna Beispiel (1890&ndash;1960)</dd></dl>
+<dl class="dsProperty horizontal"><dt class="dsProperty__caption">Objektart</dt><dd class="dsProperty__value"><ul class="dsTermList inline"><li class="dsTermList__item"><a class="dsTerm" href="x">Gemälde</a></li></ul></dd></dl>
+<dl class="dsProperty"><dt class="dsProperty__caption">Erwerbung</dt><dd class="dsProperty__text">Erworben 1941 von der Kunsthandlung &bdquo;Beispiel&ldquo;</dd></dl>
+<div class="dsUiExpandable"><div class="dsUiExpandable__viewport"><div class="dsUiExpandable__content"><h3>Über das Werk</h3>
+<p>Ein <em>erfundenes</em> Bildnis.</p></div></div></div>
+<dl class="dsProperty horizontal"><dt class="dsProperty__caption">Objektgeschichte</dt><dd class="dsProperty__text">
+<div class="dsObjectHistory"><div class="dsObjectHistory__line">
+  <div class="dsObjectHistory__item">... </div>
+  <div class="dsObjectHistory__item"> Erna Beispiel, Frankfurt am Main</div>
+  <div class="dsObjectHistory__item">... </div>
+  <div class="dsObjectHistory__item"> Kunsthandlung Beispiel, 1941</div>
+</div>
+  <div class="dsObjectHistory__item"> verkauft an die Stadt Frankfurt am Main, 1941.</div>
+</div>
+</dd></dl></body></html>`;
+
+const staedelDoc = (id: number) => ({
+  id,
+  title: "Bildnis der Erna Beispiel…",
+  creator: "Maler Z",
+  production: "1925",
+  number: `SG ${id}`,
+  dimensions: "50 x 40 cm",
+  location: "depot",
+  copyright: "",
+  url: `https://sammlung.staedelmuseum.de/de/werk/werk-${id}`,
+  image: { srcset: `https://cdn.staedelmuseum.de/images/a/b/${id}/thumb-sm.jpg 79w,https://cdn.staedelmuseum.de/images/a/b/${id}/thumb-md.jpg 158w` },
+});
+
+describe("Städel", () => {
+  it("reads acquisition, the whole title and the provenance chain, keeping a gap inside it", () => {
+    expect(parseStaedelWork(STAEDEL_WORK)).toEqual({
+      title: "Bildnis der Erna Beispiel (1890–1960)",
+      acquisition: "Erworben 1941 von der Kunsthandlung „Beispiel“",
+      provenance: ["Erna Beispiel, Frankfurt am Main", "…", "Kunsthandlung Beispiel, 1941", "verkauft an die Stadt Frankfurt am Main, 1941."],
+      objectType: "Gemälde",
+      text: "Ein erfundenes Bildnis.",
+    });
+  });
+
+  it("maps a hit with its work page and pages within the Städel's pages of 120", async () => {
+    const docs = Array.from({ length: PAGE_STEP + 10 }, (_, i) => staedelDoc(i + 1));
+    mock = installMockFetch([
+      { match: "/api/search?", body: { numDocuments: 300, documents: docs } },
+      { match: "/de/werk/", body: STAEDEL_WORK, headers: { "content-type": "text/html" } },
+    ]);
+    const res = await staedelAdapter.search({ name: "Beispiel", limit: 5, cursor: "118" }, ctx());
+    const search = new URL(mock.calls[0]!.url);
+    expect(search.searchParams.get("lang")).toBe("de");
+    expect(search.searchParams.get("p")).toBeNull(); // offset 118 is still on page 1
+    // The ten extra documents belong to the next page, so only 119 and 120 come back.
+    expect(res.records.map((r) => r.sourceId)).toEqual(["119", "120"]);
+    expect(res.cursor).toBe("120");
+    expect(res.records[0]).toMatchObject({
+      source: "staedel",
+      title: "Bildnis der Erna Beispiel (1890–1960)",
+      date: "1925",
+      documentType: "Gemälde",
+      reference: "SG 119",
+      image: { url: "https://cdn.staedelmuseum.de/images/a/b/119/thumb-md.jpg" },
+    });
+    expect(res.records[0]!.facts).toContainEqual({ label: "Standort", value: "im Depot" });
+    expect(res.records[0]!.facts).toContainEqual({
+      label: "Provenienz",
+      value: "Erna Beispiel, Frankfurt am Main → … → Kunsthandlung Beispiel, 1941 → verkauft an die Stadt Frankfurt am Main, 1941.",
+    });
+  });
+
+  it("asks for page 2 from offset 120 and keeps a hit whose work page failed", async () => {
+    mock = installMockFetch([
+      { match: "/api/search?", body: { numDocuments: 121, documents: [staedelDoc(121)] } },
+      { match: "/de/werk/", status: 500, body: "x" },
+    ]);
+    const res = await staedelAdapter.search({ name: "Beispiel", limit: 5, cursor: "120" }, ctx());
+    expect(new URL(mock.calls[0]!.url).searchParams.get("p")).toBe("2");
+    expect(res.records[0]).toMatchObject({ title: "Bildnis der Erna Beispiel…", reference: "SG 121" });
+    expect(res.note).toMatch(/1 Werkseite/);
     expect(res.cursor).toBeUndefined();
   });
 });
