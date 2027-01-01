@@ -1,6 +1,8 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { europeanaAdapter, europeanaQuery, parseEuropeana } from "../../.claude/skills/archivsuche/ankai/adapters/europeana";
 import { PAGE_STEP, parseStaedelWork, staedelAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/staedel";
+import { parseProvenance, provenanceQuery, provenanceWikidataAdapter, wordForms } from "../../.claude/skills/archivsuche/ankai/adapters/provenienz-wikidata";
+import { linkOutProviders } from "../../.claude/skills/archivsuche/ankai/providers";
 import { museumDigitalAdapter } from "../../.claude/skills/archivsuche/ankai/adapters/museum-digital";
 import { SourceUnavailable } from "../../.claude/skills/archivsuche/ankai/lib/unavailable";
 import type { AnkaiEnv, Ctx } from "../../.claude/skills/archivsuche/ankai/types";
@@ -224,5 +226,52 @@ describe("Städel", () => {
     expect(res.records[0]).toMatchObject({ title: "Bildnis der Erna Beispiel…", reference: "SG 121" });
     expect(res.note).toMatch(/1 Werkseite/);
     expect(res.cursor).toBeUndefined();
+  });
+});
+
+describe("Proveana and Lost Art", () => {
+  it("needs every word, each in either spelling, and strips what would break the query", () => {
+    expect(wordForms('Anna "Müller"')).toEqual([["anna"], ["müller", "mueller"]]);
+    const q = provenanceQuery("Anna Müller");
+    expect(q).toContain('FILTER(CONTAINS(LCASE(STR(?l)), "anna"))');
+    expect(q).toContain('FILTER(CONTAINS(LCASE(STR(?l)), "müller") || CONTAINS(LCASE(STR(?l)), "mueller"))');
+    expect(q).toContain("wdt:P9434");
+    expect(q).toContain("wdt:P1428");
+  });
+
+  it("folds the rows of one entity into one hit with links into both databases", () => {
+    const row = (extra: Record<string, string>) =>
+      Object.fromEntries(
+        Object.entries({ s: "http://www.wikidata.org/entity/Q1", sLabel: "Erna Beispiel", sDescription: "Sammlerin", born: "1890-01-01T00:00:00Z", ...extra }).map(([k, v]) => [k, { value: v }]),
+      );
+    const [hit] = parseProvenance([row({ pv: "act1", typeLabel: "Mensch" }), row({ la: "42", typeLabel: "Mensch" })]);
+    expect(hit).toMatchObject({
+      sourceId: "Q1",
+      title: "Erna Beispiel",
+      documentType: "Mensch",
+      holdingInstitution: "Proveana, Lost Art",
+      landingUrl: "https://www.proveana.de/de/link/act1",
+      preview: "Sammlerin",
+    });
+    expect(hit!.facts).toEqual([
+      { label: "Lebensdaten", value: "1890–?" },
+      { label: "Proveana", value: "https://www.proveana.de/de/link/act1" },
+      { label: "Lost Art", value: "https://www.lostart.de/de/Verlust/42" },
+      { label: "Wikidata", value: "http://www.wikidata.org/entity/Q1" },
+    ]);
+  });
+
+  it("pages through all matches itself, with an exact count", async () => {
+    const bindings = ["Q1", "Q2", "Q3"].map((id) => ({ s: { value: `http://www.wikidata.org/entity/${id}` }, sLabel: { value: id }, pv: { value: id } }));
+    mock = installMockFetch([{ match: "query.wikidata.org", body: { results: { bindings } } }]);
+    const res = await provenanceWikidataAdapter.search({ name: "Beispiel", limit: 2, cursor: "2" }, ctx());
+    expect(res.records.map((r) => r.sourceId)).toEqual(["Q3"]);
+    expect(res).toMatchObject({ total: 3, cursor: undefined });
+  });
+
+  it("links the full searches of both databases for the browser", () => {
+    const links = linkOutProviders.flatMap((b) => b.build({ name: "Erna Beispiel", limit: 5 }));
+    expect(links.find((l) => l.source === "lostart")!.url).toBe("https://www.lostart.de/de/suche?term=Erna+Beispiel");
+    expect(links.find((l) => l.source === "proveana")!.url).toBe("https://www.proveana.de/de/suche?term=Erna+Beispiel");
   });
 });

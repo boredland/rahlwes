@@ -401,7 +401,9 @@ folder and searched with German spelling folding; its online collection is offli
 `digibaeck` (the Leo Baeck Institute's digitized holdings in the CJH Primo), `nli` (National
 Library of Israel Primo), `imj` (Israel Museum, Jerusalem), `staedel` (the Städel's Digital Collection through the JSON
 search its own page calls, `/api/search?q=&lang=de&p=`, pages of 120; each work page is read for
-acquisition and provenance chain), `museum-digital` (the global
+acquisition and provenance chain), `provenienz-wikidata` (Proveana and Lost Art refuse programs,
+Anubis plus `robots.txt`, so this asks Wikidata's SPARQL endpoint for the entities carrying P9434 or
+P1428 and links into both; the full searches are link-outs), `museum-digital` (the global
 instance's JSON API, which holds every regional one, Hessen included; each hit's object page is
 read in German for dating, events and picture), `europeana` (Search API, needs a free
 `EUROPEANA_KEY` from the environment or `~/.config/rahlbot/europeana.env`; without it the source is

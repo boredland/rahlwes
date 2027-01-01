@@ -48,6 +48,43 @@ export const linkOutBuilders: LinkOutBuilder[] = [
     },
   },
   {
+    // Both databases of the German Lost Art Foundation refuse programs (a proof-of-work bot
+    // wall, and `robots.txt` disallows the search), so they are links for a person's browser.
+    // `/de/suche?term=` is the form both sites submit (read from archived copies, 2026-12-31).
+    id: "lostart",
+    label: "Lost Art-Datenbank",
+    build(q: PersonQuery): LinkOut[] {
+      if (!q.name) return [];
+      const url = new URL("https://www.lostart.de/de/suche");
+      url.searchParams.set("term", q.name.trim());
+      return [
+        {
+          source: "lostart",
+          label: "Lost Art-Datenbank (Such- und Fundmeldungen zu NS-Raubgut)",
+          url: url.toString(),
+          note: "Im Browser öffnen: die Seite lässt keine Programme zu.",
+        },
+      ];
+    },
+  },
+  {
+    id: "proveana",
+    label: "Proveana",
+    build(q: PersonQuery): LinkOut[] {
+      if (!q.name) return [];
+      const url = new URL("https://www.proveana.de/de/suche");
+      url.searchParams.set("term", q.name.trim());
+      return [
+        {
+          source: "proveana",
+          label: "Proveana (Datenbank Provenienzforschung: Personen, Sammlungen, Ereignisse)",
+          url: url.toString(),
+          note: "Im Browser öffnen: die Seite lässt keine Programme zu.",
+        },
+      ];
+    },
+  },
+  {
     id: "nara-nsdap",
     label: "NARA (NSDAP)",
     build(q: PersonQuery): LinkOut[] {
